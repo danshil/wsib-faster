@@ -4,4 +4,5 @@ A browser extensions to speed up field completion on the [Telus WSIB portal](htt
 
 ## 🛠️
 
-[![Made with WXT](https://img.shields.io/badge/Made_with_WXT-000?style=flat&logo=wxt&logoColor=%2367D55E)](https://wxt.dev/)
+[![WXT](https://img.shields.io/badge/WXT-000?style=flat&logo=wxt&logoColor=%2367D55E)](https://wxt.dev/)
+[![React](https://img.shields.io/badge/React-000?style=flat&logo=react&logoColor=%61DAFB)](https://react.dev/)
