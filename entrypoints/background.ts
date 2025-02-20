@@ -30,7 +30,16 @@ export default defineBackground(() => {
     }
 
     if (!TELUS_ORIGIN_MATCH_PATTERN.includes(tab.url)) {
-      await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
+      const existingTabs = await browser.tabs.query({});
+      const telusTab = existingTabs.find(
+        (t) => t.url && TELUS_ORIGIN_MATCH_PATTERN.includes(t.url),
+      );
+
+      if (telusTab && telusTab.id) {
+        await browser.tabs.update(telusTab.id, { active: true });
+      } else {
+        await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
+      }
     } else {
       await browser.sidePanel.open({ tabId: tab.id });
     }
