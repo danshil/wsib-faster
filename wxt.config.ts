@@ -6,7 +6,7 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: {
     name: "WSIB Faster",
-    permissions: ["sidePanel", "storage"],
+    permissions: ["sidePanel", "storage", "tabs"],
     action: {},
   },
 });
