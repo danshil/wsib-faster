@@ -1,11 +1,10 @@
 import capitalizeFirstLetter from "@/utils/capitalizeFirstLetter";
+import { Provider, Location } from "@/assets/types";
 
 export default defineContentScript({
-  matches: [
-    "https://providerportal.telushealth.com/*",
-    "https://hsmportal.telushealth.com/*",
-  ],
+  matches: ["https://*.telushealth.com/*"],
   allFrames: true,
+  matchOriginAsFallback: true,
   main() {
     console.log("💊 WSIB faster is running");
 
@@ -29,46 +28,78 @@ export default defineContentScript({
       }
     }
 
+    // chrome.storage.local.get(
+    //   ["providers", "locations", "lastProviderId", "lastLocationId"],
+    //   (result) => {
+    //     const providers: Provider[] = result.providers || [];
+    //     const locations: Location[] = result.locations || [];
+    //     const lastProvider = providers.find(
+    //       (p) => p.id === result.lastProviderId,
+    //     );
+    //     const lastLocation = locations.find(
+    //       (l) => l.id === result.lastLocationId,
+    //     );
+
+    //     const fieldsToFill: Fields = {
+    //       "dataElements(provStreet)": [lastLocation?.streetAddress || "", true],
+    //       "dataElements(provPostalCode)": [
+    //         lastLocation?.postalCode || "",
+    //         true,
+    //       ],
+    //       "dataElements(provPhoneNumber)": [
+    //         lastLocation?.phoneNumber || "",
+    //         true,
+    //       ],
+    //       "dataElements(provFaxNumber)": [lastLocation?.faxNumber || "", true],
+    //       "dataElements(standardDesignation)": [
+    //         `standardDesignation_${lastProvider?.designation}` || "",
+    //         false,
+    //       ],
+    //       "dataElements(providerSignature)": [lastProvider?.name || "", false],
+    //     };
+
+    //     for (const [nodeName, [replacementText, overwrite]] of Object.entries(
+    //       fieldsToFill,
+    //     )) {
+    //       autoFill(nodeName, replacementText, overwrite);
+    //     }
+    //   },
+    // );
+
     const fieldsToFill: Fields = {
       claimNumber: ["NOCLAIM", false],
       formType: ["Form8", false],
       "dataElements(countryCode)": ["CAN", false],
       "dataElements(province)": ["ON", false],
+
       "dataElements(invoiceNum)": [import.meta.env.WXT_INVOICE_NUM, false],
       // 'dataElements(HSTRegistrationNumber)': [import.meta.env.WXT_REGISTRATION_AMOUNT, false],
       // 'dataElements(HSTAmountBilled)': [import.meta.env.WXT_AMOUNT_BILLED, false],
-      "dataElements(provStreet)": [import.meta.env.WXT_PROV_STREET, true],
-      "dataElements(provPostalCode)": [
-        import.meta.env.WXT_PROV_POSTAL_CODE,
-        true,
-      ],
-      "dataElements(provPhoneNumber)": [
-        import.meta.env.WXT_PROV_PHONE_NUMBER,
-        true,
-      ],
-      "dataElements(provFaxNumber)": [
-        import.meta.env.WXT_PROV_FAX_NUMBER,
-        true,
-      ],
+      "dataElements(provStreet)": [import.meta.env.WXT_STREET, true],
+      "dataElements(provPostalCode)": [import.meta.env.WXT_POSTAL_CODE, true],
+      "dataElements(provPhoneNumber)": [import.meta.env.WXT_PHONE, true],
+      "dataElements(provFaxNumber)": [import.meta.env.WXT_FAX, true],
       "dataElements(standardDesignation)": [
-        import.meta.env.WXT_STANDARD_DESIGATION,
+        `standardDeignation_${import.meta.env.WXT_DESIGATION}`,
         false,
       ],
       "dataElements(followupAppointment)": [
         "followupAppointment_AsNeeded",
         false,
       ],
-      "dataElements(providerSignature)": [
-        import.meta.env.WXT_PROVIDER_SIGNATURE,
-        false,
-      ],
+      "dataElements(providerSignature)": [import.meta.env.WXT_PROVIDER, false],
+
       "dataElements(workerCountryCode)": ["CAN", false],
       "dataElements(workerProvince)": ["ON", false],
       "dataElements(employerCountryCode)": ["CAN", false],
       "dataElements(employerProvince)": ["ON", false],
-      "dataElements(designation)": [import.meta.env.WXT_DESIGNATION, false],
-      "dataElements(providerPhone)": [import.meta.env.WXT_PROVIDER_PHONE, true],
-      "dataElements(providerFax)": [import.meta.env.WXT_PROVIDER_FAX, true],
+      "dataElements(designation)": [
+        `designation_${import.meta.env.WXT_DESIGNATION}`,
+        false,
+      ],
+      "dataElements(providerStreet)": [import.meta.env.WXT_STREET, true],
+      "dataElements(providerPhone)": [import.meta.env.WXT_PHONE, true],
+      "dataElements(providerFax)": [import.meta.env.WXT_FAX, true],
     };
 
     for (const [nodeName, [replacementText, overwrite]] of Object.entries(
@@ -77,7 +108,7 @@ export default defineContentScript({
       autoFill(nodeName, replacementText, overwrite);
     }
 
-    //autoFill signature
+    //autoFill patient signature
     autoFill(
       "dataElements(workerSigned)",
       (() => {
@@ -107,10 +138,7 @@ export default defineContentScript({
       const notAbleField =
         document.querySelector(`input[type="checkbox"][name="${notAbleNode}"]
 `) as HTMLInputElement;
-      if (
-        !ableField?.checked &&
-        !notAbleField?.checked
-      ) {
+      if (!ableField?.checked && !notAbleField?.checked) {
         ableField?.click();
       }
     }

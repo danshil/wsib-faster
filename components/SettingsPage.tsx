@@ -1,37 +1,36 @@
 import "@/assets/style.css";
 import React, { useState, useEffect } from "react";
-
-interface Provider {
-  name: string;
-  designation: "physician" | "nurse";
-  hstNumber: number | undefined;
-}
-
-interface Location {
-  streetAddress: string;
-  postalCode: string;
-  phoneNumber: string;
-  faxNumber: string;
-}
+import {
+  Provider,
+  Location,
+  Designation,
+  designation,
+  provinceData,
+  countryData,
+} from "@/assets/types";
 
 export default function SettingsPage() {
   const [provider, setProvider] = useState<Provider>({
-    name: "",
-    designation: "physician",
-    hstNumber: undefined,
+    id: crypto.randomUUID(),
+    name: import.meta.env.WXT_PROVIDER || "",
+    designation: import.meta.env.WXT_DESIGNATION || "",
+    invoiceNum: import.meta.env.WXT_INVOICE_NUM || "",
+    hstNumber: import.meta.env.WXT_REGISTRATION_NUM || "",
   });
 
   const [location, setLocation] = useState<Location>({
-    streetAddress: "",
-    postalCode: "",
-    phoneNumber: "",
-    faxNumber: "",
+    id: crypto.randomUUID(),
+    streetAddress: import.meta.env.WXT_STREET || "",
+    city: import.meta.env.WXT_CITY || "",
+    country: import.meta.env.WXT_COUNTRY || "",
+    province: import.meta.env.WXT_PROVINCE || "",
+    postalCode: import.meta.env.WXT_POSTAL_CODE || "",
+    phoneNumber: import.meta.env.WXT_PHONE || "",
+    faxNumber: import.meta.env.WXT_FAX || "",
   });
 
-  const designations = ["physician", "nurse"] as const;
-
   useEffect(() => {
-    chrome.storage.local.get(["provider", "location"], (result) => {
+    browser.storage.local.get(["provider", "location"], (result) => {
       if (result.provider) {
         setProvider(result.provider as Provider);
       }
@@ -62,7 +61,7 @@ export default function SettingsPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    chrome.storage.local.set({ provider, location }, () => {
+    browser.storage.local.set({ provider, location }, () => {
       console.log("Settings saved to storage (unencrypted).");
       alert("Settings saved (unencrypted)!");
     });
@@ -91,12 +90,22 @@ export default function SettingsPage() {
             value={provider.designation}
             onChange={handleProviderChange}
           >
-            {designations.map((designation) => (
-              <option key={designation} value={designation}>
-                {designation}
+            {Object.entries(designation).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value}
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="invoiceNum">Invoice Number:</label>
+          <input
+            type="text"
+            id="invoiceNumber"
+            name="invoiceNum"
+            value={provider?.invoiceNum}
+            onChange={handleProviderChange}
+          />
         </div>
         <div>
           <label htmlFor="hstNumber">HST Number:</label>
@@ -121,6 +130,16 @@ export default function SettingsPage() {
           />
         </div>
         <div>
+          <label htmlFor="city">City:</label>
+          <input
+            type="text"
+            id="city"
+            name="city"
+            value={location.city}
+            onChange={handleLocationChange}
+          />
+        </div>
+        <div>
           <label htmlFor="postalCode">Postal Code:</label>
           <input
             type="text"
@@ -130,6 +149,7 @@ export default function SettingsPage() {
             onChange={handleLocationChange}
           />
         </div>
+
         <div>
           <label htmlFor="phoneNumber">Phone Number:</label>
           <input
@@ -149,6 +169,39 @@ export default function SettingsPage() {
             value={location.faxNumber}
             onChange={handleLocationChange}
           />
+        </div>
+
+        {/* Country and Province Inputs */}
+        <div>
+          <label htmlFor="country">Country:</label>
+          <input
+            list="countryOptions"
+            id="country"
+            name="country"
+            value={location.country}
+            onChange={handleLocationChange}
+          />
+          <datalist id="countryOptions">
+            {Object.entries(countryData).map(([code, name]) => (
+              <option key={code} value={name} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <label htmlFor="province">Province:</label>
+          <input
+            list="provinceOptions"
+            id="province"
+            name="province"
+            value={location.province}
+            onChange={handleLocationChange}
+          />
+          <datalist id="provinceOptions">
+            {Object.entries(provinceData).map(([code, name]) => (
+              <option key={code} value={name} />
+            ))}
+          </datalist>
         </div>
 
         <button type="submit">Save Settings</button>
