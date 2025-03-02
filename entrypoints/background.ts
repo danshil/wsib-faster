@@ -1,15 +1,32 @@
+import getCurrentTab from "@/utils/getCurrentTab";
+
 const PROVIDER_PORTAL_URL = "https://providerportal.telushealth.com/";
-const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(
-  "https://*.telushealth.com/*",
-);
+const TELUS_ORIGIN_URL_PATTERN = "https://*.telushealth.com/*";
+const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(TELUS_ORIGIN_URL_PATTERN);
 
 export default defineBackground(() => {
   browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  browser.storage.session.setAccessLevel({
+    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+  });
 
-  browser.tabs.onUpdated.addListener(async (tabId, info, tab) => {
-    if (!tab.url) return;
+  browser.runtime.onInstalled.addListener(async () => {
+    await browser.storage.session.clear();
+    const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
 
-    if (TELUS_ORIGIN_MATCH_PATTERN.includes(tab.url)) {
+    if (activeTelusTab) {
+      await browser.sidePanel.setOptions({
+        tabId: activeTelusTab.id,
+        path: "telus-sidepanel.html",
+        enabled: true,
+      });
+    }
+  });
+
+  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+    if (!changeInfo.url) return;
+
+    if (TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)) {
       await browser.sidePanel.setOptions({
         tabId,
         path: "telus-sidepanel.html",
@@ -24,24 +41,29 @@ export default defineBackground(() => {
   });
 
   browser.action.onClicked.addListener(async (tab) => {
-    if (!tab || !tab.url || !tab.id) {
-      await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
-      return;
-    }
+    try {
+      const telusTabs = await browser.tabs.query({
+        url: TELUS_ORIGIN_URL_PATTERN,
+      });
 
-    if (!TELUS_ORIGIN_MATCH_PATTERN.includes(tab.url)) {
-      const existingTabs = await browser.tabs.query({});
-      const telusTab = existingTabs.find(
-        (t) => t.url && TELUS_ORIGIN_MATCH_PATTERN.includes(t.url),
-      );
+      const activeTelusTab = await getCurrentTab(PROVIDER_PORTAL_URL);
+      let firstTelusTab = null;
+      if (activeTelusTab) {
+        firstTelusTab = activeTelusTab;
+      } else {
+        firstTelusTab = telusTabs[0];
+      }
 
-      if (telusTab && telusTab.id) {
-        await browser.tabs.update(telusTab.id, { active: true });
+      if (firstTelusTab?.id) {
+        await browser.tabs.update(firstTelusTab.id, { active: true });
+        await browser.windows.update(firstTelusTab.windowId, {
+          focused: true,
+        });
       } else {
         await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
       }
-    } else {
-      await browser.sidePanel.open({ tabId: tab.id });
+    } catch (e) {
+      console.log("Error in clicking action icon:", e);
     }
   });
 });
