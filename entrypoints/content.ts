@@ -4,7 +4,6 @@ import { Provider, Location } from "@/assets/types";
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
-  matchOriginAsFallback: true,
   main() {
     console.log("💊 WSIB faster is running");
 
@@ -80,7 +79,7 @@ export default defineContentScript({
       "dataElements(provPhoneNumber)": [import.meta.env.WXT_PHONE, true],
       "dataElements(provFaxNumber)": [import.meta.env.WXT_FAX, true],
       "dataElements(standardDesignation)": [
-        `standardDeignation_${import.meta.env.WXT_DESIGATION}`,
+        `standardDeignation_${import.meta.env.WXT_DESIGNATION}`,
         false,
       ],
       "dataElements(followupAppointment)": [
@@ -219,44 +218,63 @@ export default defineContentScript({
       dateFieldElement && (dateFieldElement.placeholder = "MM/DD/YYYY");
     });
 
-    function clickDisclaimer() {
-      const disclaimerButton = document.getElementById(
-        "shellrewrite_disclaimer_legaldisclaimer_button_accept",
-      ) as HTMLButtonElement;
-
-      disclaimerButton?.click();
-    }
-
-    function observeForElement(elementId: string, callback: () => void): void {
-      const rootElement = document.getElementById("root");
-
-      if (!rootElement) {
-        return;
+    const observer: MutationObserver = new MutationObserver(() => {
+      const button: HTMLButtonElement | null = document.querySelector(
+        "button#shellrewrite_disclaimer_legaldisclaimer_button_accept",
+      );
+      if (button) {
+        button.click();
+        observer.disconnect();
       }
+    });
 
-      const observer = new MutationObserver((mutationsList, observer) => {
-        for (let mutation of mutationsList) {
-          if (mutation.type === "childList") {
-            const targetElement = document.getElementById(elementId);
+    observer.observe(document.body, { childList: true, subtree: true });
 
-            if (targetElement) {
-              callback();
-              observer.disconnect();
-              return;
-            }
-          }
-        }
-      });
-
-      observer.observe(rootElement, {
-        childList: true,
-        subtree: true,
-      });
-    }
-
-    observeForElement(
-      "shellrewrite_disclaimer_legaldisclaimer_button_accept",
-      clickDisclaimer,
-    );
+    selectTheCreateOrEditView();
   },
 });
+
+async function selectTheCreateOrEditView() {
+  const profileSelect = document.querySelector<HTMLSelectElement>(
+    'select[name="PROFILE_ACTION"]',
+  );
+
+  if (profileSelect) {
+    profileSelect.addEventListener("change", async () => {
+      if (profileSelect.value === "create") {
+        try {
+          await chrome.storage.session.set({ create_new_telus_form: true });
+        } catch (error) {
+          console.error("Error setting session storage:", error);
+        }
+      }
+    });
+  }
+
+  const createViewButtonElement = document.querySelector<HTMLButtonElement>(
+    'button[name="createViewButton"]',
+  );
+  console.log(createViewButtonElement);
+
+  if (createViewButtonElement) {
+    try {
+      const storageResult = await browser.storage.session.get(
+        "create_new_telus_form",
+      );
+      console.log("Storage result:", storageResult);
+
+      if (storageResult.create_new_telus_form) {
+        console.log("Clicking createViewButtonElement");
+        createViewButtonElement.click();
+        await browser.storage.session.clear();
+        console.log("Session storage cleared.");
+      } else {
+        console.log(
+          "create_new_telus_form is not true, not clicking the button.",
+        );
+      }
+    } catch (error) {
+      console.error("Error in selectTheCreateOrEditView:", error);
+    }
+  }
+}

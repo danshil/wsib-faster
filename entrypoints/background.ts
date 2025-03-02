@@ -23,10 +23,10 @@ export default defineBackground(() => {
     }
   });
 
-  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-    if (!changeInfo.url) return;
+  browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+    if (!tab.url) return;
 
-    if (TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)) {
+    if (TELUS_ORIGIN_MATCH_PATTERN.includes(tab.url)) {
       await browser.sidePanel.setOptions({
         tabId,
         path: "telus-sidepanel.html",
