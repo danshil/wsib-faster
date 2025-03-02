@@ -179,10 +179,11 @@ export default defineContentScript({
 
     function expandWorkingArea() {
       const div =
-        document.querySelector<HTMLElement>("#footerUp")?.previousElementSibling
+        document.querySelector("#footerUp")?.previousElementSibling
           ?.firstElementChild;
       if (div) {
-        const body = document.querySelector<HTMLElement>("#body");
+        div.removeAttribute("style");
+        const body = document.querySelector<HTMLBodyElement>("#body");
         body && (body.style.paddingBottom = "0px");
       }
     }
