@@ -24,9 +24,9 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-    if (!tab.url) return;
+    if (!changeInfo.url) return;
 
-    if (TELUS_ORIGIN_MATCH_PATTERN.includes(tab.url)) {
+    if (TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)) {
       await browser.sidePanel.setOptions({
         tabId,
         path: "telus-sidepanel.html",
@@ -46,8 +46,9 @@ export default defineBackground(() => {
         url: TELUS_ORIGIN_URL_PATTERN,
       });
 
-      const activeTelusTab = await getCurrentTab(PROVIDER_PORTAL_URL);
+      const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
       let firstTelusTab = null;
+      
       if (activeTelusTab) {
         firstTelusTab = activeTelusTab;
       } else {
@@ -58,6 +59,11 @@ export default defineBackground(() => {
         await browser.tabs.update(firstTelusTab.id, { active: true });
         await browser.windows.update(firstTelusTab.windowId, {
           focused: true,
+        });
+        await browser.sidePanel.setOptions({
+          tabId: firstTelusTab.id,
+          path: "telus-sidepanel.html",
+          enabled: true,
         });
       } else {
         await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
