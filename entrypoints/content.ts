@@ -16,9 +16,9 @@ export default defineContentScript({
       replacementText: string,
       overwrite: boolean = false,
     ) {
-      const field = document.querySelector(
+      const field = document.querySelector<HTMLFormElement>(
         `[name="${nodeName}"]`,
-      ) as HTMLFormElement;
+      );
       if (field && (!field.value || overwrite)) {
         field.value = replacementText;
         if (field.hasAttribute("onchange")) {
@@ -111,13 +111,13 @@ export default defineContentScript({
     autoFill(
       "dataElements(workerSigned)",
       (() => {
-        const lastName = document.querySelector(
+        const lastName = document.querySelector<HTMLElement>(
           "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)",
-        ) as HTMLElement;
+        );
 
-        const firstName = document.querySelector(
+        const firstName = document.querySelector<HTMLElement>(
           "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)",
-        ) as HTMLElement;
+        );
 
         if (firstName && lastName) {
           return `${capitalizeFirstLetter(
@@ -132,11 +132,11 @@ export default defineContentScript({
       const ableNode = `dataElements(ability${truncatedNodeName}AbleTo)`;
       const notAbleNode = `dataElements(ability${truncatedNodeName}UnableTo)`;
       const ableField =
-        document.querySelector(`input[type="checkbox"][name="${ableNode}"]
-`) as HTMLInputElement;
+        document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${ableNode}"]
+`);
       const notAbleField =
-        document.querySelector(`input[type="checkbox"][name="${notAbleNode}"]
-`) as HTMLInputElement;
+        document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${notAbleNode}"]
+`);
       if (!ableField?.checked && !notAbleField?.checked) {
         ableField?.click();
       }
@@ -161,13 +161,13 @@ export default defineContentScript({
       clickRadioButton(element);
     });
 
-    const radioButtonDiscussYes = document.querySelector(
+    const radioButtonDiscussYes = document.querySelector<HTMLInputElement>(
       'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]',
-    ) as HTMLInputElement;
+    );
 
-    const radioButtonDiscussNo = document.querySelector(
+    const radioButtonDiscussNo = document.querySelector<HTMLInputElement>(
       'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_no"]',
-    ) as HTMLInputElement;
+    );
 
     if (
       radioButtonDiscussYes &&
@@ -177,21 +177,19 @@ export default defineContentScript({
       radioButtonDiscussYes.click();
     }
 
-    function expandIFrame(): void {
-      const iFrame = document.querySelector("#footerUp")?.previousElementSibling
-        ?.firstElementChild as HTMLElement;
-      if (iFrame) {
-        iFrame.style.height = "";
-        iFrame.style.overflow = "visible";
-
-        const body = document.querySelector("#body") as HTMLElement;
+    function expandWorkingArea() {
+      const div =
+        document.querySelector<HTMLElement>("#footerUp")?.previousElementSibling
+          ?.firstElementChild;
+      if (div) {
+        const body = document.querySelector<HTMLElement>("#body");
         body && (body.style.paddingBottom = "0px");
       }
     }
-    expandIFrame();
+    expandWorkingArea();
 
-    function moveFooter(): void {
-      const footerUp = document.querySelector("#footerUp") as HTMLElement;
+    function moveFooter() {
+      const footerUp = document.querySelector<HTMLElement>("#footerUp");
       const parent = footerUp?.parentElement;
       if (parent) {
         const currentIndex = Array.from(parent.children).indexOf(footerUp);
@@ -211,15 +209,15 @@ export default defineContentScript({
     ];
 
     dateFields.forEach((dateField) => {
-      const dateFieldElement = document.querySelector(
+      const dateFieldElement = document.querySelector<HTMLInputElement>(
         `#${dateField}`,
-      ) as HTMLInputElement;
+      );
 
       dateFieldElement && (dateFieldElement.placeholder = "MM/DD/YYYY");
     });
 
     const observer: MutationObserver = new MutationObserver(() => {
-      const button: HTMLButtonElement | null = document.querySelector(
+      const button = document.querySelector<HTMLButtonElement>(
         "button#shellrewrite_disclaimer_legaldisclaimer_button_accept",
       );
       if (button) {
@@ -230,11 +228,12 @@ export default defineContentScript({
 
     observer.observe(document.body, { childList: true, subtree: true });
 
-    selectTheCreateOrEditView();
+    storeTheCreateOrEditView();
+    selectTheCreateButton();
   },
 });
 
-async function selectTheCreateOrEditView() {
+async function storeTheCreateOrEditView() {
   const profileSelect = document.querySelector<HTMLSelectElement>(
     'select[name="PROFILE_ACTION"]',
   );
@@ -250,28 +249,21 @@ async function selectTheCreateOrEditView() {
       }
     });
   }
+}
 
+async function selectTheCreateButton() {
   const createViewButtonElement = document.querySelector<HTMLButtonElement>(
-    'button[name="createViewButton"]',
+    'input[name="createViewButton"]',
   );
-  console.log(createViewButtonElement);
-
   if (createViewButtonElement) {
     try {
       const storageResult = await browser.storage.session.get(
         "create_new_telus_form",
       );
-      console.log("Storage result:", storageResult);
 
       if (storageResult.create_new_telus_form) {
-        console.log("Clicking createViewButtonElement");
         createViewButtonElement.click();
         await browser.storage.session.clear();
-        console.log("Session storage cleared.");
-      } else {
-        console.log(
-          "create_new_telus_form is not true, not clicking the button.",
-        );
       }
     } catch (error) {
       console.error("Error in selectTheCreateOrEditView:", error);
