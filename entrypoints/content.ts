@@ -1,31 +1,16 @@
 import capitalizeFirstLetter from "@/utils/capitalizeFirstLetter";
 import { Provider, Location } from "@/assets/types";
+import { cloneElement } from "react";
+
+interface Fields {
+  [index: string]: [string, boolean];
+}
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
   main() {
     console.log("💊 WSIB faster is running");
-
-    interface Fields {
-      [index: string]: [string, boolean];
-    }
-
-    function autoFill(
-      nodeName: string,
-      replacementText: string,
-      overwrite: boolean = false,
-    ) {
-      const field = document.querySelector<HTMLFormElement>(
-        `[name="${nodeName}"]`,
-      );
-      if (field && (!field.value || overwrite)) {
-        field.value = replacementText;
-        if (field.hasAttribute("onchange")) {
-          field.dispatchEvent(new Event("change"));
-        }
-      }
-    }
 
     // chrome.storage.local.get(
     //   ["providers", "locations", "lastProviderId", "lastLocationId"],
@@ -107,26 +92,23 @@ export default defineContentScript({
       autoFill(nodeName, replacementText, overwrite);
     }
 
+    const patientNameFunction = () => {
+      const lastName = document.querySelector<HTMLElement>(
+        "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)",
+      );
+
+      const firstName = document.querySelector<HTMLElement>(
+        "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)",
+      );
+
+      if (firstName && lastName) {
+        return `${capitalizeFirstLetter(firstName.innerText)} ${capitalizeFirstLetter(lastName.innerText)}`;
+      }
+      return "";
+    };
+
     //autoFill patient signature
-    autoFill(
-      "dataElements(workerSigned)",
-      (() => {
-        const lastName = document.querySelector<HTMLElement>(
-          "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)",
-        );
-
-        const firstName = document.querySelector<HTMLElement>(
-          "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)",
-        );
-
-        if (firstName && lastName) {
-          return `${capitalizeFirstLetter(
-            firstName.innerText,
-          )} ${capitalizeFirstLetter(lastName.innerText)}`;
-        }
-        return "";
-      })(),
-    );
+    autoFill("dataElements(workerSigned)", patientNameFunction());
 
     function clickRadioButton(truncatedNodeName: string) {
       const ableNode = `dataElements(ability${truncatedNodeName}AbleTo)`;
@@ -177,27 +159,8 @@ export default defineContentScript({
       radioButtonDiscussYes.click();
     }
 
-    function expandWorkingArea() {
-      const div =
-        document.querySelector("#footerUp")?.previousElementSibling
-          ?.firstElementChild;
-      if (div) {
-        div.removeAttribute("style");
-        const body = document.querySelector<HTMLBodyElement>("#body");
-        body && (body.style.paddingBottom = "0px");
-      }
-    }
     expandWorkingArea();
-
-    function moveFooter() {
-      const footerUp = document.querySelector<HTMLElement>("#footerUp");
-      const parent = footerUp?.parentElement;
-      if (parent) {
-        const currentIndex = Array.from(parent.children).indexOf(footerUp);
-        parent.insertBefore(footerUp, parent.children[currentIndex - 1]);
-      }
-    }
-    moveFooter();
+    doubleFooter();
 
     const dateFields = [
       "dateOfBirth",
@@ -233,6 +196,43 @@ export default defineContentScript({
     selectTheCreateButton();
   },
 });
+
+function autoFill(
+  nodeName: string,
+  replacementText: string,
+  overwrite: boolean = false,
+) {
+  const field = document.querySelector<HTMLFormElement>(`[name="${nodeName}"]`);
+  if (field && (!field.value || overwrite)) {
+    field.value = replacementText;
+    field.dispatchEvent(new Event("change"));
+  }
+}
+
+function expandWorkingArea() {
+  const div =
+    document.querySelector("#footerUp")?.previousElementSibling
+      ?.firstElementChild;
+  if (div) {
+    div.removeAttribute("style");
+    const body = document.querySelector<HTMLBodyElement>("#body");
+    body && (body.style.paddingBottom = "0px");
+  }
+}
+
+function doubleFooter() {
+  const footerUp = document.querySelector<HTMLDivElement>("#footerUp");
+  const parent = footerUp?.parentElement;
+  if (parent) {
+    const currentIndex = Array.prototype.indexOf.call(
+      parent.children,
+      footerUp,
+    );
+    const footerDown = footerUp.cloneNode(true) as HTMLDivElement;
+    footerDown.setAttribute("id", "footerDown");
+    parent.insertBefore(footerDown, parent.children[currentIndex - 1]);
+  }
+}
 
 async function storeTheCreateOrEditView() {
   const profileSelect = document.querySelector<HTMLSelectElement>(
