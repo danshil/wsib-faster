@@ -50,6 +50,32 @@ export default defineContentScript({
     //   },
     // );
 
+    function changeCountrySelections(selectionId: string) {
+      const countrySelect = document.getElementById(
+        selectionId,
+      ) as HTMLSelectElement;
+      if (countrySelect) {
+        const usaOption = countrySelect.querySelector('option[value="USA"]');
+        const canadaOption = countrySelect.querySelector('option[value="CAN"]');
+        if (usaOption && canadaOption) {
+          const firstOption = countrySelect?.options[0];
+          countrySelect.insertBefore(usaOption, firstOption.nextSibling);
+          countrySelect.insertBefore(canadaOption, usaOption);
+        }
+      }
+    }
+
+    const countrySelectionArray = [
+      "countrySelectId",
+      "workerCountrySelectId",
+      "employerCountrySelectId",
+      "providerCountrySelectId",
+    ];
+
+    countrySelectionArray.forEach((countrySelectionId) => {
+      changeCountrySelections(countrySelectionId);
+    });
+
     const fieldsToFill: Fields = {
       claimNumber: ["NOCLAIM", false],
       formType: ["Form8", false],
@@ -170,6 +196,7 @@ export default defineContentScript({
       "RTWModifiedDutiesStartDate",
       "nextAppointmentDT",
       "refAppointmentDate",
+      "assessmentDate",
     ];
 
     dateFields.forEach((dateField) => {
