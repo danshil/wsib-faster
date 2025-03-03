@@ -28,6 +28,7 @@ export interface Location {
 }
 
 export const provinceData = {
+  ON: "Ontario",
   AB: "Alberta",
   BC: "British Columbia",
   MB: "Manitoba",
@@ -36,7 +37,6 @@ export const provinceData = {
   NT: "Northwest Territories",
   NS: "Nova Scotia",
   NU: "Nunavut",
-  ON: "Ontario",
   PE: "Prince Edward Island",
   QC: "Quebec",
   SK: "Saskatchewan",
@@ -91,12 +91,15 @@ export const provinceData = {
   WV: "West Virginia",
   WI: "Wisconsin",
   WY: "Wyoming",
+  "": null,
 } as const;
 
 export type ProvinceCode = keyof typeof provinceData;
 export type ProvinceName = (typeof provinceData)[ProvinceCode];
 
 export const countryData = {
+  CAN: "CANADA",
+  USA: "UNITED STATES",
   AFG: "AFGHANISTAN",
   ALA: "ÅLAND ISLANDS",
   ALB: "ALBANIA",
@@ -135,7 +138,6 @@ export const countryData = {
   CPV: "CABO VERDE",
   KHM: "CAMBODIA",
   CMR: "CAMEROON",
-  CAN: "CANADA",
   CYM: "CAYMAN ISLANDS",
   CAF: "CENTRAL AFRICAN REPUBLIC",
   TCD: "CHAD",
@@ -253,7 +255,6 @@ export const countryData = {
   UKR: "UKRAINE",
   ARE: "UNITED ARAB EMIRATES",
   GBR: "UNITED KINGDOM",
-  USA: "UNITED STATES",
   URY: "URUGUAY",
   VNM: "VIETNAM",
 } as const;
