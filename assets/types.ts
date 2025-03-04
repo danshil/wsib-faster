@@ -24,7 +24,7 @@ export interface Location {
 export interface Provider {
   id: string;
   profileName: string;
-  name: string;
+  providerName: string;
   designation: string;
   invoiceNum: string;
   hstNumber: string;

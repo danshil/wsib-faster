@@ -12,7 +12,7 @@ interface ProviderProfilesProps {
 const createDefaultProvider = (): Provider => ({
   id: crypto.randomUUID(),
   profileName: "",
-  name: "",
+  providerName: "",
   designation: "",
   invoiceNum: "",
   hstNumber: "",
@@ -159,8 +159,12 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
 
         <form onSubmit={onSubmit} className="form-content">
           <div className="form-group">
-            <label htmlFor="name">Provider Name:</label>
-            <input type="text" id="name" {...register("name")} />
+            <label htmlFor="providerName">Provider Name:</label>
+            <input
+              type="text"
+              id="providerName"
+              {...register("providerName")}
+            />
           </div>
 
           <div className="form-group">
