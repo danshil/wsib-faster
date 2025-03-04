@@ -8,16 +8,9 @@ export const designation = {
 
 export type Designation = keyof typeof designation;
 
-export interface Provider {
-  id: string;
-  name: string;
-  designation: Designation;
-  invoiceNum: string;
-  hstNumber: string;
-}
-
 export interface Location {
   id: string;
+  profileName: string;
   streetAddress: string;
   city: string;
   postalCode: string;
@@ -25,6 +18,17 @@ export interface Location {
   province: ProvinceCode;
   phoneNumber: string;
   faxNumber: string;
+  isDefault: boolean;
+}
+
+export interface Provider {
+  id: string;
+  profileName: string;
+  name: string;
+  designation: string;
+  invoiceNum: string;
+  hstNumber: string;
+  isDefault: boolean;
 }
 
 export const provinceData = {

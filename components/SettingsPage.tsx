@@ -5,7 +5,6 @@ import LocationProfiles from "./LocationProfiles";
 import { Provider, Location } from "@/assets/types";
 
 export default function SettingsPage() {
-  // State for saved profiles
   const [savedProviders, setSavedProviders] = useState<
     Record<string, Provider>
   >({});
@@ -14,7 +13,6 @@ export default function SettingsPage() {
   >({});
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load saved profiles on component mount
   useEffect(() => {
     const loadSavedProfiles = async () => {
       try {
@@ -41,7 +39,6 @@ export default function SettingsPage() {
     loadSavedProfiles();
   }, []);
 
-  // Update providers in storage and state
   const updateProviders = async (
     updatedProviders: Record<string, Provider>,
   ) => {
@@ -55,7 +52,6 @@ export default function SettingsPage() {
     }
   };
 
-  // Update locations in storage and state
   const updateLocations = async (
     updatedLocations: Record<string, Location>,
   ) => {

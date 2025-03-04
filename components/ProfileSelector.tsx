@@ -1,11 +1,10 @@
 import React from "react";
+import { useFormContext } from "react-hook-form";
 
 interface ProfileSelectorProps {
   profiles: string[];
   selectedProfile: string;
   onSelectProfile: (profileName: string) => void;
-  profileNameInput: string;
-  onProfileNameChange: (name: string) => void;
   label: string;
 }
 
@@ -13,16 +12,12 @@ export default function ProfileSelector({
   profiles,
   selectedProfile,
   onSelectProfile,
-  profileNameInput,
-  onProfileNameChange,
   label,
 }: ProfileSelectorProps) {
+  const { setValue, register } = useFormContext();
+
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);
-  };
-
-  const handleNameInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onProfileNameChange(e.target.value);
   };
 
   return (
@@ -48,9 +43,8 @@ export default function ProfileSelector({
         <input
           type="text"
           id={`${label.toLowerCase()}NameInput`}
-          value={profileNameInput}
-          onChange={handleNameInputChange}
           placeholder={`Enter ${label.toLowerCase()} name`}
+          {...register("profileName")}
         />
       </div>
     </div>

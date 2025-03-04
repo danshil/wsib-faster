@@ -1,87 +1,92 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Provider, designation } from "@/assets/types";
 import ProfileSelector from "./ProfileSelector";
+import { useForm, FormProvider } from "react-hook-form";
 
 interface ProviderProfilesProps {
   savedProviders: Record<string, Provider>;
   updateProviders: (providers: Record<string, Provider>) => Promise<boolean>;
 }
 
+const createDefaultProvider = (): Provider => ({
+  id: crypto.randomUUID(),
+  profileName: "",
+  name: "",
+  designation: "",
+  invoiceNum: "",
+  hstNumber: "",
+  isDefault: false,
+});
+
 const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
   savedProviders,
   updateProviders,
 }) => {
-  // State for the currently selected provider
   const [selectedProviderName, setSelectedProviderName] = useState<string>("");
   const [providerNameInput, setProviderNameInput] = useState("");
   const [providerStatus, setProviderStatus] = useState("");
 
-  // Current provider being edited
-  const [provider, setProvider] = useState<Provider>({
-    id: crypto.randomUUID(),
-    name: "",
-    designation: "",
-    invoiceNum: "",
-    hstNumber: "",
-  });
+  const methods = useForm<Provider>({ defaultValues: createDefaultProvider() });
 
-  // Handler for provider form changes
-  const handleProviderChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ) => {
-    const { name, value } = e.target;
-    setProvider((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-  };
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = methods;
 
-  // Handler for provider selection from dropdown
   const handleProviderSelect = (selectedName: string) => {
     setSelectedProviderName(selectedName);
 
     if (selectedName && savedProviders[selectedName]) {
-      setProvider(savedProviders[selectedName]);
+      reset(savedProviders[selectedName]);
       setProviderNameInput(selectedName);
     } else {
-      // Reset form if "Create New" is selected
-      setProvider({
-        id: crypto.randomUUID(),
-        name: "",
-        designation: "",
-        invoiceNum: "",
-        hstNumber: "",
-      });
+      reset(createDefaultProvider());
       setProviderNameInput("");
     }
 
     setProviderStatus("");
   };
 
-  // Save current provider
-  const saveProvider = async () => {
-    if (!providerNameInput.trim()) {
+  useEffect(() => {
+    if (selectedProviderName && savedProviders[selectedProviderName]) {
+      reset(savedProviders[selectedProviderName]);
+      setProviderNameInput(selectedProviderName);
+    }
+  }, [selectedProviderName, savedProviders, reset]);
+
+  const saveProvider = async (data: Provider) => {
+    const profileName = data.profileName;
+
+    if (!profileName || !profileName.trim()) {
       setProviderStatus("Please enter a name for this provider profile");
       return;
     }
 
     try {
-      // Create updated savedProviders object
       const updatedProviders = {
         ...savedProviders,
-        [providerNameInput]: provider,
       };
 
-      // Save to storage via parent component
+      if (data.isDefault) {
+        for (const key in updatedProviders) {
+          updatedProviders[key] = {
+            ...updatedProviders[key],
+            isDefault: false,
+          };
+        }
+      }
+
+      updatedProviders[profileName] = { ...data };
+
       const success = await updateProviders(updatedProviders);
 
       if (success) {
-        setSelectedProviderName(providerNameInput);
-        setProviderStatus(
-          `Provider "${providerNameInput}" saved successfully!`,
-        );
+        setSelectedProviderName(profileName);
+        setProviderStatus(`Provider "${profileName}" saved successfully!`);
 
-        // Clear status after 3 seconds
         setTimeout(() => setProviderStatus(""), 3000);
       } else {
         setProviderStatus("Failed to save provider profile");
@@ -92,7 +97,6 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
     }
   };
 
-  // Delete selected provider
   const deleteProvider = async () => {
     if (!selectedProviderName || !savedProviders[selectedProviderName]) {
       setProviderStatus("Please select a provider to delete");
@@ -105,31 +109,21 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
       )
     ) {
       try {
-        // Create a copy of savedProviders without the selected one
         const { [selectedProviderName]: _, ...remainingProviders } =
           savedProviders;
 
-        // Save updated providers to storage via parent component
         const success = await updateProviders(remainingProviders);
 
         if (success) {
           setSelectedProviderName("");
           setProviderNameInput("");
 
-          // Reset form
-          setProvider({
-            id: crypto.randomUUID(),
-            name: "",
-            designation: "",
-            invoiceNum: "",
-            hstNumber: "",
-          });
+          reset(createDefaultProvider());
 
           setProviderStatus(
             `Provider "${selectedProviderName}" deleted successfully!`,
           );
 
-          // Clear status after 3 seconds
           setTimeout(() => setProviderStatus(""), 3000);
         } else {
           setProviderStatus("Failed to delete provider profile");
@@ -141,90 +135,72 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
     }
   };
 
+  const onSubmit = handleSubmit(saveProvider);
+
   return (
     <section className="settings-section">
       <h2>Provider Profiles</h2>
 
-      <ProfileSelector
-        profiles={Object.keys(savedProviders)}
-        selectedProfile={selectedProviderName}
-        onSelectProfile={handleProviderSelect}
-        profileNameInput={providerNameInput}
-        onProfileNameChange={setProviderNameInput}
-        label="Provider"
-      />
+      <FormProvider {...methods}>
+        <ProfileSelector
+          profiles={Object.keys(savedProviders)}
+          selectedProfile={selectedProviderName}
+          onSelectProfile={handleProviderSelect}
+          label="Provider"
+        />
 
-      {providerStatus && <div className="status-message">{providerStatus}</div>}
+        {providerStatus && (
+          <div className="status-message">{providerStatus}</div>
+        )}
 
-      <div className="form-content">
-        <div className="form-group">
-          <label htmlFor="providerName">Provider Name:</label>
-          <input
-            type="text"
-            id="providerName"
-            name="name"
-            value={provider.name}
-            onChange={handleProviderChange}
-          />
-        </div>
+        <form onSubmit={onSubmit} className="form-content">
+          <div className="form-group">
+            <label htmlFor="name">Provider Name:</label>
+            <input type="text" id="name" {...register("name")} />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="designation">Designation:</label>
-          <select
-            id="designation"
-            name="designation"
-            value={provider.designation}
-            onChange={handleProviderChange}
-          >
-            <option value="" disabled>
-              Select a designation
-            </option>
-            {Object.entries(designation).map(([key, value]) => (
-              <option key={key} value={key}>
-                {value}
+          <div className="form-group">
+            <label htmlFor="designation">Designation:</label>
+            <select id="designation" {...register("designation")}>
+              <option value="" disabled>
+                Select a designation
               </option>
-            ))}
-          </select>
-        </div>
+              {Object.entries(designation).map(([key, value]) => (
+                <option key={key} value={key}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="invoiceNumber">Invoice Number:</label>
-          <input
-            type="text"
-            id="invoiceNumber"
-            name="invoiceNum"
-            value={provider.invoiceNum}
-            onChange={handleProviderChange}
-            placeholder="e.g., INV-001"
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="invoiceNumber">Invoice Number:</label>
+            <input type="text" id="invoiceNumber" {...register("invoiceNum")} />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="hstNumber">HST Number:</label>
-          <input
-            type="text"
-            id="hstNumber"
-            name="hstNumber"
-            value={provider.hstNumber}
-            onChange={handleProviderChange}
-            placeholder="e.g., 123456789RT0001"
-          />
-        </div>
-      </div>
+          <div className="form-group">
+            <label htmlFor="hstNumber">HST Number:</label>
+            <input type="text" id="hstNumber" {...register("hstNumber")} />
+          </div>
 
-      <div className="profile-actions">
-        <button type="button" onClick={saveProvider}>
-          Save Provider
-        </button>
-        <button
-          type="button"
-          onClick={deleteProvider}
-          disabled={!selectedProviderName}
-          className="delete-button"
-        >
-          Delete Provider
-        </button>
-      </div>
+          <div className="form-group">
+            <label htmlFor="isDefault">Set as Default:</label>
+            <input type="checkbox" id="isDefault" {...register("isDefault")} />
+          </div>
+
+          <div className="profile-actions">
+            <button type="submit">Save Provider</button>
+            <button
+              type="button"
+              onClick={deleteProvider}
+              disabled={!selectedProviderName}
+              className="delete-button"
+            >
+              Delete Provider
+            </button>
+          </div>
+        </form>
+      </FormProvider>
     </section>
   );
 };
