@@ -1,5 +1,4 @@
-import "@/assets/style.css";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import ProviderProfiles from "./ProviderProfiles";
 import LocationProfiles from "./LocationProfiles";
 import { Provider, Location } from "@/assets/types";
@@ -13,6 +12,13 @@ export default function SettingsPage() {
   >({});
   const [isLoading, setIsLoading] = useState(true);
 
+  const [defaultProvider, setDefaultProvider] = useState<
+    Provider | undefined
+  >();
+  const [defaultLocation, setDefaultLocation] = useState<
+    Location | undefined
+  >();
+
   useEffect(() => {
     const loadSavedProfiles = async () => {
       try {
@@ -23,11 +29,29 @@ export default function SettingsPage() {
         ]);
 
         if (result.savedProviders) {
-          setSavedProviders(result.savedProviders);
+          const savedProviders = result.savedProviders as Record<
+            string,
+            Provider
+          >;
+          setSavedProviders(savedProviders);
+          setDefaultProvider(
+            Object.values(savedProviders).find(
+              (provider) => provider.isDefault === true,
+            ) ?? undefined,
+          );
         }
 
         if (result.savedLocations) {
-          setSavedLocations(result.savedLocations);
+          const savedLocations = result.savedLocations as Record<
+            string,
+            Location
+          >;
+          setSavedLocations(savedLocations);
+          setDefaultLocation(
+            Object.values(savedLocations).find(
+              (location) => location.isDefault === true,
+            ) ?? undefined,
+          );
         }
       } catch (error) {
         console.error("Error loading saved profiles:", error);
@@ -77,11 +101,13 @@ export default function SettingsPage() {
         <ProviderProfiles
           savedProviders={savedProviders}
           updateProviders={updateProviders}
+          defaultProvider={defaultProvider}
         />
 
         <LocationProfiles
           savedLocations={savedLocations}
           updateLocations={updateLocations}
+          defaultLocation={defaultLocation}
         />
       </div>
     </div>

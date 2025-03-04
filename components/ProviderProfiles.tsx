@@ -6,6 +6,7 @@ import { useForm, FormProvider } from "react-hook-form";
 interface ProviderProfilesProps {
   savedProviders: Record<string, Provider>;
   updateProviders: (providers: Record<string, Provider>) => Promise<boolean>;
+  defaultProvider: Provider | undefined;
 }
 
 const createDefaultProvider = (): Provider => ({
@@ -21,12 +22,15 @@ const createDefaultProvider = (): Provider => ({
 const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
   savedProviders,
   updateProviders,
+  defaultProvider,
 }) => {
   const [selectedProviderName, setSelectedProviderName] = useState<string>("");
   const [providerNameInput, setProviderNameInput] = useState("");
   const [providerStatus, setProviderStatus] = useState("");
 
-  const methods = useForm<Provider>({ defaultValues: createDefaultProvider() });
+  const methods = useForm<Provider>({
+    defaultValues: defaultProvider ?? createDefaultProvider(),
+  });
 
   const {
     register,

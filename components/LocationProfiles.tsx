@@ -12,6 +12,7 @@ import { useForm, FormProvider } from "react-hook-form";
 interface LocationProfilesProps {
   savedLocations: Record<string, Location>;
   updateLocations: (locations: Record<string, Location>) => Promise<boolean>;
+  defaultLocation: Location | undefined;
 }
 
 const createDefaultLocation = (): Location => ({
@@ -30,14 +31,16 @@ const createDefaultLocation = (): Location => ({
 const LocationProfiles: React.FC<LocationProfilesProps> = ({
   savedLocations,
   updateLocations,
+  defaultLocation,
 }) => {
   const [selectedLocationName, setSelectedLocationName] = useState<string>("");
   const [locationNameInput, setLocationNameInput] = useState("");
   const [locationStatus, setLocationStatus] = useState("");
 
   const methods = useForm<Location>({
-    defaultValues: createDefaultLocation(),
+    defaultValues: defaultLocation ?? createDefaultLocation(),
   });
+
   const {
     register,
     handleSubmit,
