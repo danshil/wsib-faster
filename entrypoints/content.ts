@@ -90,7 +90,7 @@ export default defineContentScript({
       "dataElements(provPhoneNumber)": [import.meta.env.WXT_PHONE, true],
       "dataElements(provFaxNumber)": [import.meta.env.WXT_FAX, true],
       "dataElements(standardDesignation)": [
-        `standardDeignation_${import.meta.env.WXT_DESIGNATION}`,
+        `standardDesignation_${import.meta.env.WXT_DESIGNATION}`,
         false,
       ],
       "dataElements(followupAppointment)": [
