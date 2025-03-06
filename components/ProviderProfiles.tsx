@@ -40,8 +40,14 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
     formState: { errors, isSubmitting },
   } = methods;
 
-  const handleProfileSelect = (selectedName: string) => {
+  const handleProfileSelect = async (selectedName: string) => {
     setSelectedProviderName(selectedName);
+
+    try {
+      await browser.storage.session.set({ lastProvider: selectedName });
+    } catch (error) {
+      console.error("Error setting last selected profile:", error);
+    }
 
     if (selectedName && savedProviders[selectedName]) {
       reset(savedProviders[selectedName]);

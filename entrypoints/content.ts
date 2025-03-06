@@ -1,6 +1,5 @@
 import capitalizeFirstLetter from "@/utils/capitalizeFirstLetter";
 import { Provider, Location } from "@/assets/types";
-import { cloneElement } from "react";
 
 interface Fields {
   [index: string]: [string, boolean];
@@ -12,57 +11,25 @@ export default defineContentScript({
   main() {
     console.log("💊 WSIB faster is running");
 
-    // chrome.storage.local.get(
-    //   ["providers", "locations", "lastProviderId", "lastLocationId"],
-    //   (result) => {
-    //     const providers: Provider[] = result.providers || [];
-    //     const locations: Location[] = result.locations || [];
-    //     const lastProvider = providers.find(
-    //       (p) => p.id === result.lastProviderId,
-    //     );
-    //     const lastLocation = locations.find(
-    //       (l) => l.id === result.lastLocationId,
-    //     );
+    const fieldsToFill: Fields = {
+      claimNumber: ["NOCLAIM", false],
+      formType: ["Form8", false],
+      "dataElements(countryCode)": ["CAN", false],
+      "dataElements(province)": ["ON", false],
+      "dataElements(workerCountryCode)": ["CAN", false],
+      "dataElements(workerProvince)": ["ON", false],
+      "dataElements(employerCountryCode)": ["CAN", false],
+      "dataElements(employerProvince)": ["ON", false],
+      "dataElements(followupAppointment)": [
+        "followupAppointment_AsNeeded",
+        false,
+      ],
+    };
 
-    //     const fieldsToFill: Fields = {
-    //       "dataElements(provStreet)": [lastLocation?.streetAddress || "", true],
-    //       "dataElements(provPostalCode)": [
-    //         lastLocation?.postalCode || "",
-    //         true,
-    //       ],
-    //       "dataElements(provPhoneNumber)": [
-    //         lastLocation?.phoneNumber || "",
-    //         true,
-    //       ],
-    //       "dataElements(provFaxNumber)": [lastLocation?.faxNumber || "", true],
-    //       "dataElements(standardDesignation)": [
-    //         `standardDesignation_${lastProvider?.designation}` || "",
-    //         false,
-    //       ],
-    //       "dataElements(providerSignature)": [lastProvider?.name || "", false],
-    //     };
-
-    //     for (const [nodeName, [replacementText, overwrite]] of Object.entries(
-    //       fieldsToFill,
-    //     )) {
-    //       autoFill(nodeName, replacementText, overwrite);
-    //     }
-    //   },
-    // );
-
-    function changeCountrySelections(selectionId: string) {
-      const countrySelect = document.getElementById(
-        selectionId,
-      ) as HTMLSelectElement;
-      if (countrySelect) {
-        const usaOption = countrySelect.querySelector('option[value="USA"]');
-        const canadaOption = countrySelect.querySelector('option[value="CAN"]');
-        if (usaOption && canadaOption) {
-          const firstOption = countrySelect?.options[0];
-          countrySelect.insertBefore(usaOption, firstOption.nextSibling);
-          countrySelect.insertBefore(canadaOption, usaOption);
-        }
-      }
+    for (const [nodeName, [replacementText, overwrite]] of Object.entries(
+      fieldsToFill,
+    )) {
+      autoFill(nodeName, replacementText, overwrite);
     }
 
     const countrySelectionArray = [
@@ -75,48 +42,6 @@ export default defineContentScript({
     countrySelectionArray.forEach((countrySelectionId) => {
       changeCountrySelections(countrySelectionId);
     });
-
-    const fieldsToFill: Fields = {
-      claimNumber: ["NOCLAIM", false],
-      formType: ["Form8", false],
-      "dataElements(countryCode)": ["CAN", false],
-      "dataElements(province)": ["ON", false],
-
-      "dataElements(invoiceNum)": [import.meta.env.WXT_INVOICE_NUM, false],
-      // 'dataElements(HSTRegistrationNumber)': [import.meta.env.WXT_REGISTRATION_AMOUNT, false],
-      // 'dataElements(HSTAmountBilled)': [import.meta.env.WXT_AMOUNT_BILLED, false],
-      "dataElements(provStreet)": [import.meta.env.WXT_STREET, true],
-      "dataElements(provPostalCode)": [import.meta.env.WXT_POSTAL_CODE, true],
-      "dataElements(provPhoneNumber)": [import.meta.env.WXT_PHONE, true],
-      "dataElements(provFaxNumber)": [import.meta.env.WXT_FAX, true],
-      "dataElements(standardDesignation)": [
-        `standardDesignation_${import.meta.env.WXT_DESIGNATION}`,
-        false,
-      ],
-      "dataElements(followupAppointment)": [
-        "followupAppointment_AsNeeded",
-        false,
-      ],
-      "dataElements(providerSignature)": [import.meta.env.WXT_PROVIDER, false],
-
-      "dataElements(workerCountryCode)": ["CAN", false],
-      "dataElements(workerProvince)": ["ON", false],
-      "dataElements(employerCountryCode)": ["CAN", false],
-      "dataElements(employerProvince)": ["ON", false],
-      "dataElements(designation)": [
-        `designation_${import.meta.env.WXT_DESIGNATION}`,
-        false,
-      ],
-      "dataElements(providerStreet)": [import.meta.env.WXT_STREET, true],
-      "dataElements(providerPhone)": [import.meta.env.WXT_PHONE, true],
-      "dataElements(providerFax)": [import.meta.env.WXT_FAX, true],
-    };
-
-    for (const [nodeName, [replacementText, overwrite]] of Object.entries(
-      fieldsToFill,
-    )) {
-      autoFill(nodeName, replacementText, overwrite);
-    }
 
     const patientNameFunction = () => {
       const lastName = document.querySelector<HTMLElement>(
@@ -133,22 +58,7 @@ export default defineContentScript({
       return "";
     };
 
-    //autoFill patient signature
     autoFill("dataElements(workerSigned)", patientNameFunction());
-
-    function clickRadioButton(truncatedNodeName: string) {
-      const ableNode = `dataElements(ability${truncatedNodeName}AbleTo)`;
-      const notAbleNode = `dataElements(ability${truncatedNodeName}UnableTo)`;
-      const ableField =
-        document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${ableNode}"]
-`);
-      const notAbleField =
-        document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${notAbleNode}"]
-`);
-      if (!ableField?.checked && !notAbleField?.checked) {
-        ableField?.click();
-      }
-    }
 
     const radioArray = [
       "BendTwist",
@@ -219,6 +129,8 @@ export default defineContentScript({
 
     observer.observe(document.body, { childList: true, subtree: true });
 
+    loadAndFill();
+
     storeTheCreateOrEditView();
     selectTheCreateButton();
   },
@@ -261,6 +173,134 @@ function doubleFooter() {
   }
 }
 
+function clickRadioButton(truncatedNodeName: string) {
+  const ableNode = `dataElements(ability${truncatedNodeName}AbleTo)`;
+  const notAbleNode = `dataElements(ability${truncatedNodeName}UnableTo)`;
+  const ableField =
+    document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${ableNode}"]
+`);
+  const notAbleField =
+    document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${notAbleNode}"]
+`);
+  if (!ableField?.checked && !notAbleField?.checked) {
+    ableField?.click();
+  }
+}
+
+function changeCountrySelections(selectionId: string) {
+  const countrySelect = document.getElementById(
+    selectionId,
+  ) as HTMLSelectElement;
+  if (countrySelect) {
+    const usaOption = countrySelect.querySelector('option[value="USA"]');
+    const canadaOption = countrySelect.querySelector('option[value="CAN"]');
+    if (usaOption && canadaOption) {
+      const firstOption = countrySelect?.options[0];
+      countrySelect.insertBefore(usaOption, firstOption.nextSibling);
+      countrySelect.insertBefore(canadaOption, usaOption);
+    }
+  }
+}
+
+async function loadAndFill() {
+  try {
+    const result = await browser.storage.local.get([
+      "savedProviders",
+      "savedLocations",
+      "lastProvider",
+      "lastLocation",
+    ]);
+
+    const savedProviders: Record<string, Provider> =
+      result.savedProviders || {};
+    const savedLocations: Record<string, Location> =
+      result.savedLocations || {};
+    const lastProvider: string | undefined = result.lastProvider;
+    const lastLocation: string | undefined = result.lastLocation;
+
+    let activeProvider: Provider | undefined;
+    if (lastProvider && savedProviders[lastProvider]) {
+      activeProvider = savedProviders[lastProvider];
+    } else {
+      activeProvider = Object.values(savedProviders).find(
+        (provider) => provider.isDefault === true,
+      );
+    }
+
+    let activeLocation: Location | undefined;
+    if (lastLocation && savedLocations[lastLocation]) {
+      activeLocation = savedLocations[lastLocation];
+    } else {
+      activeLocation = Object.values(savedLocations).find(
+        (location) => location.isDefault === true,
+      );
+    }
+
+    if (!activeProvider) {
+      console.log(
+        "No provider profile found.  Loading from environment variables.",
+      );
+      activeProvider = {
+        id: "NONE",
+        profileName: "NONE",
+        providerName: import.meta.env.WXT_PROVIDER,
+        designation: import.meta.env.WXT_DESIGNATION,
+        invoiceNum: import.meta.env.WXT_INVOICE_NUM,
+        hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM,
+        isDefault: false,
+      };
+    }
+
+    if (!activeLocation) {
+      console.warn(
+        "No location profile found.  Loading from environment variables.",
+      );
+      activeLocation = {
+        id: "NONE",
+        profileName: "NONE",
+        streetAddress: import.meta.env.WXT_STREET,
+        city: import.meta.env.WXT_CITY,
+        postalCode: import.meta.env.WXT_POSTAL_CODE,
+        country: import.meta.env.WXT_COUNTRY,
+        province: import.meta.env.WXT_PROVINCE,
+        phoneNumber: import.meta.env.WXT_PHONE,
+        faxNumber: import.meta.env.WXT_FAX,
+        isDefault: false,
+      };
+    }
+
+    const fieldsToFill: Fields = {
+      "dataElements(invoiceNum)": [activeProvider?.invoiceNum, false],
+      "dataElements(HSTRegistrationNumber)": [activeProvider?.hstNumber, false],
+      "dataElements(provStreet)": [activeLocation?.streetAddress, true],
+      "dataElements(provPostalCode)": [activeLocation?.postalCode, true],
+      "dataElements(provPhoneNumber)": [activeLocation?.phoneNumber, true],
+      "dataElements(provFaxNumber)": [activeLocation?.faxNumber, true],
+      "dataElements(standardDesignation)": [
+        `standardDesignation_${activeProvider?.designation}`,
+        false,
+      ],
+      "dataElements(providerSignature)": [activeProvider?.providerName, false],
+
+      "dataElements(designation)": [
+        `designation_${activeProvider?.designation}`,
+        false,
+      ],
+      "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
+      "dataElements(providerPhone)": [activeLocation?.phoneNumber, true],
+      "dataElements(providerFax)": [activeLocation?.faxNumber, true],
+    };
+
+    for (const [nodeName, [replacementText, overwrite]] of Object.entries(
+      fieldsToFill,
+    )) {
+      autoFill(nodeName, replacementText, overwrite);
+    }
+  } catch (error) {
+    console.log("Error loading and filling profiles:", error);
+  }
+}
+
 async function storeTheCreateOrEditView() {
   const profileSelect = document.querySelector<HTMLSelectElement>(
     'select[name="PROFILE_ACTION"]',
@@ -270,9 +310,9 @@ async function storeTheCreateOrEditView() {
     profileSelect.addEventListener("change", async () => {
       if (profileSelect.value === "create") {
         try {
-          await chrome.storage.session.set({ create_new_telus_form: true });
+          await browser.storage.session.set({ create_new_telus_form: true });
         } catch (error) {
-          console.error("Error setting session storage:", error);
+          console.log("Error setting session storage:", error);
         }
       }
     });
@@ -294,7 +334,7 @@ async function selectTheCreateButton() {
         await browser.storage.session.clear();
       }
     } catch (error) {
-      console.error("Error in selectTheCreateOrEditView:", error);
+      console.log("Error in selectTheCreateOrEditView:", error);
     }
   }
 }

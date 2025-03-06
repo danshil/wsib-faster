@@ -43,8 +43,14 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
     formState: { errors, isSubmitting },
   } = methods;
 
-  const handleLocationSelect = (selectedName: string) => {
+  const handleLocationSelect = async (selectedName: string) => {
     setSelectedLocationName(selectedName);
+
+    try {
+      await browser.storage.session.set({ lastLocation: selectedName });
+    } catch (error) {
+      console.error("Error setting last selected profile:", error);
+    }
 
     if (selectedName && savedLocations[selectedName]) {
       reset(savedLocations[selectedName]);
