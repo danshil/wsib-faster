@@ -1,3 +1,7 @@
+export interface Fields {
+  [key: string]: [string, boolean];
+}
+
 type BaseFormFields = {
   id: string;
   profileName: string;

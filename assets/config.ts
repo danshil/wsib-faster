@@ -1,0 +1,46 @@
+import { Fields } from "@/assets/types";
+
+export const defaultFields: Fields = {
+  claimNumber: ["NOCLAIM", false],
+  formType: ["Form8", false],
+  "dataElements(countryCode)": ["CAN", false],
+  "dataElements(province)": ["ON", false],
+  "dataElements(workerCountryCode)": ["CAN", false],
+  "dataElements(workerProvince)": ["ON", false],
+  "dataElements(employerCountryCode)": ["CAN", false],
+  "dataElements(employerProvince)": ["ON", false],
+  "dataElements(followupAppointment)": ["followupAppointment_AsNeeded", false],
+};
+
+export const countrySelectionFields = [
+  "countrySelectId",
+  "workerCountrySelectId",
+  "employerCountrySelectId",
+  "providerCountrySelectId",
+];
+
+export const radioButtonFields = [
+  "BendTwist",
+  "Climb",
+  "Kneel",
+  "Lift",
+  "OperateHeavyEquipment",
+  "OperateMotorVehicle",
+  "PushPull",
+  "Sit",
+  "Stand",
+  "UsePublicTransportation",
+  "UseUpperExtremities",
+  "Walk",
+];
+
+export const dateFields = [
+  "dateOfBirth",
+  "accidentDT",
+  "serviceDate",
+  "RTWResumeDutiesStartDate",
+  "RTWModifiedDutiesStartDate",
+  "nextAppointmentDT",
+  "refAppointmentDate",
+  "assessmentDate",
+];

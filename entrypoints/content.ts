@@ -1,9 +1,11 @@
-import capitalizeFirstLetter from "@/utils/capitalizeFirstLetter";
-import { Provider, Location } from "@/assets/types";
-
-interface Fields {
-  [index: string]: [string, boolean];
-}
+import { Provider, Location, Fields } from "@/assets/types";
+import {
+  defaultFields,
+  countrySelectionFields,
+  radioButtonFields,
+  dateFields,
+} from "@/assets/config";
+import { capitalizeFirstLetter } from "@/assets/utils";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
@@ -11,36 +13,14 @@ export default defineContentScript({
   main() {
     console.log("💊 WSIB faster is running");
 
-    const fieldsToFill: Fields = {
-      claimNumber: ["NOCLAIM", false],
-      formType: ["Form8", false],
-      "dataElements(countryCode)": ["CAN", false],
-      "dataElements(province)": ["ON", false],
-      "dataElements(workerCountryCode)": ["CAN", false],
-      "dataElements(workerProvince)": ["ON", false],
-      "dataElements(employerCountryCode)": ["CAN", false],
-      "dataElements(employerProvince)": ["ON", false],
-      "dataElements(followupAppointment)": [
-        "followupAppointment_AsNeeded",
-        false,
-      ],
-    };
-
     for (const [nodeName, [replacementText, overwrite]] of Object.entries(
-      fieldsToFill,
+      defaultFields,
     )) {
       autoFill(nodeName, replacementText, overwrite);
     }
 
-    const countrySelectionArray = [
-      "countrySelectId",
-      "workerCountrySelectId",
-      "employerCountrySelectId",
-      "providerCountrySelectId",
-    ];
-
-    countrySelectionArray.forEach((countrySelectionId) => {
-      changeCountrySelections(countrySelectionId);
+    countrySelectionFields.forEach((countrySelectionFields) => {
+      changeCountrySelections(countrySelectionFields);
     });
 
     const patientNameFunction = () => {
@@ -60,22 +40,7 @@ export default defineContentScript({
 
     autoFill("dataElements(workerSigned)", patientNameFunction());
 
-    const radioArray = [
-      "BendTwist",
-      "Climb",
-      "Kneel",
-      "Lift",
-      "OperateHeavyEquipment",
-      "OperateMotorVehicle",
-      "PushPull",
-      "Sit",
-      "Stand",
-      "UsePublicTransportation",
-      "UseUpperExtremities",
-      "Walk",
-    ];
-
-    radioArray.forEach((element) => {
+    radioButtonFields.forEach((element) => {
       clickRadioButton(element);
     });
 
@@ -97,17 +62,6 @@ export default defineContentScript({
 
     expandWorkingArea();
     doubleFooter();
-
-    const dateFields = [
-      "dateOfBirth",
-      "accidentDT",
-      "serviceDate",
-      "RTWResumeDutiesStartDate",
-      "RTWModifiedDutiesStartDate",
-      "nextAppointmentDT",
-      "refAppointmentDate",
-      "assessmentDate",
-    ];
 
     dateFields.forEach((dateField) => {
       const dateFieldElement = document.querySelector<HTMLInputElement>(
@@ -135,6 +89,8 @@ export default defineContentScript({
     selectTheCreateButton();
   },
 });
+
+// --- DOM Manipulation Functions ---
 
 function autoFill(
   nodeName: string,
@@ -173,9 +129,9 @@ function doubleFooter() {
   }
 }
 
-function clickRadioButton(truncatedNodeName: string) {
-  const ableNode = `dataElements(ability${truncatedNodeName}AbleTo)`;
-  const notAbleNode = `dataElements(ability${truncatedNodeName}UnableTo)`;
+function clickRadioButton(abilityNodeSuffix: string) {
+  const ableNode = `dataElements(ability${abilityNodeSuffix}AbleTo)`;
+  const notAbleNode = `dataElements(ability${abilityNodeSuffix}UnableTo)`;
   const ableField =
     document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${ableNode}"]
 `);
@@ -201,6 +157,48 @@ function changeCountrySelections(selectionId: string) {
     }
   }
 }
+
+// --- Session Storage Functions ---
+
+async function storeTheCreateOrEditView() {
+  const profileSelect = document.querySelector<HTMLSelectElement>(
+    'select[name="PROFILE_ACTION"]',
+  );
+
+  if (profileSelect) {
+    profileSelect.addEventListener("change", async () => {
+      if (profileSelect.value === "create") {
+        try {
+          await browser.storage.session.set({ create_new_telus_form: true });
+        } catch (error) {
+          console.log("Error setting session storage:", error);
+        }
+      }
+    });
+  }
+}
+
+async function selectTheCreateButton() {
+  const createViewButtonElement = document.querySelector<HTMLButtonElement>(
+    'input[name="createViewButton"]',
+  );
+  if (createViewButtonElement) {
+    try {
+      const storageResult = await browser.storage.session.get(
+        "create_new_telus_form",
+      );
+
+      if (storageResult.create_new_telus_form) {
+        createViewButtonElement.click();
+        await browser.storage.session.clear();
+      }
+    } catch (error) {
+      console.log("Error in selectTheCreateOrEditView:", error);
+    }
+  }
+}
+
+// --- Profile Loading and Filling Function ---
 
 async function loadAndFill() {
   try {
@@ -298,43 +296,5 @@ async function loadAndFill() {
     }
   } catch (error) {
     console.log("Error loading and filling profiles:", error);
-  }
-}
-
-async function storeTheCreateOrEditView() {
-  const profileSelect = document.querySelector<HTMLSelectElement>(
-    'select[name="PROFILE_ACTION"]',
-  );
-
-  if (profileSelect) {
-    profileSelect.addEventListener("change", async () => {
-      if (profileSelect.value === "create") {
-        try {
-          await browser.storage.session.set({ create_new_telus_form: true });
-        } catch (error) {
-          console.log("Error setting session storage:", error);
-        }
-      }
-    });
-  }
-}
-
-async function selectTheCreateButton() {
-  const createViewButtonElement = document.querySelector<HTMLButtonElement>(
-    'input[name="createViewButton"]',
-  );
-  if (createViewButtonElement) {
-    try {
-      const storageResult = await browser.storage.session.get(
-        "create_new_telus_form",
-      );
-
-      if (storageResult.create_new_telus_form) {
-        createViewButtonElement.click();
-        await browser.storage.session.clear();
-      }
-    } catch (error) {
-      console.log("Error in selectTheCreateOrEditView:", error);
-    }
   }
 }

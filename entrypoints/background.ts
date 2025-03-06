@@ -1,4 +1,4 @@
-import getCurrentTab from "@/utils/getCurrentTab";
+import { getCurrentTab } from "@/assets/utils";
 
 const PROVIDER_PORTAL_URL = "https://providerportal.telushealth.com/";
 const TELUS_ORIGIN_URL_PATTERN = "https://*.telushealth.com/*";
@@ -48,7 +48,7 @@ export default defineBackground(() => {
 
       const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
       let firstTelusTab = null;
-      
+
       if (activeTelusTab) {
         firstTelusTab = activeTelusTab;
       } else {
