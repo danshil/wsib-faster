@@ -5,6 +5,7 @@ interface ProfileSelectorProps {
   profiles: string[];
   selectedProfile: string;
   onSelectProfile: (profileName: string) => void;
+  onProfileNameChange: (profileName: string) => void;
   label: string;
 }
 
@@ -12,12 +13,21 @@ export default function ProfileSelector({
   profiles,
   selectedProfile,
   onSelectProfile,
+  onProfileNameChange,
   label,
 }: ProfileSelectorProps) {
-  const { setValue, register } = useFormContext();
+  const { register, setValue } = useFormContext();
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);
+
+    if (e.target.value === "") {
+      setValue("profileName", "");
+    }
+  };
+
+  const handleNameInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onProfileNameChange(e.target.value);
   };
 
   return (
@@ -44,8 +54,16 @@ export default function ProfileSelector({
           type="text"
           id={`${label.toLowerCase()}NameInput`}
           placeholder={`Enter ${label.toLowerCase()} name`}
-          {...register("profileName")}
+          {...register("profileName", {
+            required: "Profile name is required",
+          })}
+          onChange={handleNameInputChange}
         />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="isDefault">Set as Default:</label>
+        <input type="checkbox" id="isDefault" {...register("isDefault")} />
       </div>
     </div>
   );

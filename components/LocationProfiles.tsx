@@ -1,13 +1,7 @@
 import React, { useState, useEffect } from "react";
-import {
-  Location,
-  provinceData,
-  countryData,
-  CountryCode,
-  ProvinceCode,
-} from "@/assets/types";
+import { provinceData, stateData, countryData, Location } from "@/assets/types";
 import ProfileSelector from "./ProfileSelector";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, SubmitHandler } from "react-hook-form";
 
 interface LocationProfilesProps {
   savedLocations: Record<string, Location>;
@@ -21,7 +15,7 @@ const createDefaultLocation = (): Location => ({
   streetAddress: "",
   city: "",
   country: "CAN",
-  province: "ON",
+  province: "",
   postalCode: "",
   phoneNumber: "",
   faxNumber: "",
@@ -34,7 +28,6 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
   defaultLocation,
 }) => {
   const [selectedLocationName, setSelectedLocationName] = useState<string>("");
-  const [locationNameInput, setLocationNameInput] = useState("");
   const [locationStatus, setLocationStatus] = useState("");
 
   const methods = useForm<Location>({
@@ -44,9 +37,10 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
-    formState: { errors },
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
   } = methods;
 
   const handleLocationSelect = (selectedName: string) => {
@@ -54,31 +48,33 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
 
     if (selectedName && savedLocations[selectedName]) {
       reset(savedLocations[selectedName]);
-      setLocationNameInput(selectedName);
     } else {
       reset(createDefaultLocation());
-      setLocationNameInput("");
     }
 
     setLocationStatus("");
   };
 
+  const handleProfileNameChange = (profileName: string) => {
+    setValue("profileName", profileName);
+  };
+
   useEffect(() => {
     if (selectedLocationName && savedLocations[selectedLocationName]) {
       reset(savedLocations[selectedLocationName]);
-      setLocationNameInput(selectedLocationName);
+    } else if (!selectedLocationName) {
+      reset(createDefaultLocation());
     }
   }, [selectedLocationName, savedLocations, reset]);
 
-  const saveLocation = async (data: Location) => {
-    const profileName = data.profileName;
-    if (!profileName || !profileName.trim()) {
-      setLocationStatus("Please enter a name for this location profile");
-      return;
-    }
+  const saveLocation: SubmitHandler<Location> = async (data) => {
+    const oldProfileName = selectedLocationName;
+    const newProfileName = data.profileName;
 
     try {
-      const updatedLocations: Record<string, Location> = { ...savedLocations };
+      const updatedLocations = {
+        ...savedLocations,
+      };
 
       if (data.isDefault) {
         for (const key in updatedLocations) {
@@ -89,14 +85,18 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
         }
       }
 
-      updatedLocations[profileName] = { ...data };
+      if (oldProfileName && oldProfileName !== newProfileName) {
+        delete updatedLocations[oldProfileName];
+        updatedLocations[newProfileName] = { ...data };
+        setSelectedLocationName(newProfileName);
+      } else {
+        updatedLocations[newProfileName] = { ...data };
+      }
 
       const success = await updateLocations(updatedLocations);
 
       if (success) {
-        setSelectedLocationName(profileName);
-        setLocationStatus(`Location "${profileName}" saved successfully!`);
-
+        setLocationStatus(`Location "${newProfileName}" saved successfully!`);
         setTimeout(() => setLocationStatus(""), 3000);
       } else {
         setLocationStatus("Failed to save location profile");
@@ -126,8 +126,6 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
 
         if (success) {
           setSelectedLocationName("");
-          setLocationNameInput("");
-
           reset(createDefaultLocation());
 
           setLocationStatus(
@@ -140,12 +138,14 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
         }
       } catch (error) {
         console.error("Error deleting location:", error);
-        setLocationStatus("Failed to delete location profile");
+        setLocationStatus("Failed to save location profile");
       }
     }
   };
 
   const onSubmit = handleSubmit(saveLocation);
+
+  const [watchCountry, watchProfileName] = watch(["country", "profileName"]);
 
   return (
     <section className="settings-section">
@@ -155,11 +155,9 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
           profiles={Object.keys(savedLocations)}
           selectedProfile={selectedLocationName}
           onSelectProfile={handleLocationSelect}
+          onProfileNameChange={handleProfileNameChange}
           label="Location"
         />
-        {locationStatus && (
-          <div className="status-message">{locationStatus}</div>
-        )}
         <form onSubmit={onSubmit} className="form=content">
           <div className="form-group">
             <label htmlFor="streetAddress">Street Address:</label>
@@ -168,24 +166,40 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
               id="streetAddress"
               {...register("streetAddress")}
             />
+            {errors.streetAddress && (
+              <p className="error-message">{errors.streetAddress.message}</p>
+            )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="city">City:</label>
               <input type="text" id="city" {...register("city")} />
+              {errors.city && (
+                <p className="error-message">{errors.city.message}</p>
+              )}
             </div>
 
             <div className="form-group">
               <label htmlFor="postalCode">Postal Code:</label>
               <input type="text" id="postalCode" {...register("postalCode")} />
+              {errors.postalCode && (
+                <p className="error-message">{errors.postalCode.message}</p>
+              )}
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="country">Country:</label>
-              <select id="country" {...register("country")}>
+              <select
+                id="country"
+                {...register("country", {
+                  onChange: (e) => {
+                    setValue("province", "");
+                  },
+                })}
+              >
                 <option value="" disabled>
                   Select a country
                 </option>
@@ -195,45 +209,76 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
                   </option>
                 ))}
               </select>
+              {errors.country && (
+                <p className="error-message">{errors.country.message}</p>
+              )}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="province">Province/State:</label>
-              <select id="province" {...register("province")}>
-                <option value="" disabled>
-                  Select a province/state
-                </option>
-                {Object.entries(provinceData).map(
-                  ([code, name]) =>
-                    name && (
-                      <option key={code} value={code}>
-                        {name}
-                      </option>
-                    ),
+            {watchCountry === "CAN" && (
+              <div className="form-group">
+                <label htmlFor="province">Province:</label>
+                <select id="province" {...register("province")}>
+                  <option value="" disabled>
+                    Select a province
+                  </option>
+                  {Object.entries(provinceData).map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                {errors.province && (
+                  <p className="error-message">{errors.province.message}</p>
                 )}
-              </select>
-            </div>
+              </div>
+            )}
+
+            {watchCountry === "USA" && (
+              <div className="form-group">
+                <label htmlFor="state">State:</label>
+                <select id="state" {...register("province")}>
+                  <option value="" disabled>
+                    Select a state
+                  </option>
+                  {Object.entries(stateData).map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                {errors.province && (
+                  <p className="error-message">{errors.province.message}</p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="phoneNumber">Phone Number:</label>
-              <input type="tel" id="phoneNumber" {...register("phoneNumber")} />
+              <input
+                type="tel"
+                id="phoneNumber"
+                {...register("phoneNumber", {})}
+              />
+              {errors.phoneNumber && (
+                <p className="error-message">{errors.phoneNumber.message}</p>
+              )}
             </div>
 
             <div className="form-group">
               <label htmlFor="faxNumber">Fax Number:</label>
-              <input type="tel" id="faxNumber" {...register("faxNumber")} />
+              <input type="tel" id="faxNumber" {...register("faxNumber", {})} />
+              {errors.faxNumber && (
+                <p className="error-message">{errors.faxNumber.message}</p>
+              )}
             </div>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="isDefault">Set as Default:</label>
-            <input type="checkbox" id="isDefault" {...register("isDefault")} />
-          </div>
-
           <div className="profile-actions">
-            <button type="submit">Save Location</button>
+            <button type="submit" disabled={isSubmitting}>
+              {watchProfileName ? `Update Location` : `Save Location`}
+            </button>
             <button
               type="button"
               onClick={deleteLocation}
@@ -245,6 +290,7 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
           </div>
         </form>
       </FormProvider>
+      {locationStatus && <div className="status-message">{locationStatus}</div>}
     </section>
   );
 };

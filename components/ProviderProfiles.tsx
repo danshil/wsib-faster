@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Provider, designation } from "@/assets/types";
+import { Provider, designationOptions } from "@/assets/types";
 import ProfileSelector from "./ProfileSelector";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, SubmitHandler } from "react-hook-form";
 
 interface ProviderProfilesProps {
   savedProviders: Record<string, Provider>;
@@ -25,7 +25,6 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
   defaultProvider,
 }) => {
   const [selectedProviderName, setSelectedProviderName] = useState<string>("");
-  const [providerNameInput, setProviderNameInput] = useState("");
   const [providerStatus, setProviderStatus] = useState("");
 
   const methods = useForm<Provider>({
@@ -35,39 +34,39 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
-    formState: { errors },
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
   } = methods;
 
-  const handleProviderSelect = (selectedName: string) => {
+  const handleProfileSelect = (selectedName: string) => {
     setSelectedProviderName(selectedName);
 
     if (selectedName && savedProviders[selectedName]) {
       reset(savedProviders[selectedName]);
-      setProviderNameInput(selectedName);
     } else {
       reset(createDefaultProvider());
-      setProviderNameInput("");
     }
 
     setProviderStatus("");
   };
 
+  const handleProfileNameChange = (profileName: string) => {
+    setValue("profileName", profileName);
+  };
+
   useEffect(() => {
     if (selectedProviderName && savedProviders[selectedProviderName]) {
       reset(savedProviders[selectedProviderName]);
-      setProviderNameInput(selectedProviderName);
+    } else if (!selectedProviderName) {
+      reset(createDefaultProvider());
     }
   }, [selectedProviderName, savedProviders, reset]);
 
-  const saveProvider = async (data: Provider) => {
-    const profileName = data.profileName;
-
-    if (!profileName || !profileName.trim()) {
-      setProviderStatus("Please enter a name for this provider profile");
-      return;
-    }
+  const saveProvider: SubmitHandler<Provider> = async (data) => {
+    const oldProfileName = selectedProviderName;
+    const newProfileName = data.profileName;
 
     try {
       const updatedProviders = {
@@ -83,14 +82,18 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
         }
       }
 
-      updatedProviders[profileName] = { ...data };
+      if (oldProfileName && oldProfileName !== newProfileName) {
+        delete updatedProviders[oldProfileName];
+        updatedProviders[newProfileName] = { ...data };
+        setSelectedProviderName(newProfileName);
+      } else {
+        updatedProviders[newProfileName] = { ...data };
+      }
 
       const success = await updateProviders(updatedProviders);
 
       if (success) {
-        setSelectedProviderName(profileName);
-        setProviderStatus(`Provider "${profileName}" saved successfully!`);
-
+        setProviderStatus(`Provider "${newProfileName}" saved successfully!`);
         setTimeout(() => setProviderStatus(""), 3000);
       } else {
         setProviderStatus("Failed to save provider profile");
@@ -120,8 +123,6 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
 
         if (success) {
           setSelectedProviderName("");
-          setProviderNameInput("");
-
           reset(createDefaultProvider());
 
           setProviderStatus(
@@ -140,6 +141,10 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
   };
 
   const onSubmit = handleSubmit(saveProvider);
+  const [watchProviderName, watchProfileName] = watch([
+    "designation",
+    "profileName",
+  ]);
 
   return (
     <section className="settings-section">
@@ -149,13 +154,10 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
         <ProfileSelector
           profiles={Object.keys(savedProviders)}
           selectedProfile={selectedProviderName}
-          onSelectProfile={handleProviderSelect}
+          onSelectProfile={handleProfileSelect}
+          onProfileNameChange={handleProfileNameChange}
           label="Provider"
         />
-
-        {providerStatus && (
-          <div className="status-message">{providerStatus}</div>
-        )}
 
         <form onSubmit={onSubmit} className="form-content">
           <div className="form-group">
@@ -163,8 +165,13 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
             <input
               type="text"
               id="providerName"
-              {...register("providerName")}
+              {...register("providerName", {
+                required: "Provider name is required",
+              })}
             />
+            {errors.providerName && (
+              <p className="error-message">{errors.providerName.message}</p>
+            )}
           </div>
 
           <div className="form-group">
@@ -173,31 +180,74 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
               <option value="" disabled>
                 Select a designation
               </option>
-              {Object.entries(designation).map(([key, value]) => (
+              {Object.entries(designationOptions).map(([key, value]) => (
                 <option key={key} value={key}>
                   {value}
                 </option>
               ))}
             </select>
+            {errors.designation && (
+              <p className="error-message">{errors.designation.message}</p>
+            )}
           </div>
+
+          {watchProviderName === "Other" && (
+            <div className="form-group">
+              <label htmlFor="otherDesignation">if other,</label>
+              <input id="otherDesignation" {...register("otherDesignation")} />
+              {errors.designation && (
+                <p className="error-message">{errors.designation.message}</p>
+              )}
+            </div>
+          )}
 
           <div className="form-group">
             <label htmlFor="invoiceNumber">Invoice Number:</label>
-            <input type="text" id="invoiceNumber" {...register("invoiceNum")} />
+            <input
+              type="text"
+              inputMode="numeric"
+              id="invoiceNumber"
+              {...register("invoiceNum", {
+                minLength: {
+                  value: 9,
+                  message: "Invoice must be nine digits",
+                },
+                maxLength: {
+                  value: 9,
+                  message: "Invoice must be nine digits",
+                },
+                pattern: {
+                  value: /\d+/,
+                  message: "Invoice can only contain numbers",
+                },
+              })}
+            />
+            {errors.invoiceNum && (
+              <p className="error-message">{errors.invoiceNum.message}</p>
+            )}
           </div>
 
           <div className="form-group">
             <label htmlFor="hstNumber">HST Number:</label>
-            <input type="text" id="hstNumber" {...register("hstNumber")} />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="isDefault">Set as Default:</label>
-            <input type="checkbox" id="isDefault" {...register("isDefault")} />
+            <input
+              type="text"
+              id="hstNumber"
+              {...register("hstNumber", {
+                pattern: {
+                  value: /^\d{9}RT\d{4}$/,
+                  message: "HST number must be in the format 123456789RT1234",
+                },
+              })}
+            />
+            {errors.hstNumber && (
+              <p className="error-message">{errors.hstNumber.message}</p>
+            )}
           </div>
 
           <div className="profile-actions">
-            <button type="submit">Save Provider</button>
+            <button type="submit" disabled={isSubmitting}>
+              {watchProfileName ? `Update Provider` : `Save Provider`}
+            </button>
             <button
               type="button"
               onClick={deleteProvider}
@@ -209,6 +259,7 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
           </div>
         </form>
       </FormProvider>
+      {providerStatus && <div className="status-message">{providerStatus}</div>}
     </section>
   );
 };

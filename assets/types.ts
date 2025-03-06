@@ -1,35 +1,37 @@
-export const designation = {
-  Chiropractor: "Chiropractor",
-  Physician: "Physician",
-  Physiotherapist: "Physiotherapist",
-  Nurse: "Registered Nurse (Extended Class)",
-  "": "Other",
-} as const;
-
-export type Designation = keyof typeof designation;
-
-export interface Location {
+type BaseFormFields = {
   id: string;
   profileName: string;
+  isDefault: boolean;
+};
+
+export type Location = BaseFormFields & {
   streetAddress: string;
   city: string;
   postalCode: string;
   country: CountryCode;
-  province: ProvinceCode;
+  province: SubnationalRegionCode;
   phoneNumber: string;
   faxNumber: string;
-  isDefault: boolean;
-}
+};
 
-export interface Provider {
-  id: string;
-  profileName: string;
+export type Provider = BaseFormFields & {
   providerName: string;
-  designation: string;
+  designation: Designation;
   invoiceNum: string;
   hstNumber: string;
-  isDefault: boolean;
-}
+  otherDesignation?: string;
+};
+
+export const designationOptions = {
+  Physician: "Physician",
+  Chiropractor: "Chiropractor",
+  Physiotherapist: "Physiotherapist",
+  Nurse: "Registered Nurse (Extended Class)",
+  Other: "Other",
+  "": "",
+} as const;
+
+export type Designation = keyof typeof designationOptions;
 
 export const provinceData = {
   ON: "Ontario",
@@ -45,6 +47,13 @@ export const provinceData = {
   QC: "Quebec",
   SK: "Saskatchewan",
   YT: "Yukon",
+  "": "",
+} as const;
+
+export type ProvinceCode = keyof typeof provinceData;
+export type ProvinceName = (typeof provinceData)[ProvinceCode];
+
+export const stateData = {
   AL: "Alabama",
   AK: "Alaska",
   AZ: "Arizona",
@@ -95,11 +104,18 @@ export const provinceData = {
   WV: "West Virginia",
   WI: "Wisconsin",
   WY: "Wyoming",
-  "": null,
+  "": "",
 } as const;
 
-export type ProvinceCode = keyof typeof provinceData;
-export type ProvinceName = (typeof provinceData)[ProvinceCode];
+export type StateCode = keyof typeof stateData;
+export type StateName = (typeof stateData)[StateCode];
+
+export type SubnationalRegion =
+  | { code: ProvinceCode; name: ProvinceName; type: "province" }
+  | { code: StateCode; name: StateName; type: "state" }
+  | undefined;
+
+export type SubnationalRegionCode = ProvinceCode | StateCode | undefined;
 
 export const countryData = {
   CAN: "CANADA",
