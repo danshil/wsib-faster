@@ -1,5 +1,3 @@
-import { getCurrentTab } from "@/assets/utils";
-
 const PROVIDER_PORTAL_URL = "https://providerportal.telushealth.com/";
 const TELUS_ORIGIN_URL_PATTERN = "https://*.telushealth.com/*";
 const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(TELUS_ORIGIN_URL_PATTERN);
@@ -53,16 +51,42 @@ export default defineBackground(() => {
 
   browser.action.onClicked.addListener(async () => {
     try {
-      const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
-      if (activeTelusTab) {
-        return await focusTabAndEnableSidePanel(activeTelusTab);
+      const activeTabs = await browser.tabs.query({
+        active: true,
+        lastFocusedWindow: true
+      });
+      const activeTab = activeTabs?.[0];
+
+      if (
+        activeTab?.id &&
+        activeTab?.url &&
+        TELUS_ORIGIN_MATCH_PATTERN.includes(activeTab.url)
+      ) {
+        return await setTelusSidePanel(activeTab.id, true);
       }
 
       const [anyTelusTab] = await browser.tabs.query({
         url: TELUS_ORIGIN_URL_PATTERN
       });
+
       if (anyTelusTab) {
         return await focusTabAndEnableSidePanel(anyTelusTab);
+      }
+
+      const newTabUrls = [
+        "chrome://newtab/",
+        "edge://newtab/",
+        "about:newtab",
+        "about:blank"
+      ];
+
+      if (
+        activeTab?.id &&
+        (!activeTab?.url || newTabUrls.some((url) => activeTab.url === url))
+      ) {
+        return browser.tabs.update(activeTab.id, {
+          url: PROVIDER_PORTAL_URL
+        });
       }
 
       const newTab = await browser.tabs.create({

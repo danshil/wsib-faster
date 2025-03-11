@@ -250,7 +250,7 @@ async function loadAndFill() {
     }
 
     if (!activeLocation) {
-      console.warn(
+      console.log(
         "No location profile found.  Loading from environment variables."
       );
       activeLocation = {
