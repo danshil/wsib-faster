@@ -4,72 +4,75 @@ const PROVIDER_PORTAL_URL = "https://providerportal.telushealth.com/";
 const TELUS_ORIGIN_URL_PATTERN = "https://*.telushealth.com/*";
 const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(TELUS_ORIGIN_URL_PATTERN);
 
+/**
+ * Sets the TELUS side panel for a specific tab
+ */
+async function setTelusSidePanel(tabId: number, enabled: boolean) {
+  try {
+    await browser.sidePanel.setOptions({
+      tabId,
+      path: "telus-sidepanel.html",
+      enabled
+    });
+  } catch (error) {
+    console.error("Error setting side panel options:", error);
+  }
+}
+
+/**
+ * Focuses on a tab and enables the TELUS side panel
+ */
+async function focusTabAndEnableSidePanel(tab: chrome.tabs.Tab) {
+  if (!tab.id) return;
+
+  try {
+    await browser.tabs.update(tab.id, { active: true });
+    if (tab.windowId) {
+      await browser.windows.update(tab.windowId, { focused: true });
+    }
+    await setTelusSidePanel(tab.id, true);
+  } catch (error) {
+    console.error("Error focusing tab and enabling side panel:", error);
+  }
+}
+
 export default defineBackground(() => {
   browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   browser.storage.session.setAccessLevel({
-    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS"
   });
 
-  browser.runtime.onInstalled.addListener(async () => {
-    await browser.storage.session.clear();
-    const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
-
-    if (activeTelusTab) {
-      await browser.sidePanel.setOptions({
-        tabId: activeTelusTab.id,
-        path: "telus-sidepanel.html",
-        enabled: true,
-      });
-    }
-  });
-
-  browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     if (!changeInfo.url) return;
 
-    if (TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)) {
-      await browser.sidePanel.setOptions({
-        tabId,
-        path: "telus-sidepanel.html",
-        enabled: true,
-      });
-    } else {
-      await browser.sidePanel.setOptions({
-        tabId,
-        enabled: false,
-      });
-    }
+    await setTelusSidePanel(
+      tabId,
+      TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)
+    );
   });
 
-  browser.action.onClicked.addListener(async (tab) => {
+  browser.action.onClicked.addListener(async () => {
     try {
-      const telusTabs = await browser.tabs.query({
-        url: TELUS_ORIGIN_URL_PATTERN,
-      });
-
       const activeTelusTab = await getCurrentTab(TELUS_ORIGIN_URL_PATTERN);
-      let firstTelusTab = null;
-
       if (activeTelusTab) {
-        firstTelusTab = activeTelusTab;
-      } else {
-        firstTelusTab = telusTabs[0];
+        return await focusTabAndEnableSidePanel(activeTelusTab);
       }
 
-      if (firstTelusTab?.id) {
-        await browser.tabs.update(firstTelusTab.id, { active: true });
-        await browser.windows.update(firstTelusTab.windowId, {
-          focused: true,
-        });
-        await browser.sidePanel.setOptions({
-          tabId: firstTelusTab.id,
-          path: "telus-sidepanel.html",
-          enabled: true,
-        });
-      } else {
-        await browser.tabs.create({ url: PROVIDER_PORTAL_URL });
+      const [anyTelusTab] = await browser.tabs.query({
+        url: TELUS_ORIGIN_URL_PATTERN
+      });
+      if (anyTelusTab) {
+        return await focusTabAndEnableSidePanel(anyTelusTab);
       }
-    } catch (e) {
-      console.log("Error in clicking action icon:", e);
+
+      const newTab = await browser.tabs.create({
+        url: PROVIDER_PORTAL_URL
+      });
+      if (newTab.id) {
+        await setTelusSidePanel(newTab.id, true);
+      }
+    } catch (error) {
+      console.error("Error handling action click:", error);
     }
   });
 });
