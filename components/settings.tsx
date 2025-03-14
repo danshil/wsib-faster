@@ -5,5 +5,5 @@ import SettingsPage from "./SettingsPage.tsx";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <SettingsPage />
-  </React.StrictMode>,
+  </React.StrictMode>
 );

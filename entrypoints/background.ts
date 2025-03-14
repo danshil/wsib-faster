@@ -10,7 +10,7 @@ async function setTelusSidePanel(tabId: number, enabled: boolean) {
     await browser.sidePanel.setOptions({
       tabId,
       path: "telus-sidepanel.html",
-      enabled
+      enabled,
     });
   } catch (error) {
     console.error("Error setting side panel options:", error);
@@ -37,7 +37,7 @@ async function focusTabAndEnableSidePanel(tab: chrome.tabs.Tab) {
 export default defineBackground(() => {
   browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   browser.storage.session.setAccessLevel({
-    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS"
+    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
   });
 
   browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
@@ -53,7 +53,7 @@ export default defineBackground(() => {
     try {
       const activeTabs = await browser.tabs.query({
         active: true,
-        lastFocusedWindow: true
+        lastFocusedWindow: true,
       });
       const activeTab = activeTabs?.[0];
 
@@ -66,7 +66,7 @@ export default defineBackground(() => {
       }
 
       const [anyTelusTab] = await browser.tabs.query({
-        url: TELUS_ORIGIN_URL_PATTERN
+        url: TELUS_ORIGIN_URL_PATTERN,
       });
 
       if (anyTelusTab) {
@@ -77,7 +77,7 @@ export default defineBackground(() => {
         "chrome://newtab/",
         "edge://newtab/",
         "about:newtab",
-        "about:blank"
+        "about:blank",
       ];
 
       if (
@@ -85,12 +85,12 @@ export default defineBackground(() => {
         (!activeTab?.url || newTabUrls.some((url) => activeTab.url === url))
       ) {
         return browser.tabs.update(activeTab.id, {
-          url: PROVIDER_PORTAL_URL
+          url: PROVIDER_PORTAL_URL,
         });
       }
 
       const newTab = await browser.tabs.create({
-        url: PROVIDER_PORTAL_URL
+        url: PROVIDER_PORTAL_URL,
       });
       if (newTab.id) {
         await setTelusSidePanel(newTab.id, true);

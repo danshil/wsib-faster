@@ -3,7 +3,7 @@ import {
   defaultFields,
   countrySelectionFields,
   radioButtonFields,
-  dateFields
+  dateFields,
 } from "@/assets/config";
 import { capitalizeFirstLetter } from "@/assets/utils";
 
@@ -87,7 +87,7 @@ export default defineContentScript({
 
     storeTheCreateOrEditView();
     selectTheCreateButton();
-  }
+  },
 });
 
 // --- DOM Manipulation Functions ---
@@ -206,7 +206,7 @@ async function loadAndFill() {
       "savedProviders",
       "savedLocations",
       "lastProvider",
-      "lastLocation"
+      "lastLocation",
     ]);
 
     const savedProviders: Record<string, Provider> =
@@ -245,7 +245,8 @@ async function loadAndFill() {
         designation: import.meta.env.WXT_DESIGNATION,
         invoiceNum: import.meta.env.WXT_INVOICE_NUM,
         hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM,
-        isDefault: false
+        isDefault: false,
+        isSelected: false,
       };
     }
 
@@ -263,7 +264,8 @@ async function loadAndFill() {
         province: import.meta.env.WXT_PROVINCE,
         phoneNumber: import.meta.env.WXT_PHONE,
         faxNumber: import.meta.env.WXT_FAX,
-        isDefault: false
+        isDefault: false,
+        isSelected: false,
       };
     }
 
@@ -276,17 +278,17 @@ async function loadAndFill() {
       "dataElements(provFaxNumber)": [activeLocation?.faxNumber, true],
       "dataElements(standardDesignation)": [
         `standardDesignation_${activeProvider?.designation}`,
-        false
+        false,
       ],
       "dataElements(providerSignature)": [activeProvider?.providerName, false],
 
       "dataElements(designation)": [
         `designation_${activeProvider?.designation}`,
-        false
+        false,
       ],
       "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
       "dataElements(providerPhone)": [activeLocation?.phoneNumber, true],
-      "dataElements(providerFax)": [activeLocation?.faxNumber, true]
+      "dataElements(providerFax)": [activeLocation?.faxNumber, true],
     };
 
     for (const [nodeName, [replacementText, overwrite]] of Object.entries(

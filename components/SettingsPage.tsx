@@ -36,8 +36,8 @@ export default function SettingsPage() {
           setSavedProviders(savedProviders);
           setDefaultProvider(
             Object.values(savedProviders).find(
-              (provider) => provider.isDefault === true,
-            ) ?? undefined,
+              (provider) => provider.isDefault === true
+            ) ?? undefined
           );
         }
 
@@ -49,8 +49,8 @@ export default function SettingsPage() {
           setSavedLocations(savedLocations);
           setDefaultLocation(
             Object.values(savedLocations).find(
-              (location) => location.isDefault === true,
-            ) ?? undefined,
+              (location) => location.isDefault === true
+            ) ?? undefined
           );
         }
       } catch (error) {
@@ -64,7 +64,7 @@ export default function SettingsPage() {
   }, []);
 
   const updateProviders = async (
-    updatedProviders: Record<string, Provider>,
+    updatedProviders: Record<string, Provider>
   ) => {
     try {
       await browser.storage.local.set({ savedProviders: updatedProviders });
@@ -77,7 +77,7 @@ export default function SettingsPage() {
   };
 
   const updateLocations = async (
-    updatedLocations: Record<string, Location>,
+    updatedLocations: Record<string, Location>
   ) => {
     try {
       await browser.storage.local.set({ savedLocations: updatedLocations });

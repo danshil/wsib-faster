@@ -6,6 +6,7 @@ type BaseFormFields = {
   id: string;
   profileName: string;
   isDefault: boolean;
+  isSelected: boolean;
 };
 
 export type Location = BaseFormFields & {
@@ -21,9 +22,9 @@ export type Location = BaseFormFields & {
 export type Provider = BaseFormFields & {
   providerName: string;
   designation: Designation;
+  otherDesignation?: string;
   invoiceNum: string;
   hstNumber: string;
-  otherDesignation?: string;
 };
 
 export const designationOptions = {

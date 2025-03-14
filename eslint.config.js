@@ -8,11 +8,11 @@ import eslintConfigPrettier from "eslint-config-prettier/flat";
 export default [
   {
     files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
-    ignores: [".output/", ".wxt/", "!(*.*)"]
+    ignores: [".output/", ".wxt/", "!(*.*)"],
   },
   { languageOptions: { globals: globals.browser } },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
-  eslintConfigPrettier
+  eslintConfigPrettier,
 ];

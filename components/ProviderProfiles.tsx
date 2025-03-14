@@ -17,6 +17,7 @@ const createDefaultProvider = (): Provider => ({
   invoiceNum: "",
   hstNumber: "",
   isDefault: false,
+  isSelected: false,
 });
 
 const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
@@ -118,7 +119,7 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
 
     if (
       window.confirm(
-        `Are you sure you want to delete the provider "${selectedProviderName}"?`,
+        `Are you sure you want to delete the provider "${selectedProviderName}"?`
       )
     ) {
       try {
@@ -132,7 +133,7 @@ const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
           reset(createDefaultProvider());
 
           setProviderStatus(
-            `Provider "${selectedProviderName}" deleted successfully!`,
+            `Provider "${selectedProviderName}" deleted successfully!`
           );
 
           setTimeout(() => setProviderStatus(""), 3000);

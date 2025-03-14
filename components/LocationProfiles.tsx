@@ -121,7 +121,7 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
 
     if (
       window.confirm(
-        `Are you sure you want to delete the location "${selectedLocationName}"?`,
+        `Are you sure you want to delete the location "${selectedLocationName}"?`
       )
     ) {
       try {
@@ -135,7 +135,7 @@ const LocationProfiles: React.FC<LocationProfilesProps> = ({
           reset(createDefaultLocation());
 
           setLocationStatus(
-            `Location "${selectedLocationName}" deleted successfully!`,
+            `Location "${selectedLocationName}" deleted successfully!`
           );
 
           setTimeout(() => setLocationStatus(""), 3000);
