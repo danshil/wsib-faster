@@ -17,7 +17,6 @@ const createDefaultProvider = (): Provider => ({
   invoiceNum: "",
   hstNumber: "",
   isDefault: false,
-  isSelected: false,
 });
 
 const ProviderProfiles: React.FC<ProviderProfilesProps> = ({
