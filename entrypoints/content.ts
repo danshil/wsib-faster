@@ -202,23 +202,25 @@ async function selectTheCreateButton() {
 
 async function loadAndFill() {
   try {
-    const result = await browser.storage.local.get([
-      "savedProviders",
-      "savedLocations",
+    const sessionData = await browser.storage.session.get([
       "lastProvider",
       "lastLocation",
     ]);
 
+    const localData = await browser.storage.local.get([
+      "savedProviders",
+      "savedLocations",
+    ]);
+
     const savedProviders: Record<string, Provider> =
-      result.savedProviders || {};
+      localData.savedProviders || {};
     const savedLocations: Record<string, Location> =
-      result.savedLocations || {};
-    const lastProvider: string | undefined = result.lastProvider;
-    const lastLocation: string | undefined = result.lastLocation;
+      localData.savedLocations || {};
 
     let activeProvider: Provider | undefined;
-    if (lastProvider && savedProviders[lastProvider]) {
-      activeProvider = savedProviders[lastProvider];
+
+    if (sessionData.lastProvider && savedProviders[sessionData.lastProvider]) {
+      activeProvider = savedProviders[sessionData.lastProvider];
     } else {
       activeProvider = Object.values(savedProviders).find(
         (provider) => provider.isDefault === true
@@ -226,47 +228,22 @@ async function loadAndFill() {
     }
 
     let activeLocation: Location | undefined;
-    if (lastLocation && savedLocations[lastLocation]) {
-      activeLocation = savedLocations[lastLocation];
+
+    if (sessionData.lastLocation && savedLocations[sessionData.lastLocation]) {
+      activeLocation = savedLocations[sessionData.lastLocation];
     } else {
       activeLocation = Object.values(savedLocations).find(
         (location) => location.isDefault === true
       );
     }
 
-    if (!activeProvider) {
-      console.log(
-        "No provider profile found.  Loading from environment variables."
+    if (!activeProvider || !activeLocation) {
+      const { defaultProvider, defaultLocation } = await import(
+        "@/assets/defaultProfiles"
       );
-      activeProvider = {
-        id: "NONE",
-        profileName: "NONE",
-        providerName: import.meta.env.WXT_PROVIDER,
-        designation: import.meta.env.WXT_DESIGNATION,
-        invoiceNum: import.meta.env.WXT_INVOICE_NUM,
-        hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM,
-        isDefault: false,
-        isSelected: false,
-      };
-    }
 
-    if (!activeLocation) {
-      console.log(
-        "No location profile found.  Loading from environment variables."
-      );
-      activeLocation = {
-        id: "NONE",
-        profileName: "NONE",
-        streetAddress: import.meta.env.WXT_STREET,
-        city: import.meta.env.WXT_CITY,
-        postalCode: import.meta.env.WXT_POSTAL_CODE,
-        country: import.meta.env.WXT_COUNTRY,
-        province: import.meta.env.WXT_PROVINCE,
-        phoneNumber: import.meta.env.WXT_PHONE,
-        faxNumber: import.meta.env.WXT_FAX,
-        isDefault: false,
-        isSelected: false,
-      };
+      if (!activeProvider) activeProvider = defaultProvider;
+      if (!activeLocation) activeLocation = defaultLocation;
     }
 
     const fieldsToFill: Fields = {
@@ -281,7 +258,6 @@ async function loadAndFill() {
         false,
       ],
       "dataElements(providerSignature)": [activeProvider?.providerName, false],
-
       "dataElements(designation)": [
         `designation_${activeProvider?.designation}`,
         false,

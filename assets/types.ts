@@ -2,14 +2,13 @@ export interface Fields {
   [key: string]: [string, boolean];
 }
 
-type BaseFormFields = {
+export interface BaseProfile {
   id: string;
   profileName: string;
   isDefault: boolean;
-  isSelected: boolean;
-};
+}
 
-export type Location = BaseFormFields & {
+export interface Location extends BaseProfile {
   streetAddress: string;
   city: string;
   postalCode: string;
@@ -17,15 +16,15 @@ export type Location = BaseFormFields & {
   province: SubnationalRegionCode;
   phoneNumber: string;
   faxNumber: string;
-};
+}
 
-export type Provider = BaseFormFields & {
+export interface Provider extends BaseProfile {
   providerName: string;
   designation: Designation;
   otherDesignation?: string;
   invoiceNum: string;
   hstNumber: string;
-};
+}
 
 export const designationOptions = {
   Physician: "Physician",
