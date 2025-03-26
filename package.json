@@ -12,7 +12,10 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "update-deps": "npm update",
+    "prepare-ai": "node ./.script/prepare-ai-files.js",
+    "send-ai": "node --env-file=.env.development.local .script/send-to-gemini.js"
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -21,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
+    "@google/genai": "^0.6.1",
     "@types/chrome": "^0.0.280",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.2",

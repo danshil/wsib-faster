@@ -26,3 +26,5 @@ web-ext.config.ts
 *.sw?
 
 *.local
+.scripts
+.ai
