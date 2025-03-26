@@ -5,37 +5,29 @@ interface ProfileSelectorProps {
   profiles: string[];
   selectedProfile: string;
   onSelectProfile: (profileName: string) => void;
-  onProfileNameChange: (profileName: string) => void;
   label: string;
+  profileType: "provider" | "location";
 }
 
 export default function ProfileSelector({
   profiles,
   selectedProfile,
   onSelectProfile,
-  onProfileNameChange,
   label,
+  profileType,
 }: ProfileSelectorProps) {
-  const { register, setValue } = useFormContext();
+  const { register } = useFormContext();
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);
-
-    if (e.target.value === "") {
-      setValue("profileName", "");
-    }
-  };
-
-  const handleNameInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onProfileNameChange(e.target.value);
   };
 
   return (
     <div className="profile-selector">
       <div className="select-container">
-        <label htmlFor={`${label.toLowerCase()}Select`}>Select {label}:</label>
+        <label htmlFor={`${profileType}Select`}>Select {label}:</label>
         <select
-          id={`${label.toLowerCase()}Select`}
+          id={`${profileType}Select`}
           value={selectedProfile}
           onChange={handleSelectChange}
         >
@@ -49,21 +41,25 @@ export default function ProfileSelector({
       </div>
 
       <div className="profile-name-input">
-        <label htmlFor={`${label.toLowerCase()}NameInput`}>Profile Name:</label>
+        <label htmlFor={`${profileType}NameInput`}>Profile Name:</label>
         <input
           type="text"
-          id={`${label.toLowerCase()}NameInput`}
+          id={`${profileType}NameInput`}
           placeholder={`Enter ${label.toLowerCase()} name`}
           {...register("profileName", {
             required: "Profile name is required",
           })}
-          onChange={handleNameInputChange}
         />
+        {/* Error display can be moved near the input if desired */}
       </div>
 
       <div className="form-group">
-        <label htmlFor="isDefault">Set as Default:</label>
-        <input type="checkbox" id="isDefault" {...register("isDefault")} />
+        <label htmlFor={`${profileType}IsDefault`}>Set as Default:</label>
+        <input
+          type="checkbox"
+          id={`${profileType}IsDefault`}
+          {...register("isDefault")}
+        />
       </div>
     </div>
   );

@@ -1,93 +1,101 @@
-import { useState, useEffect } from "react";
-import ProviderProfiles from "./ProviderProfiles";
-import LocationProfiles from "./LocationProfiles";
+import { useState, useEffect, useCallback } from "react";
+import ProfileManager from "./ProfileManager";
+import ProviderFields from "./ProviderFields";
+import LocationFields from "./LocationFields";
 import { Provider, Location } from "@/assets/types";
+import {
+  createDefaultProvider,
+  createDefaultLocation,
+} from "@/assets/defaultProfiles";
+
+type ProfileMap<T> = Record<string, T>;
 
 export default function SettingsPage() {
-  const [savedProviders, setSavedProviders] = useState<
-    Record<string, Provider>
-  >({});
-  const [savedLocations, setSavedLocations] = useState<
-    Record<string, Location>
-  >({});
+  const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
+    {}
+  );
+  const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
+    {}
+  );
   const [isLoading, setIsLoading] = useState(true);
-
-  const [defaultProvider, setDefaultProvider] = useState<
+  const [initialProvider, setInitialProvider] = useState<
     Provider | undefined
   >();
-  const [defaultLocation, setDefaultLocation] = useState<
+  const [initialLocation, setInitialLocation] = useState<
     Location | undefined
   >();
 
   useEffect(() => {
-    const loadSavedProfiles = async () => {
+    const loadProfiles = async () => {
+      setIsLoading(true);
       try {
-        setIsLoading(true);
-        const result = await browser.storage.local.get([
+        const localData = await browser.storage.local.get([
           "savedProviders",
           "savedLocations",
         ]);
+        const sessionData = await browser.storage.session.get([
+          "lastProvider",
+          "lastLocation",
+        ]);
 
-        if (result.savedProviders) {
-          const savedProviders = result.savedProviders as Record<
-            string,
-            Provider
-          >;
-          setSavedProviders(savedProviders);
-          setDefaultProvider(
-            Object.values(savedProviders).find(
-              (provider) => provider.isDefault === true
-            ) ?? undefined
-          );
-        }
+        const loadedProviders: ProfileMap<Provider> =
+          localData.savedProviders || {};
+        const loadedLocations: ProfileMap<Location> =
+          localData.savedLocations || {};
 
-        if (result.savedLocations) {
-          const savedLocations = result.savedLocations as Record<
-            string,
-            Location
-          >;
-          setSavedLocations(savedLocations);
-          setDefaultLocation(
-            Object.values(savedLocations).find(
-              (location) => location.isDefault === true
-            ) ?? undefined
-          );
+        setSavedProviders(loadedProviders);
+        setSavedLocations(loadedLocations);
+
+        let activeProvider =
+          loadedProviders[sessionData.lastProvider] ||
+          Object.values(loadedProviders).find((p) => p.isDefault);
+        if (!activeProvider && Object.keys(loadedProviders).length === 0) {
+          activeProvider = createDefaultProvider();
         }
+        setInitialProvider(activeProvider);
+
+        let activeLocation =
+          loadedLocations[sessionData.lastLocation] ||
+          Object.values(loadedLocations).find((l) => l.isDefault);
+        if (!activeLocation && Object.keys(loadedLocations).length === 0) {
+          activeLocation = createDefaultLocation();
+        }
+        setInitialLocation(activeLocation);
       } catch (error) {
-        console.error("Error loading saved profiles:", error);
+        console.error("Error loading profiles:", error);
+        setInitialProvider(createDefaultProvider());
+        setInitialLocation(createDefaultLocation());
       } finally {
         setIsLoading(false);
       }
     };
 
-    loadSavedProfiles();
+    loadProfiles();
   }, []);
 
-  const updateProviders = async (
-    updatedProviders: Record<string, Provider>
-  ) => {
-    try {
-      await browser.storage.local.set({ savedProviders: updatedProviders });
-      setSavedProviders(updatedProviders);
-      return true;
-    } catch (error) {
-      console.error("Error updating providers:", error);
-      return false;
-    }
-  };
+  const handleUpdateProfiles = useCallback(
+    async <T extends Provider | Location>(
+      updatedProfiles: Record<string, T>,
+      profileType: "provider" | "location"
+    ): Promise<boolean> => {
+      try {
+        const storageKey =
+          profileType === "provider" ? "savedProviders" : "savedLocations";
+        await browser.storage.local.set({ [storageKey]: updatedProfiles });
 
-  const updateLocations = async (
-    updatedLocations: Record<string, Location>
-  ) => {
-    try {
-      await browser.storage.local.set({ savedLocations: updatedLocations });
-      setSavedLocations(updatedLocations);
-      return true;
-    } catch (error) {
-      console.error("Error updating locations:", error);
-      return false;
-    }
-  };
+        if (profileType === "provider") {
+          setSavedProviders(updatedProfiles as ProfileMap<Provider>);
+        } else {
+          setSavedLocations(updatedProfiles as ProfileMap<Location>);
+        }
+        return true;
+      } catch (error) {
+        console.error(`Error updating ${profileType} profiles:`, error);
+        return false;
+      }
+    },
+    []
+  );
 
   if (isLoading) {
     return <div className="loading">Loading settings...</div>;
@@ -98,17 +106,27 @@ export default function SettingsPage() {
       <h1>Settings</h1>
 
       <div className="settings-sections">
-        <ProviderProfiles
-          savedProviders={savedProviders}
-          updateProviders={updateProviders}
-          defaultProvider={defaultProvider}
-        />
+        {/* Provider Profile Manager */}
+        <ProfileManager<Provider>
+          profileType="provider"
+          savedProfiles={savedProviders}
+          initialProfile={initialProvider}
+          updateProfiles={handleUpdateProfiles}
+          createDefaultProfile={createDefaultProvider}
+        >
+          <ProviderFields />
+        </ProfileManager>
 
-        <LocationProfiles
-          savedLocations={savedLocations}
-          updateLocations={updateLocations}
-          defaultLocation={defaultLocation}
-        />
+        {/* Location Profile Manager */}
+        <ProfileManager<Location>
+          profileType="location"
+          savedProfiles={savedLocations}
+          initialProfile={initialLocation}
+          updateProfiles={handleUpdateProfiles}
+          createDefaultProfile={createDefaultLocation}
+        >
+          <LocationFields />
+        </ProfileManager>
       </div>
     </div>
   );

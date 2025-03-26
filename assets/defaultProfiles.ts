@@ -1,6 +1,7 @@
 import { Location, Provider } from "./types";
 
-export const defaultProvider: Provider = {
+// Functions to create *new* default objects
+export const createDefaultProvider = (): Provider => ({
   id: crypto.randomUUID(),
   profileName: import.meta.env.WXT_PROFILE_NAME_PROVIDER || "",
   providerName: import.meta.env.WXT_PROVIDER || "",
@@ -8,9 +9,9 @@ export const defaultProvider: Provider = {
   invoiceNum: import.meta.env.WXT_INVOICE_NUM || "",
   hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM || "",
   isDefault: true,
-};
+});
 
-export const defaultLocation: Location = {
+export const createDefaultLocation = (): Location => ({
   id: crypto.randomUUID(),
   profileName: import.meta.env.WXT_PROFILE_NAME_LOCATION || "",
   streetAddress: import.meta.env.WXT_STREET || "",
@@ -21,4 +22,4 @@ export const defaultLocation: Location = {
   phoneNumber: import.meta.env.WXT_PHONE || "",
   faxNumber: import.meta.env.WXT_FAX || "",
   isDefault: true,
-};
+});
