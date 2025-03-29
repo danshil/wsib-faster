@@ -40,7 +40,7 @@ export default function LocationFields() {
             id="postalCode"
             {...register("postalCode", {
               validate: (v: string) => {
-                console.log(v);
+                if (!v) return true;
                 switch (watchCountry) {
                   case "CAN":
                     return (
