@@ -83,7 +83,7 @@ export default function ProfileManager<T extends BaseProfile>({
     const newProfileName = data.profileName;
     if (!newProfileName) {
       setStatusMessage("Profile name cannot be empty.");
-      return; // Or rely on RHF validation
+      return;
     }
 
     const profileData = { ...data, id: data.id || crypto.randomUUID() };

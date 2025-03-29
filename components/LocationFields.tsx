@@ -1,6 +1,8 @@
-import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Location, provinceData, stateData, countryData } from "@/assets/types";
+
+const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
+const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
 export default function LocationFields() {
   const {
@@ -33,7 +35,29 @@ export default function LocationFields() {
 
         <div className="form-group">
           <label htmlFor="postalCode">Postal/Zip Code:</label>
-          <input type="text" id="postalCode" {...register("postalCode")} />
+          <input
+            type="text"
+            id="postalCode"
+            {...register("postalCode", {
+              validate: (v: string) => {
+                console.log(v);
+                switch (watchCountry) {
+                  case "CAN":
+                    return (
+                      canadianPostalCodeRegex.test(v) ||
+                      "Invalid Canadian Postal Code (e.g., A1A 1A1)"
+                    );
+                  case "USA":
+                    return (
+                      usZipCodeRegex.test(v) ||
+                      "Invalid US ZIP Code (e.g., 12345 or 12345-6789)"
+                    );
+                  default:
+                    return true;
+                }
+              },
+            })}
+          />
           {errors.postalCode && (
             <p className="error-message">{errors.postalCode.message}</p>
           )}
@@ -55,12 +79,11 @@ export default function LocationFields() {
             <option value="" disabled>
               Select a country
             </option>
-            {Object.entries(countryData)
-              .map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
+            {Object.entries(countryData).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
           </select>
           {errors.country && (
             <p className="error-message">{errors.country.message}</p>
@@ -74,13 +97,11 @@ export default function LocationFields() {
               <option value="" disabled>
                 Select a province
               </option>
-              {Object.entries(provinceData)
-                .filter(([key]) => key !== "")
-                .map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
+              {Object.entries(provinceData).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
             </select>
             {errors.province && (
               <p className="error-message">{errors.province.message}</p>
@@ -95,13 +116,11 @@ export default function LocationFields() {
               <option value="" disabled>
                 Select a state
               </option>
-              {Object.entries(stateData)
-                .filter(([key]) => key !== "")
-                .map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
+              {Object.entries(stateData).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
             </select>
             {errors.province && (
               <p className="error-message">{errors.province.message}</p>

@@ -15,13 +15,7 @@ export default function ProviderFields() {
     <>
       <div className="form-group">
         <label htmlFor="providerName">Provider Name:</label>
-        <input
-          type="text"
-          id="providerName"
-          {...register("providerName", {
-            required: "Provider name is required",
-          })}
-        />
+        <input type="text" id="providerName" {...register("providerName")} />
         {errors.providerName && (
           <p className="error-message">{errors.providerName.message}</p>
         )}
@@ -33,13 +27,11 @@ export default function ProviderFields() {
           <option value="" disabled>
             Select a designation
           </option>
-          {Object.entries(designationOptions)
-            .filter(([key]) => key !== "")
-            .map(([key, value]) => (
-              <option key={key} value={key}>
-                {value}
-              </option>
-            ))}
+          {Object.entries(designationOptions).map(([key, value]) => (
+            <option key={key} value={key}>
+              {value}
+            </option>
+          ))}
         </select>
         {errors.designation && (
           <p className="error-message">{errors.designation.message}</p>
@@ -91,7 +83,7 @@ export default function ProviderFields() {
           id="hstNumber"
           {...register("hstNumber", {
             pattern: {
-              value: /^(\d{9}RT\d{4})?$/,
+              value: /^\d{9}RT\d{4}$/,
               message: "HST number must be in the format 123456789RT1234",
             },
           })}

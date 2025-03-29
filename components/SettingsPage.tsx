@@ -49,22 +49,46 @@ export default function SettingsPage() {
         let activeProvider =
           loadedProviders[sessionData.lastProvider] ||
           Object.values(loadedProviders).find((p) => p.isDefault);
-        if (!activeProvider && Object.keys(loadedProviders).length === 0) {
-          activeProvider = createDefaultProvider();
-        }
         setInitialProvider(activeProvider);
+
+        if (activeProvider?.profileName) {
+          try {
+            await browser.storage.session.set({
+              lastProvider: activeProvider.profileName,
+            });
+          } catch (e) {
+            console.error("Error setting initial session provider:", e);
+          }
+        } else {
+          try {
+            await browser.storage.session.remove("lastProvider");
+          } catch (e) {
+            console.error("Error clearing initial session provider:", e);
+          }
+        }
 
         let activeLocation =
           loadedLocations[sessionData.lastLocation] ||
           Object.values(loadedLocations).find((l) => l.isDefault);
-        if (!activeLocation && Object.keys(loadedLocations).length === 0) {
-          activeLocation = createDefaultLocation();
-        }
         setInitialLocation(activeLocation);
+
+        if (activeLocation?.profileName) {
+          try {
+            await browser.storage.session.set({
+              lastLocation: activeLocation.profileName,
+            });
+          } catch (e) {
+            console.error("Error setting initial session location:", e);
+          }
+        } else {
+          try {
+            await browser.storage.session.remove("lastLocation");
+          } catch (e) {
+            console.error("Error clearing initial session location:", e);
+          }
+        }
       } catch (error) {
         console.error("Error loading profiles:", error);
-        setInitialProvider(createDefaultProvider());
-        setInitialLocation(createDefaultLocation());
       } finally {
         setIsLoading(false);
       }
