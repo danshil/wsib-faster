@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import SettingsPage from "./SettingsPage.tsx";
+import OptionsPage from "./OptionsPage.tsx";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <SettingsPage />
+    <OptionsPage />
   </React.StrictMode>
 );

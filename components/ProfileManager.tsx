@@ -172,7 +172,7 @@ export default function ProfileManager<T extends BaseProfile>({
   const isCreatingNew = !selectedProfileName;
 
   return (
-    <section className="settings-section">
+    <section className="options-section">
       <h2>{displayLabel} Profiles</h2>
       <FormProvider {...methods}>
         <ProfileSelector

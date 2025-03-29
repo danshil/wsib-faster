@@ -10,7 +10,7 @@ import {
 
 type ProfileMap<T> = Record<string, T>;
 
-export default function SettingsPage() {
+export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
     {}
   );
@@ -122,14 +122,14 @@ export default function SettingsPage() {
   );
 
   if (isLoading) {
-    return <div className="loading">Loading settings...</div>;
+    return <div className="loading">Loading options...</div>;
   }
 
   return (
-    <div className="settings-container">
-      <h1>Settings</h1>
+    <div className="options-container">
+      <h1>Options</h1>
 
-      <div className="settings-sections">
+      <div className="options-sections">
         {/* Provider Profile Manager */}
         <ProfileManager<Provider>
           profileType="provider"

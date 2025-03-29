@@ -8,7 +8,7 @@ export const createDefaultProvider = (): Provider => ({
   designation: import.meta.env.WXT_DESIGNATION || "",
   invoiceNum: import.meta.env.WXT_INVOICE_NUM || "",
   hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM || "",
-  isDefault: true,
+  isDefault: false,
 });
 
 export const createDefaultLocation = (): Location => ({
@@ -21,5 +21,5 @@ export const createDefaultLocation = (): Location => ({
   province: import.meta.env.WXT_PROVINCE || "",
   phoneNumber: import.meta.env.WXT_PHONE || "",
   faxNumber: import.meta.env.WXT_FAX || "",
-  isDefault: true,
+  isDefault: false,
 });
