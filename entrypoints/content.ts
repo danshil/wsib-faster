@@ -238,12 +238,7 @@ async function loadAndFill() {
     }
 
     if (!activeProvider || !activeLocation) {
-      const { defaultProvider, defaultLocation } = await import(
-        "@/assets/defaultProfiles"
-      );
-
-      if (!activeProvider) activeProvider = defaultProvider;
-      if (!activeLocation) activeLocation = defaultLocation;
+      return;
     }
 
     const fieldsToFill: Fields = {
@@ -254,12 +249,14 @@ async function loadAndFill() {
       "dataElements(provPhoneNumber)": [activeLocation?.phoneNumber, true],
       "dataElements(provFaxNumber)": [activeLocation?.faxNumber, true],
       "dataElements(standardDesignation)": [
-        `standardDesignation_${activeProvider?.designation}`,
+        activeProvider.designation &&
+          `standardDesignation_${activeProvider.designation}`,
         false,
       ],
       "dataElements(providerSignature)": [activeProvider?.providerName, false],
       "dataElements(designation)": [
-        `designation_${activeProvider?.designation}`,
+        activeProvider.designation &&
+          `designation_${activeProvider.designation}`,
         false,
       ],
       "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
