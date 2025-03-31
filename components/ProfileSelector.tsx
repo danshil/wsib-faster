@@ -1,22 +1,26 @@
 import React from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, Path } from "react-hook-form";
+import { BaseProfile } from "@/assets/types";
 
-interface ProfileSelectorProps {
-  profiles: string[];
+interface ProfileSelectorProps<T extends BaseProfile> {
+  profiles: T[];
   selectedProfile: string;
-  onSelectProfile: (profileName: string) => void;
+  onSelectProfile: (profileId: string) => void;
   label: string;
   profileType: "provider" | "location";
 }
 
-export default function ProfileSelector({
+export default function ProfileSelector<T extends BaseProfile>({
   profiles,
   selectedProfile,
   onSelectProfile,
   label,
   profileType,
-}: ProfileSelectorProps) {
-  const { register } = useFormContext();
+}: ProfileSelectorProps<T>) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<T>();
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);
@@ -32,9 +36,9 @@ export default function ProfileSelector({
           onChange={handleSelectChange}
         >
           <option value="">Create New</option>
-          {profiles.map((name) => (
-            <option key={name} value={name}>
-              {name}
+          {profiles.map((profile) => (
+            <option key={profile.id} value={profile.id}>
+              {profile.profileName}
             </option>
           ))}
         </select>
@@ -46,7 +50,7 @@ export default function ProfileSelector({
           type="text"
           id={`${profileType}NameInput`}
           placeholder={`Enter ${label.toLowerCase()} name`}
-          {...register("profileName", {
+          {...register("profileName" as Path<T>, {
             required: "Profile name is required",
           })}
         />
@@ -58,7 +62,7 @@ export default function ProfileSelector({
         <input
           type="checkbox"
           id={`${profileType}IsDefault`}
-          {...register("isDefault")}
+          {...register("isDefault" as Path<T>)}
         />
       </div>
     </div>
