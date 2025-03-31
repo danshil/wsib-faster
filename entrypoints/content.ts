@@ -249,6 +249,9 @@ async function loadAndFill() {
       "dataElements(invoiceNum)": [activeProvider?.invoiceNum, false],
       "dataElements(HSTRegistrationNumber)": [activeProvider?.hstNumber, false],
       "dataElements(provStreet)": [activeLocation?.streetAddress, true],
+      "dataElements(provCity)": [activeLocation?.city, true],
+      "dataElements(provCountryCode)": [activeLocation?.country, true],
+      "dataElements(provProvince)": [activeLocation?.province || "ON", true],
       "dataElements(provPostalCode)": [activeLocation?.postalCode, true],
       "dataElements(provPhoneNumber)": [activeLocation?.phoneNumber, true],
       "dataElements(provFaxNumber)": [activeLocation?.faxNumber, true],
@@ -263,7 +266,13 @@ async function loadAndFill() {
           `designation_${activeProvider.designation}`,
         false,
       ],
+      "dataElements(providerCountryCode)": [activeLocation?.country, true],
       "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
+      "dataElements(providerProvince)": [
+        activeLocation?.province || "ON",
+        true,
+      ],
+      "dataElements(providerPostalCode)": [activeLocation?.postalCode, true],
       "dataElements(providerPhone)": [activeLocation?.phoneNumber, true],
       "dataElements(providerFax)": [activeLocation?.faxNumber, true],
     };
