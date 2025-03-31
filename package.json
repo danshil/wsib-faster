@@ -14,8 +14,8 @@
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
     "update-deps": "npm update",
-    "prepare-ai": "node ./.script/prepare-ai-files.js",
-    "send-ai": "node --env-file=.env.development.local .script/send-to-gemini.js"
+    "prepare-for-ai": "node ./.script/prepare-ai-files.js",
+    "send-to-ai": "node --env-file=.env.development.local .script/send-to-gemini.js"
   },
   "dependencies": {
     "react": "^19.0.0",
