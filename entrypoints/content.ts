@@ -61,7 +61,8 @@ export default defineContentScript({
     }
 
     expandWorkingArea();
-    doubleFooter();
+    doubleNavigation("#footerUp", "#footerDown");
+    doubleNavigation("body > form > div > table:nth-child(3)");
 
     dateFields.forEach((dateField) => {
       const dateFieldElement = document.querySelector<HTMLInputElement>(
@@ -115,17 +116,20 @@ function expandWorkingArea() {
   }
 }
 
-function doubleFooter() {
-  const footerUp = document.querySelector<HTMLDivElement>("#footerUp");
-  const parent = footerUp?.parentElement;
+function doubleNavigation(selector: string, newSelector?: string) {
+  const lowerNavigation = document.querySelector<HTMLElement>(selector);
+  const parent = lowerNavigation?.parentElement;
   if (parent) {
-    const currentIndex = Array.prototype.indexOf.call(
-      parent.children,
-      footerUp
-    );
-    const footerDown = footerUp.cloneNode(true) as HTMLDivElement;
-    footerDown.setAttribute("id", "footerDown");
-    parent.insertBefore(footerDown, parent.children[currentIndex - 1]);
+    const currentIndex = Array.from(parent.children).indexOf(lowerNavigation);
+    const upperNavigation = lowerNavigation.cloneNode(true) as HTMLElement;
+    if (newSelector) {
+      upperNavigation.setAttribute("id", newSelector);
+    }
+    if (selector === "#footerUp") {
+      parent.insertBefore(upperNavigation, parent.children[currentIndex - 1]);
+    } else if (selector === "body > form > div > table:nth-child(3)") {
+      parent.insertBefore(upperNavigation, parent.firstChild);
+    }
   }
 }
 

@@ -3,6 +3,7 @@ import path from "node:path";
 
 // --- Configuration ---
 const SOURCE_DIRS = ["components", "assets", "entrypoints"];
+const ROOT_FILES_TO_COPY = ["package.json", "tsconfig.json", "wxt.config.ts"];
 const TARGET_DIR_NAME = ".ai";
 const SEPARATOR = "_";
 const OUTPUT_EXT = "txt";
@@ -36,6 +37,8 @@ ensureDirectoryExists(TARGET_DIR_ABS);
 console.log("Starting file processing...");
 let fileCount = 0;
 
+// 1. Process Source Directories
+console.log("--- Processing Source Directories ---");
 SOURCE_DIRS.forEach((sourceDirRel) => {
   const sourceDirAbs = path.join(BASE_DIR, sourceDirRel);
 
@@ -52,34 +55,45 @@ SOURCE_DIRS.forEach((sourceDirRel) => {
   console.log(`Processing files in: '${sourceDirAbs}'`);
 
   try {
+    // Use recursive: true WITHOUT withFileTypes.
+    // This returns relative path strings like 'subdir/file.ts'
     const relativeFilePaths = fs.readdirSync(sourceDirAbs, {
-      recursive: true,
+      recursive: true, // Requires Node v18.17.0+ or v20.1.0+
       encoding: "utf8",
     });
 
     relativeFilePaths.forEach((relativePath) => {
+      // Construct the full absolute path to the source file
       const filePathAbs = path.join(sourceDirAbs, relativePath);
 
       try {
-        const stat = fs.statSync(filePathAbs);
+        // Check if it's a file and has the desired extension
+        const stat = fs.statSync(filePathAbs); // Need stat to confirm it's a file
         if (
           !stat.isFile() ||
           !INCLUDE_EXTENSIONS.includes(path.extname(relativePath).toLowerCase())
         ) {
+          // Skip directories encountered or files with wrong extension
           return;
         }
 
+        // relativePath already contains the path relative to sourceDirAbs (e.g., 'button/index.tsx')
         const parsedPath = path.parse(relativePath);
 
         const sourceDirBaseSanitized = sourceDirRel.replace(/\s+/g, SEPARATOR);
 
+        // Construct relative path without extension for the filename base
+        // Combine directory (if any) and name from the parsed relative path
         const relativeBasePath = parsedPath.dir
           ? path.join(parsedPath.dir, parsedPath.name)
           : parsedPath.name;
-        const relativePathSanitized = relativeBasePath
-          .replace(new RegExp(`\\${path.sep}`, "g"), SEPARATOR)
-          .replace(/\s+/g, SEPARATOR);
 
+        // Sanitize the relative path for the target filename
+        const relativePathSanitized = relativeBasePath
+          .replace(new RegExp(`\\${path.sep}`, "g"), SEPARATOR) // Replace path separators
+          .replace(/\s+/g, SEPARATOR); // Replace spaces
+
+        // Construct the final base name for the target file
         const newFilenameBase = `${sourceDirBaseSanitized}${SEPARATOR}${relativePathSanitized}`;
 
         const newFilename = `${newFilenameBase}.${OUTPUT_EXT}`;
@@ -91,18 +105,21 @@ SOURCE_DIRS.forEach((sourceDirRel) => {
         );
         fileCount++;
       } catch (fileError) {
+        // Handle potential errors during individual file processing
         if (fileError.code === "ENOENT") {
+          // This might happen if the file is deleted between readdir and stat/copy
           console.warn(
-            `  Warning: File not found during processing, may have been deleted: '${filePathAbs}'`
+            `  Warning: File not found during processing (maybe deleted): '${filePathAbs}'`
           );
         } else if (fileError.code === "EACCES") {
           console.error(
-            `  Error: Permission denied for file '${filePathAbs}'. Check read permissions.`
+            `  Error: Permission denied for file '${filePathAbs}'. Check read/write permissions.`
           );
+          process.exit(1); // Exit on permission error
         } else {
           console.error(`  Error processing file '${filePathAbs}':`, fileError);
+          process.exit(1); // Exit on other file errors
         }
-        process.exit(1); // Optional: stop on first error
       }
     });
   } catch (readError) {
@@ -110,29 +127,86 @@ SOURCE_DIRS.forEach((sourceDirRel) => {
       console.error(
         `Error: Permission denied reading directory '${sourceDirAbs}'.`
       );
+    } else if (
+      readError.message &&
+      readError.message.includes("recursive") &&
+      (readError.code === "ERR_FEATURE_UNAVAILABLE" ||
+        readError.code === "EINVAL" ||
+        readError.code === "UNKNOWN")
+    ) {
+      // Different Node versions might throw different errors for unsupported options
+      console.error(
+        `Error: The 'recursive' option for readdirSync requires Node.js v18.17.0+ or v20.1.0+. Your current Node.js version might not support it. Please upgrade Node.js or modify the script to manually recurse directories.`
+      );
+      process.exit(1);
     } else {
-      console.error(`Error reading directory '${sourceDirAbs}'.`, readError);
+      console.error(`Error reading directory '${sourceDirAbs}':`, readError);
     }
+    process.exit(1); // Exit on directory read error
   }
 
   console.log(`Finished processing: '${sourceDirAbs}'`);
 });
+console.log("--- Finished Processing Source Directories ---");
 
-console.log("File preparation complete.");
+// 2. Process Specific Root Files
+console.log("\n--- Processing Root Files ---");
+ROOT_FILES_TO_COPY.forEach((filename) => {
+  const sourceFilePath = path.join(BASE_DIR, filename);
+
+  if (!fs.existsSync(sourceFilePath)) {
+    console.warn(`Warning: Root file '${filename}' not found. Skipping.`);
+    return;
+  }
+
+  try {
+    const stat = fs.statSync(sourceFilePath);
+    if (!stat.isFile()) {
+      console.warn(
+        `Warning: '${filename}' exists but is not a file. Skipping.`
+      );
+      return;
+    }
+
+    // Determine the target filename (e.g., package.json -> package.txt)
+    const parsedPath = path.parse(filename);
+    const targetFilename = `${parsedPath.name}.${OUTPUT_EXT}`; // Use base name + .txt
+    const targetFilePath = path.join(TARGET_DIR_ABS, targetFilename);
+
+    fs.copyFileSync(sourceFilePath, targetFilePath);
+    console.log(
+      `  Copied: '${sourceFilePath}' -> '${targetFilePath}' (as .${OUTPUT_EXT})`
+    );
+    fileCount++;
+  } catch (error) {
+    if (error.code === "EACCES") {
+      console.error(
+        `  Error: Permission denied for root file '${sourceFilePath}'. Check permissions.`
+      );
+    } else {
+      console.error(`  Error processing root file '${sourceFilePath}':`, error);
+    }
+    process.exit(1); // Exit on error processing root file
+  }
+});
+console.log("--- Finished Processing Root Files ---");
+
+// --- Final Summary ---
+console.log("\nFile preparation complete.");
 if (fileCount === 0) {
   console.warn(
-    `Warning: No files matching ${INCLUDE_EXTENSIONS.join(", ")} were found in the specified source directories.`
+    `Warning: No files were found and copied from the specified source directories or root file list.`
   );
 } else {
   console.log(
-    `Copied ${fileCount} files and renamed them into '${TARGET_DIR_ABS}' with the '.${OUTPUT_EXT}' extension.`
+    `Copied ${fileCount} files in total into '${TARGET_DIR_ABS}' with the '.${OUTPUT_EXT}' extension.`
   );
 }
 console.log(
-  "You can now navigate to the '.ai' directory and upload its contents to Google AI Studio."
+  `You can now navigate to the '${TARGET_DIR_NAME}' directory and upload its contents to the AI.`
 );
 console.log(
-  `IMPORTANT: Since the files are now '.${OUTPUT_EXT}', explicitly tell Gemini in your prompt that the content is TypeScript/TSX code for best analysis.`
+  `IMPORTANT: Since the files are now '.${OUTPUT_EXT}', explicitly tell the AI in your prompt about the original file types (TypeScript/TSX, JSON, etc.) for best analysis.`
 );
 
 process.exit(0);
