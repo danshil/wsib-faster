@@ -19,9 +19,7 @@ export default defineContentScript({
       autoFill(nodeName, replacementText, overwrite);
     }
 
-    countrySelectionFields.forEach((countrySelectionFields) => {
-      changeCountrySelections(countrySelectionFields);
-    });
+    countrySelectionFields.forEach(changeCountrySelections);
 
     const patientNameFunction = () => {
       const lastName = document.querySelector<HTMLElement>(
@@ -40,9 +38,7 @@ export default defineContentScript({
 
     autoFill("dataElements(workerSigned)", patientNameFunction());
 
-    radioButtonFields.forEach((element) => {
-      clickRadioButton(element);
-    });
+    radioButtonFields.forEach(clickRadioButton);
 
     const radioButtonDiscussYes = document.querySelector<HTMLInputElement>(
       'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
@@ -55,7 +51,9 @@ export default defineContentScript({
     if (
       radioButtonDiscussYes &&
       radioButtonDiscussNo &&
-      !radioButtonDiscussNo.checked
+      !radioButtonDiscussNo.checked &&
+      !radioButtonDiscussYes.disabled &&
+      !radioButtonDiscussNo.disabled
     ) {
       radioButtonDiscussYes.click();
     }
@@ -64,19 +62,13 @@ export default defineContentScript({
     doubleNavigation("#footerUp", "#footerDown");
     doubleNavigation("body > form > div > table:nth-child(3)");
 
-    dateFields.forEach((dateField) => {
-      const dateFieldElement = document.querySelector<HTMLInputElement>(
-        `#${dateField}`
-      );
-
-      dateFieldElement && (dateFieldElement.placeholder = "MM/DD/YYYY");
-    });
+    dateFields.forEach(adjustDateField);
 
     const observer: MutationObserver = new MutationObserver(() => {
       const button = document.querySelector<HTMLButtonElement>(
         "button#shellrewrite_disclaimer_legaldisclaimer_button_accept"
       );
-      if (button) {
+      if (button && !button.disabled) {
         button.click();
         observer.disconnect();
       }
@@ -88,6 +80,7 @@ export default defineContentScript({
 
     storeTheCreateOrEditView();
     selectTheCreateButton();
+    fixBackButton();
   },
 });
 
@@ -95,22 +88,24 @@ export default defineContentScript({
 
 function autoFill(
   nodeName: string,
-  replacementText: string,
+  replacementValue: string,
   overwrite: boolean = false
 ) {
-  const field = document.querySelector<HTMLFormElement>(`[name="${nodeName}"]`);
-  if (field && (!field.value || overwrite)) {
-    field.value = replacementText;
-    field.dispatchEvent(new Event("change"));
+  const field = document.querySelector<
+    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+  >(`[name="${nodeName}"]`);
+  if (field && (!field.value || overwrite) && !field.disabled) {
+    field.value = replacementValue;
+    field.dispatchEvent(new Event("change", { bubbles: true }));
   }
 }
 
 function expandWorkingArea() {
-  const div =
+  const el =
     document.querySelector("#footerUp")?.previousElementSibling
       ?.firstElementChild;
-  if (div) {
-    div.removeAttribute("style");
+  if (el) {
+    el.removeAttribute("style");
     const body = document.querySelector<HTMLBodyElement>("#body");
     body && (body.style.paddingBottom = "0px");
   }
@@ -118,6 +113,8 @@ function expandWorkingArea() {
 
 function doubleNavigation(selector: string, newSelector?: string) {
   const lowerNavigation = document.querySelector<HTMLElement>(selector);
+  if (!lowerNavigation) return;
+
   const parent = lowerNavigation?.parentElement;
   if (parent) {
     const currentIndex = Array.from(parent.children).indexOf(lowerNavigation);
@@ -136,13 +133,18 @@ function doubleNavigation(selector: string, newSelector?: string) {
 function clickRadioButton(abilityNodeSuffix: string) {
   const ableNode = `dataElements(ability${abilityNodeSuffix}AbleTo)`;
   const notAbleNode = `dataElements(ability${abilityNodeSuffix}UnableTo)`;
-  const ableField =
-    document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${ableNode}"]
-`);
-  const notAbleField =
-    document.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${notAbleNode}"]
-`);
-  if (!ableField?.checked && !notAbleField?.checked) {
+  const ableField = document.querySelector<HTMLInputElement>(
+    `input[type="checkbox"][name="${ableNode}"]`
+  );
+  const notAbleField = document.querySelector<HTMLInputElement>(
+    `input[type="checkbox"][name="${notAbleNode}"]`
+  );
+  if (
+    !ableField?.checked &&
+    !notAbleField?.checked &&
+    !ableField?.disabled &&
+    !notAbleField?.disabled
+  ) {
     ableField?.click();
   }
 }
@@ -151,7 +153,7 @@ function changeCountrySelections(selectionId: string) {
   const countrySelect = document.getElementById(
     selectionId
   ) as HTMLSelectElement;
-  if (countrySelect) {
+  if (countrySelect && !countrySelect.disabled) {
     const usaOption = countrySelect.querySelector('option[value="USA"]');
     const canadaOption = countrySelect.querySelector('option[value="CAN"]');
     if (usaOption && canadaOption) {
@@ -159,6 +161,46 @@ function changeCountrySelections(selectionId: string) {
       countrySelect.insertBefore(usaOption, firstOption.nextSibling);
       countrySelect.insertBefore(canadaOption, usaOption);
     }
+  }
+}
+
+function adjustDateField(dateField: string) {
+  const dateFieldElement = document.querySelector<HTMLInputElement>(
+    `#${dateField}`
+  );
+
+  if (dateFieldElement && !dateFieldElement.disabled) {
+    dateFieldElement.placeholder = "MM/DD/YYYY";
+
+    const todayButton = document.createElement("button");
+    todayButton.textContent = "Today";
+    todayButton.type = "button";
+
+    todayButton.addEventListener("click", () => {
+      const today = new Date();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      const year = today.getFullYear();
+      const formattedDate = `${month}/${day}/${year}`;
+
+      dateFieldElement.value = formattedDate;
+      dateFieldElement.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    dateFieldElement.insertAdjacentElement("afterend", todayButton);
+  }
+}
+
+function fixBackButton() {
+  const backButton = document.querySelector<HTMLInputElement>(
+    'input[value="BACK"][type="button"]'
+  );
+  const backButtonParent = backButton?.parentElement as HTMLAnchorElement;
+  if (
+    backButton &&
+    backButtonParent?.href === "https://auth.telushealth.com/wsib_page"
+  ) {
+    backButtonParent.href = "https://providerportal.telushealth.com/";
   }
 }
 
@@ -183,8 +225,8 @@ async function storeTheCreateOrEditView() {
 }
 
 async function selectTheCreateButton() {
-  const createViewButtonElement = document.querySelector<HTMLButtonElement>(
-    'input[name="createViewButton"]'
+  const createViewButtonElement = document.querySelector<HTMLInputElement>(
+    'input[name="createViewButton"][type="button"]'
   );
   if (createViewButtonElement) {
     try {
@@ -194,7 +236,7 @@ async function selectTheCreateButton() {
 
       if (storageResult.create_new_telus_form) {
         createViewButtonElement.click();
-        await browser.storage.session.clear();
+        await browser.storage.session.remove("create_new_telus_form");
       }
     } catch (error) {
       console.log("Error in selectTheCreateOrEditView:", error);
@@ -266,8 +308,9 @@ async function loadAndFill() {
           `designation_${activeProvider.designation}`,
         false,
       ],
-      "dataElements(providerCountryCode)": [activeLocation?.country, true],
       "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
+      "dataElements(providerCity)": [activeLocation?.city, true],
+      "dataElements(providerCountryCode)": [activeLocation?.country, true],
       "dataElements(providerProvince)": [
         activeLocation?.province || "ON",
         true,

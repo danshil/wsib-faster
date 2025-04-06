@@ -47,6 +47,15 @@ export default defineBackground(() => {
       tabId,
       TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)
     );
+
+    const telusTabs = await browser.tabs.query({
+      url: TELUS_ORIGIN_URL_PATTERN,
+    });
+    for (const tab of telusTabs) {
+      if (tab.id) {
+        await setTelusSidePanel(tab.id, true);
+      }
+    }
   });
 
   browser.action.onClicked.addListener(async () => {
