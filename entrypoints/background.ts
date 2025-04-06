@@ -40,14 +40,7 @@ export default defineBackground(() => {
     accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
   });
 
-  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-    if (!changeInfo.url) return;
-
-    await setTelusSidePanel(
-      tabId,
-      TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)
-    );
-
+  browser.runtime.onInstalled.addListener(async (details) => {
     const telusTabs = await browser.tabs.query({
       url: TELUS_ORIGIN_URL_PATTERN,
     });
@@ -56,6 +49,15 @@ export default defineBackground(() => {
         await setTelusSidePanel(tab.id, true);
       }
     }
+  });
+
+  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+    if (!changeInfo.url) return;
+
+    await setTelusSidePanel(
+      tabId,
+      TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)
+    );
   });
 
   browser.action.onClicked.addListener(async () => {
