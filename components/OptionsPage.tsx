@@ -51,10 +51,10 @@ export default function OptionsPage() {
           Object.values(loadedProviders).find((p) => p.isDefault);
         setInitialProvider(activeProvider);
 
-        if (activeProvider?.profileName) {
+        if (activeProvider?.id) {
           try {
             await browser.storage.session.set({
-              lastProvider: activeProvider.profileName,
+              lastProvider: activeProvider.id,
             });
           } catch (e) {
             console.error("Error setting initial session provider:", e);
@@ -72,10 +72,10 @@ export default function OptionsPage() {
           Object.values(loadedLocations).find((l) => l.isDefault);
         setInitialLocation(activeLocation);
 
-        if (activeLocation?.profileName) {
+        if (activeLocation?.id) {
           try {
             await browser.storage.session.set({
-              lastLocation: activeLocation.profileName,
+              lastLocation: activeLocation.id,
             });
           } catch (e) {
             console.error("Error setting initial session location:", e);
