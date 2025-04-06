@@ -175,16 +175,36 @@ function adjustDateField(dateField: string) {
     const todayButton = document.createElement("button");
     todayButton.textContent = "Today";
     todayButton.type = "button";
+    todayButton.style.marginLeft = "2px";
 
     todayButton.addEventListener("click", () => {
-      const today = new Date();
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const day = String(today.getDate()).padStart(2, "0");
-      const year = today.getFullYear();
-      const formattedDate = `${month}/${day}/${year}`;
+      dateFieldElement.focus();
 
-      dateFieldElement.value = formattedDate;
-      dateFieldElement.dispatchEvent(new Event("change", { bubbles: true }));
+      const findAndClickToday = () => {
+        const today = new Date();
+        const todayDate = today.getDate();
+
+        const dayElements = document.querySelectorAll(
+          ".datepicker-days td.day:not(.disabled)"
+        );
+
+        let todayElement = null;
+        for (const element of dayElements) {
+          if (Number(element.textContent) === todayDate) {
+            todayElement = element as HTMLTableCellElement;
+            break;
+          }
+        }
+
+        if (todayElement) {
+          todayElement.click();
+          dateFieldElement.blur();
+        } else {
+          setTimeout(findAndClickToday, 50);
+        }
+      };
+
+      findAndClickToday();
     });
 
     dateFieldElement.insertAdjacentElement("afterend", todayButton);
@@ -215,7 +235,7 @@ async function storeTheCreateOrEditView() {
     profileSelect.addEventListener("change", async () => {
       if (profileSelect.value === "create") {
         try {
-          await browser.storage.session.set({ create_new_telus_form: true });
+          await browser.storage.session.set({ createNewTelusForm: true });
         } catch (error) {
           console.log("Error setting session storage:", error);
         }
@@ -230,13 +250,12 @@ async function selectTheCreateButton() {
   );
   if (createViewButtonElement) {
     try {
-      const storageResult = await browser.storage.session.get(
-        "create_new_telus_form"
-      );
+      const storageResult =
+        await browser.storage.session.get("createNewTelusForm");
 
-      if (storageResult.create_new_telus_form) {
+      if (storageResult.createNewTelusForm) {
         createViewButtonElement.click();
-        await browser.storage.session.remove("create_new_telus_form");
+        await browser.storage.session.remove("createNewTelusForm");
       }
     } catch (error) {
       console.log("Error in selectTheCreateOrEditView:", error);
