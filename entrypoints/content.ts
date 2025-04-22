@@ -172,6 +172,10 @@ function adjustDateField(dateField: string) {
   if (dateFieldElement && !dateFieldElement.disabled) {
     dateFieldElement.placeholder = "MM/DD/YYYY";
 
+    if (dateField === "dateOfBirth") {
+      return;
+    }
+
     const todayButton = document.createElement("button");
     todayButton.textContent = "Today";
     todayButton.type = "button";
