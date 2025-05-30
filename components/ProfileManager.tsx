@@ -107,7 +107,7 @@ export default function ProfileManager<T extends BaseProfile>({
         setStatusMessage(
           `${displayLabel} "${profileData.profileName}" saved successfully!`
         );
-        setSelectedProfileId(profileData.id);
+        handleProfileSelect(profileData.id);
         reset(profileData);
         setTimeout(() => setStatusMessage(""), 3000);
       } else {
