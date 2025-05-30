@@ -189,7 +189,7 @@ function adjustDateField(dateField: string) {
         const todayDate = today.getDate();
 
         const dayElements = document.querySelectorAll(
-          ".datepicker-days td.day:not(.disabled)"
+          ".datepicker-days td.day:not(.old):not(.new)"
         );
 
         let todayElement = null;
