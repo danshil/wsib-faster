@@ -2,17 +2,13 @@ export interface TelusFields {
   [key: string]: [string, boolean];
 }
 
-export type ProfileType = "provider" | "location";
-
 export interface BaseProfile {
   id: string;
-  profileType: ProfileType;
   profileName: string;
   isDefault: boolean;
 }
 
 export interface Location extends BaseProfile {
-  profileType: "location";
   streetAddress: string;
   city: string;
   postalCode: string;
@@ -23,16 +19,12 @@ export interface Location extends BaseProfile {
 }
 
 export interface Provider extends BaseProfile {
-  profileType: "provider";
   providerName: string;
   designation: Designation;
   otherDesignation?: string;
   invoiceNum: string;
   hstNumber: string;
 }
-
-export type AnyProfile = Provider | Location;
-export type ProfileMap<T extends AnyProfile> = Record<string, T>;
 
 export const DesignationOptions = {
   Physician: "Physician",
