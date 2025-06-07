@@ -6,22 +6,22 @@ import {
   DefaultValues,
 } from "react-hook-form";
 import ProfileSelector from "./ProfileSelector";
-import { BaseProfile } from "@/assets/types";
+import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/assets/utils";
 
-interface ProfileManagerProps<T extends BaseProfile> {
+interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
-  savedProfiles: Record<string, T>;
+  savedProfiles: ProfileMap<T>;
   initialProfile?: T;
   updateProfiles: (
-    profiles: Record<string, T>,
+    profiles: ProfileMap<T>,
     profileType: "provider" | "location"
   ) => Promise<boolean>;
   createDefaultProfile: () => T;
   children: React.ReactNode;
 }
 
-export default function ProfileManager<T extends BaseProfile>({
+export default function ProfileManager<T extends Provider | Location>({
   profileType,
   savedProfiles,
   initialProfile,

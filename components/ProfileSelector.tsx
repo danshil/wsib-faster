@@ -1,8 +1,8 @@
 import React from "react";
 import { useFormContext, Path } from "react-hook-form";
-import { BaseProfile } from "@/assets/types";
+import { Provider, Location } from "@/assets/types";
 
-interface ProfileSelectorProps<T extends BaseProfile> {
+interface ProfileSelectorProps<T extends Provider | Location> {
   profiles: T[];
   selectedProfile: string;
   onSelectProfile: (profileId: string) => void;
@@ -10,7 +10,7 @@ interface ProfileSelectorProps<T extends BaseProfile> {
   profileType: "provider" | "location";
 }
 
-export default function ProfileSelector<T extends BaseProfile>({
+export default function ProfileSelector<T extends Provider | Location>({
   profiles,
   selectedProfile,
   onSelectProfile,

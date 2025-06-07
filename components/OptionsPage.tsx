@@ -2,13 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import ProfileManager from "./ProfileManager";
 import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
-import { Provider, Location } from "@/assets/types";
+import { ProfileMap, Provider, Location, AnyProfile } from "@/assets/types";
 import {
   createDefaultProvider,
   createDefaultLocation,
 } from "@/assets/defaultProfiles";
-
-type ProfileMap<T> = Record<string, T>;
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -98,18 +96,20 @@ export default function OptionsPage() {
   }, []);
 
   const handleUpdateProfiles = useCallback(
-    async <T extends Provider | Location>(
-      updatedProfiles: Record<string, T>,
+    async <T extends AnyProfile>(
+      updatedProfiles: ProfileMap<T>,
       profileType: "provider" | "location"
     ): Promise<boolean> => {
       try {
-        const storageKey =
-          profileType === "provider" ? "savedProviders" : "savedLocations";
-        await browser.storage.local.set({ [storageKey]: updatedProfiles });
-
         if (profileType === "provider") {
+          await browser.storage.local.set({
+            ["savedProviders"]: updatedProfiles,
+          });
           setSavedProviders(updatedProfiles as ProfileMap<Provider>);
         } else {
+          await browser.storage.local.set({
+            ["savedLocations"]: updatedProfiles,
+          });
           setSavedLocations(updatedProfiles as ProfileMap<Location>);
         }
         return true;
