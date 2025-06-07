@@ -1,5 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import { Location, provinceData, stateData, countryData } from "@/assets/types";
+import { Location, ProvinceData, StateData, CountryData } from "@/assets/types";
 
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
@@ -79,7 +79,7 @@ export default function LocationFields() {
             <option value="" disabled>
               Select a country
             </option>
-            {Object.entries(countryData).map(([code, name]) => (
+            {Object.entries(CountryData).map(([code, name]) => (
               <option key={code} value={code}>
                 {name}
               </option>
@@ -97,7 +97,7 @@ export default function LocationFields() {
               <option value="" disabled>
                 Select a province
               </option>
-              {Object.entries(provinceData).map(([code, name]) => (
+              {Object.entries(ProvinceData).map(([code, name]) => (
                 <option key={code} value={code}>
                   {name}
                 </option>
@@ -116,7 +116,7 @@ export default function LocationFields() {
               <option value="" disabled>
                 Select a state
               </option>
-              {Object.entries(stateData).map(([code, name]) => (
+              {Object.entries(StateData).map(([code, name]) => (
                 <option key={code} value={code}>
                   {name}
                 </option>

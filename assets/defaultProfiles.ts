@@ -1,6 +1,5 @@
 import { Location, Provider } from "./types";
 
-// Functions to create *new* default objects
 export const createDefaultProvider = (): Provider => ({
   id: crypto.randomUUID(),
   profileName: import.meta.env.WXT_PROFILE_NAME_PROVIDER || "",

@@ -1,4 +1,4 @@
-import { Provider, Location, Fields } from "@/assets/types";
+import { Provider, Location, TelusFields } from "@/assets/types";
 import {
   defaultFields,
   countrySelectionFields,
@@ -310,7 +310,7 @@ async function loadAndFill() {
       return;
     }
 
-    const fieldsToFill: Fields = {
+    const fieldsToFill: TelusFields = {
       "dataElements(invoiceNum)": [activeProvider?.invoiceNum, false],
       "dataElements(HSTRegistrationNumber)": [activeProvider?.hstNumber, false],
       "dataElements(provStreet)": [activeLocation?.streetAddress, true],

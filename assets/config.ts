@@ -1,6 +1,6 @@
-import { Fields } from "@/assets/types";
+import { TelusFields } from "@/assets/types";
 
-export const defaultFields: Fields = {
+export const defaultFields: TelusFields = {
   claimNumber: ["NOCLAIM", false],
   formType: ["Form8", false],
   "dataElements(countryCode)": ["CAN", false],
