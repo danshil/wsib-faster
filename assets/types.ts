@@ -1,4 +1,4 @@
-export interface Fields {
+export interface TelusFields {
   [key: string]: [string, boolean];
 }
 
@@ -26,7 +26,7 @@ export interface Provider extends BaseProfile {
   hstNumber: string;
 }
 
-export const designationOptions = {
+export const DesignationOptions = {
   Physician: "Physician",
   Chiropractor: "Chiropractor",
   Physiotherapist: "Physiotherapist",
@@ -35,9 +35,9 @@ export const designationOptions = {
   "": "",
 } as const;
 
-export type Designation = keyof typeof designationOptions;
+export type Designation = keyof typeof DesignationOptions;
 
-export const provinceData = {
+export const ProvinceData = {
   ON: "Ontario",
   AB: "Alberta",
   BC: "British Columbia",
@@ -54,10 +54,10 @@ export const provinceData = {
   "": "",
 } as const;
 
-export type ProvinceCode = keyof typeof provinceData;
-export type ProvinceName = (typeof provinceData)[ProvinceCode];
+export type ProvinceCode = keyof typeof ProvinceData;
+export type ProvinceName = (typeof ProvinceData)[ProvinceCode];
 
-export const stateData = {
+export const StateData = {
   AL: "Alabama",
   AK: "Alaska",
   AZ: "Arizona",
@@ -111,8 +111,8 @@ export const stateData = {
   "": "",
 } as const;
 
-export type StateCode = keyof typeof stateData;
-export type StateName = (typeof stateData)[StateCode];
+export type StateCode = keyof typeof StateData;
+export type StateName = (typeof StateData)[StateCode];
 
 export type SubnationalRegion =
   | { code: ProvinceCode; name: ProvinceName; type: "province" }
@@ -121,7 +121,7 @@ export type SubnationalRegion =
 
 export type SubnationalRegionCode = ProvinceCode | StateCode | undefined;
 
-export const countryData = {
+export const CountryData = {
   CAN: "CANADA",
   USA: "UNITED STATES",
   AFG: "AFGHANISTAN",
@@ -283,5 +283,5 @@ export const countryData = {
   VNM: "VIETNAM",
 } as const;
 
-export type CountryCode = keyof typeof countryData;
-export type CountryName = (typeof countryData)[CountryCode];
+export type CountryCode = keyof typeof CountryData;
+export type CountryName = (typeof CountryData)[CountryCode];

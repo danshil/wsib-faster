@@ -1,6 +1,6 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
-import { Provider, designationOptions } from "@/assets/types";
+import { Provider, DesignationOptions } from "@/assets/types";
 
 export default function ProviderFields() {
   const {
@@ -27,7 +27,7 @@ export default function ProviderFields() {
           <option value="" disabled>
             Select a designation
           </option>
-          {Object.entries(designationOptions).map(([key, value]) => (
+          {Object.entries(DesignationOptions).map(([key, value]) => (
             <option key={key} value={key}>
               {value}
             </option>
