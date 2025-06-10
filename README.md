@@ -1,6 +1,6 @@
 # wsib-faster
 
-A browser extensions to speed up field completion on the [Telus WSIB portal](https://sso.telushealth.com).
+A browser extensions to accelerate field completion on the [Telus WSIB portal](https://sso.telushealth.com).
 
 ## 🛠️
 
