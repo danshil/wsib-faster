@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import ProfileManager from "./ProfileManager";
 import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
-import { ProfileMap, Provider, Location, AnyProfile } from "@/assets/types";
+import { ProfileMap, Provider, Location } from "@/assets/types";
 import {
   createDefaultProvider,
   createDefaultLocation,
@@ -96,7 +96,7 @@ export default function OptionsPage() {
   }, []);
 
   const handleUpdateProfiles = useCallback(
-    async <T extends AnyProfile>(
+    async <T extends Provider | Location>(
       updatedProfiles: ProfileMap<T>,
       profileType: "provider" | "location"
     ): Promise<boolean> => {
@@ -126,8 +126,8 @@ export default function OptionsPage() {
   }
 
   return (
-    <div className="options-container">
-      <h1>Options</h1>
+    <div className="options-container h-screen w-full bg-zinc-900 text-white p-4">
+      <h1 className="text-2xl font-bold mb-4">Options</h1>
 
       <div className="options-sections">
         {/* Provider Profile Manager */}

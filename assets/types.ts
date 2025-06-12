@@ -26,6 +26,10 @@ export interface Provider extends BaseProfile {
   hstNumber: string;
 }
 
+export type ProfileMap<T extends BaseProfile> = {
+  [key: string]: T;
+};
+
 export const DesignationOptions = {
   Physician: "Physician",
   Chiropractor: "Chiropractor",

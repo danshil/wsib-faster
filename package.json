@@ -1,6 +1,6 @@
 {
   "name": "wsib-faster",
-  "description": "A tool to speed up entry of WSIB forms.",
+  "description": "A browser extension to speed up field completion on the Telus WSIB portal",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,29 +13,29 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "update-deps": "npm update",
-    "prepare-for-ai": "node ./.script/prepare-ai-files.js",
-    "send-to-ai": "node --env-file=.env.development.local .script/send-to-gemini.js"
+    "update-deps": "npm update"
   },
   "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-hook-form": "^7.54.2"
+    "@tailwindcss/vite": "^4.1.8",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.57.0",
+    "tailwindcss": "^4.1.8"
   },
   "devDependencies": {
-    "@eslint/js": "^9.20.0",
-    "@google/genai": "^0.6.1",
-    "@types/chrome": "^0.0.280",
-    "@types/react": "^19.0.1",
-    "@types/react-dom": "^19.0.2",
-    "@wxt-dev/module-react": "^1.1.2",
-    "eslint": "^9.20.1",
-    "eslint-config-prettier": "^10.1.1",
-    "eslint-plugin-react": "^7.37.4",
-    "globals": "^15.15.0",
-    "prettier": "3.5.1",
-    "typescript": "^5.6.3",
-    "typescript-eslint": "^8.24.1",
-    "wxt": "^0.19.29"
+    "@eslint/js": "^9.28.0",
+    "@google/genai": "^1.4.0",
+    "@types/chrome": "^0.0.326",
+    "@types/react": "^19.1.7",
+    "@types/react-dom": "^19.1.6",
+    "@wxt-dev/module-react": "^1.1.3",
+    "eslint": "^9.28.0",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.2.0",
+    "prettier": "3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.34.0",
+    "wxt": "^0.20.7"
   }
 }
