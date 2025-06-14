@@ -17,7 +17,9 @@ export default function LocationFields() {
   return (
     <>
       <div className="form-group">
-        <label className="m-0.5" htmlFor="streetAddress">Street Address:</label>
+        <label className="m-0.5" htmlFor="streetAddress">
+          Street Address:
+        </label>
         <input
           type="text"
           id="streetAddress"
@@ -31,7 +33,9 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label className="m-0.5" htmlFor="city">City:</label>
+          <label className="m-0.5" htmlFor="city">
+            City:
+          </label>
           <input
             type="text"
             id="city"
@@ -44,7 +48,9 @@ export default function LocationFields() {
         </div>
 
         <div className="form-group">
-          <label className="m-0.5" htmlFor="postalCode">Postal/Zip Code:</label>
+          <label className="m-0.5" htmlFor="postalCode">
+            Postal/Zip Code:
+          </label>
           <input
             type="text"
             id="postalCode"
@@ -77,7 +83,9 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label className="m-0.5" htmlFor="country">Country:</label>
+          <label className="m-0.5" htmlFor="country">
+            Country:
+          </label>
           <select
             id="country"
             className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
@@ -104,7 +112,9 @@ export default function LocationFields() {
 
         {watchCountry === "CAN" && (
           <div className="form-group">
-            <label className="m-0.5" htmlFor="province">Province:</label>
+            <label className="m-0.5" htmlFor="province">
+              Province:
+            </label>
             <select
               id="province"
               className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
@@ -127,7 +137,9 @@ export default function LocationFields() {
 
         {watchCountry === "USA" && (
           <div className="form-group">
-            <label className="m-0.5" htmlFor="state">State:</label>
+            <label className="m-0.5" htmlFor="state">
+              State:
+            </label>
             <select
               id="state"
               className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
@@ -151,7 +163,9 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label className="m-0.5" htmlFor="phoneNumber">Phone Number:</label>
+          <label className="m-0.5" htmlFor="phoneNumber">
+            Phone Number:
+          </label>
           <input
             type="tel"
             id="phoneNumber"
@@ -164,7 +178,9 @@ export default function LocationFields() {
         </div>
 
         <div className="form-group">
-          <label className="m-0.5" htmlFor="faxNumber">Fax Number:</label>
+          <label className="m-0.5" htmlFor="faxNumber">
+            Fax Number:
+          </label>
           <input
             type="tel"
             id="faxNumber"
