@@ -13,6 +13,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
+    "test": "vitest",
     "update-deps": "npm update"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "prettier-plugin-tailwindcss": "^0.6.12",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.34.0",
+    "vitest": "^3.2.3",
     "wxt": "^0.20.7"
   }
 }
