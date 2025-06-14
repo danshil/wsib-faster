@@ -126,10 +126,10 @@ export default function OptionsPage() {
   }
 
   return (
-    <div className="options-container h-screen w-full bg-zinc-900 text-white p-4">
-      <h1 className="text-2xl font-bold mb-4">Options</h1>
+    <div className="h-screen bg-zinc-900 p-1 text-white select-none">
+      <h1 className="text-lg">Options</h1>
 
-      <div className="options-sections">
+      <div>
         {/* Provider Profile Manager */}
         <ProfileManager<Provider>
           profileType="provider"

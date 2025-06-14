@@ -17,8 +17,13 @@ export default function LocationFields() {
   return (
     <>
       <div className="form-group">
-        <label htmlFor="streetAddress">Street Address:</label>
-        <input type="text" id="streetAddress" {...register("streetAddress")} />
+        <label className="m-0.5" htmlFor="streetAddress">Street Address:</label>
+        <input
+          type="text"
+          id="streetAddress"
+          className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+          {...register("streetAddress")}
+        />
         {errors.streetAddress && (
           <p className="error-message">{errors.streetAddress.message}</p>
         )}
@@ -26,18 +31,24 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="city">City:</label>
-          <input type="text" id="city" {...register("city")} />
+          <label className="m-0.5" htmlFor="city">City:</label>
+          <input
+            type="text"
+            id="city"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+            {...register("city")}
+          />
           {errors.city && (
             <p className="error-message">{errors.city.message}</p>
           )}
         </div>
 
         <div className="form-group">
-          <label htmlFor="postalCode">Postal/Zip Code:</label>
+          <label className="m-0.5" htmlFor="postalCode">Postal/Zip Code:</label>
           <input
             type="text"
             id="postalCode"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
             {...register("postalCode", {
               validate: (v: string) => {
                 if (!v) return true;
@@ -66,9 +77,10 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="country">Country:</label>
+          <label className="m-0.5" htmlFor="country">Country:</label>
           <select
             id="country"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
             {...register("country", {
               onChange: (e) => {
                 setValue("province", "", { shouldValidate: true });
@@ -92,8 +104,12 @@ export default function LocationFields() {
 
         {watchCountry === "CAN" && (
           <div className="form-group">
-            <label htmlFor="province">Province:</label>
-            <select id="province" {...register("province")}>
+            <label className="m-0.5" htmlFor="province">Province:</label>
+            <select
+              id="province"
+              className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+              {...register("province")}
+            >
               <option value="" disabled>
                 Select a province
               </option>
@@ -111,8 +127,12 @@ export default function LocationFields() {
 
         {watchCountry === "USA" && (
           <div className="form-group">
-            <label htmlFor="state">State:</label>
-            <select id="state" {...register("province")}>
+            <label className="m-0.5" htmlFor="state">State:</label>
+            <select
+              id="state"
+              className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+              {...register("province")}
+            >
               <option value="" disabled>
                 Select a state
               </option>
@@ -131,16 +151,26 @@ export default function LocationFields() {
 
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="phoneNumber">Phone Number:</label>
-          <input type="tel" id="phoneNumber" {...register("phoneNumber")} />
+          <label className="m-0.5" htmlFor="phoneNumber">Phone Number:</label>
+          <input
+            type="tel"
+            id="phoneNumber"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+            {...register("phoneNumber")}
+          />
           {errors.phoneNumber && (
             <p className="error-message">{errors.phoneNumber.message}</p>
           )}
         </div>
 
         <div className="form-group">
-          <label htmlFor="faxNumber">Fax Number:</label>
-          <input type="tel" id="faxNumber" {...register("faxNumber")} />
+          <label className="m-0.5" htmlFor="faxNumber">Fax Number:</label>
+          <input
+            type="tel"
+            id="faxNumber"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+            {...register("faxNumber")}
+          />
           {errors.faxNumber && (
             <p className="error-message">{errors.faxNumber.message}</p>
           )}

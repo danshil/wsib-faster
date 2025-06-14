@@ -157,8 +157,10 @@ export default function ProfileManager<T extends Provider | Location>({
   const isCreatingNew = !selectedProfileId;
 
   return (
-    <section className="options-section">
-      <h2>{displayLabel} Profiles</h2>
+    <section className="mb-3 rounded-lg bg-zinc-700 p-0.5">
+      <h2 className="text-base underline underline-offset-2">
+        {displayLabel} Profiles
+      </h2>
       <FormProvider {...methods}>
         <ProfileSelector
           profiles={Object.values(savedProfiles)}
@@ -174,11 +176,15 @@ export default function ProfileManager<T extends Provider | Location>({
             </p>
           )}
 
-        <form onSubmit={onSubmit} className="form-content">
+        <form onSubmit={onSubmit}>
           {children}
 
-          <div className="profile-actions">
-            <button type="submit" disabled={isSubmitting}>
+          <div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="m-0.5 rounded-md bg-emerald-700 p-0.5 hover:bg-emerald-500 active:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-gray-500"
+            >
               {isCreatingNew
                 ? `Save New ${displayLabel}`
                 : `Update ${displayLabel}`}
@@ -187,14 +193,14 @@ export default function ProfileManager<T extends Provider | Location>({
               type="button"
               onClick={deleteProfile}
               disabled={isCreatingNew || isSubmitting}
-              className="delete-button"
+              className="m-0.5 rounded-md bg-amber-800 p-0.5 outline-none hover:bg-amber-600 active:bg-amber-700 disabled:cursor-not-allowed disabled:bg-gray-500"
             >
               Delete {displayLabel}
             </button>
           </div>
         </form>
       </FormProvider>
-      {statusMessage && <div className="status-message">{statusMessage}</div>}
+      {statusMessage && <div>{statusMessage}</div>}
     </section>
   );
 }

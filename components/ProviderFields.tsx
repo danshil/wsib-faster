@@ -13,17 +13,30 @@ export default function ProviderFields() {
 
   return (
     <>
-      <div className="form-group">
-        <label htmlFor="providerName">Provider Name:</label>
-        <input type="text" id="providerName" {...register("providerName")} />
+      <div className="flex">
+        <label className="m-0.5" htmlFor="providerName">
+          Provider Name:
+        </label>
+        <input
+          type="text"
+          id="providerName"
+          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+          {...register("providerName")}
+        />
         {errors.providerName && (
           <p className="error-message">{errors.providerName.message}</p>
         )}
       </div>
 
       <div className="form-group">
-        <label htmlFor="designation">Designation:</label>
-        <select id="designation" {...register("designation")}>
+        <label className="m-0.5" htmlFor="designation">
+          Designation:
+        </label>
+        <select
+          id="designation"
+          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+          {...register("designation")}
+        >
           <option value="" disabled>
             Select a designation
           </option>
@@ -40,9 +53,12 @@ export default function ProviderFields() {
 
       {watchDesignation === "Other" && (
         <div className="form-group">
-          <label htmlFor="otherDesignation">Specify Other Designation:</label>
+          <label className="m-0.5" htmlFor="otherDesignation">
+            Specify Other Designation:
+          </label>
           <input
             id="otherDesignation"
+            className="m-0.5 flex-1 rounded-sm bg-zinc-600"
             {...register("otherDesignation", {
               required:
                 watchDesignation === "Other"
@@ -57,11 +73,14 @@ export default function ProviderFields() {
       )}
 
       <div className="form-group">
-        <label htmlFor="invoiceNumber">Invoice Number:</label>
+        <label className="m-0.5" htmlFor="invoiceNumber">
+          Invoice Number:
+        </label>
         <input
           type="text"
           inputMode="numeric"
           id="invoiceNumber"
+          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
           {...register("invoiceNum", {
             minLength: { value: 9, message: "Invoice must be nine digits" },
             maxLength: { value: 9, message: "Invoice must be nine digits" },
@@ -77,10 +96,13 @@ export default function ProviderFields() {
       </div>
 
       <div className="form-group">
-        <label htmlFor="hstNumber">HST Number:</label>
+        <label className="m-0.5" htmlFor="hstNumber">
+          HST Number:
+        </label>
         <input
           type="text"
           id="hstNumber"
+          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
           {...register("hstNumber", {
             pattern: {
               value: /^\d{9}RT\d{4}$/,
