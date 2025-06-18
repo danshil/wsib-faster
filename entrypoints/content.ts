@@ -11,7 +11,11 @@ export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
   main() {
-    console.log("💊 WSIB faster is running");
+    console.log(
+      import.meta.env.DEV
+        ? "💊 WSIB faster is in development"
+        : "💊 WSIB faster is running"
+    );
 
     for (const [nodeName, [replacementText, overwrite]] of Object.entries(
       defaultFields
@@ -77,10 +81,15 @@ export default defineContentScript({
     observer.observe(document.body, { childList: true, subtree: true });
 
     loadAndFill();
-
     storeTheCreateOrEditView();
     selectTheCreateButton();
     fixBackButton();
+
+    // for (const [buttonId, buttonKey] of Object.entries(buttonsForShortcut)) {
+    //   addKeyboardShortcuts(buttonId, buttonKey);
+    // }
+
+    addTitleforAccessKey();
   },
 });
 
@@ -118,8 +127,8 @@ function doubleNavigation(selector: string, newSelector?: string) {
   const parent = lowerNavigation?.parentElement;
   if (parent) {
     const currentIndex = Array.from(parent.children).indexOf(lowerNavigation);
-    const upperNavigation = lowerNavigation.cloneNode(true) as HTMLElement;
-    if (newSelector) {
+    const upperNavigation = lowerNavigation.cloneNode(true);
+    if (newSelector && upperNavigation instanceof HTMLElement) {
       upperNavigation.setAttribute("id", newSelector);
     }
     if (selector === "#footerUp") {
@@ -219,12 +228,40 @@ function fixBackButton() {
   const backButton = document.querySelector<HTMLInputElement>(
     'input[value="BACK"][type="button"]'
   );
-  const backButtonParent = backButton?.parentElement as HTMLAnchorElement;
+  const backButtonParent = backButton?.parentElement;
   if (
-    backButton &&
+    backButton && backButtonParent instanceof HTMLAnchorElement &&
     backButtonParent?.href === "https://auth.telushealth.com/wsib_page"
   ) {
     backButtonParent.href = "https://providerportal.telushealth.com/";
+  }
+}
+
+// function addKeyboardShortcuts(buttonId: string, buttonKey: string) {
+//   const buttons = document.querySelectorAll<HTMLButtonElement>(
+//     `button#${buttonId}`
+//   );
+//   buttons.forEach((button) => {
+//     if (!button.hasAttribute("accesskey")) return;
+//     button.title = `Alt + ${buttonKey.toUpperCase()}`;
+//     document?.addEventListener("keydown", (event) => {
+//       if (event.altKey && event.key === buttonKey) {
+//         button?.click();
+//       }
+//     });
+//   });
+// }
+
+function addTitleforAccessKey() {
+  const accessKeyElement =
+    document.querySelectorAll<HTMLElement>("[accesskey]");
+  if (accessKeyElement) {
+    accessKeyElement.forEach((element) => {
+      const key = element.getAttribute("accesskey");
+      if (key) {
+        element.title = `Alt + ${key.toUpperCase()}`;
+      }
+    });
   }
 }
 
