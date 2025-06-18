@@ -44,3 +44,17 @@ export const dateFields = [
   "refAppointmentDate",
   "assessmentDate",
 ];
+
+export const buttonsForShortcut = {
+  editButton: "i",
+  saveButton: "s",
+  submitButton: "b",
+  cancelButton: "c",
+  printViewButton: "p",
+  viewHistoryButton: "w",
+  exitButton: "x",
+  nextButton: "n",
+  previousButton: "u",
+  searchButton: "s",
+  resetButton: "r",
+};
