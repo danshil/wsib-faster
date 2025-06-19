@@ -5,7 +5,7 @@ import {
   radioButtonFields,
   dateFields,
 } from "@/assets/config";
-import { capitalizeFirstLetter } from "@/assets/utils";
+import { capitalizeFirstLetter } from "@/utils/string-utils";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
@@ -230,7 +230,8 @@ function fixBackButton() {
   );
   const backButtonParent = backButton?.parentElement;
   if (
-    backButton && backButtonParent instanceof HTMLAnchorElement &&
+    backButton &&
+    backButtonParent instanceof HTMLAnchorElement &&
     backButtonParent?.href === "https://auth.telushealth.com/wsib_page"
   ) {
     backButtonParent.href = "https://providerportal.telushealth.com/";

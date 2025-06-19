@@ -7,7 +7,7 @@ import {
 } from "react-hook-form";
 import ProfileSelector from "./ProfileSelector";
 import { ProfileMap, Provider, Location } from "@/assets/types";
-import { capitalizeFirstLetter } from "@/assets/utils";
+import { capitalizeFirstLetter } from "@/utils/string-utils";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
