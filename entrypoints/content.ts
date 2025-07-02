@@ -197,6 +197,7 @@ function adjustDateField(dateField: string) {
     todayButton.textContent = "Today";
     todayButton.type = "button";
     todayButton.style.marginLeft = "2px";
+    todayButton.tabIndex = dateFieldElement.tabIndex;
 
     todayButton.addEventListener("click", () => {
       dateFieldElement.focus();
