@@ -8,7 +8,7 @@ export default defineBackground({
   main() {
     browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
     browser.storage.session.setAccessLevel({
-      accessLevel: "TRUSTED_CONTEXTS",
+      accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
     });
 
     browser.runtime.onInstalled.addListener(async () => {

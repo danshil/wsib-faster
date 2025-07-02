@@ -85,10 +85,6 @@ export default defineContentScript({
     selectTheCreateButton();
     fixBackButton();
 
-    // for (const [buttonId, buttonKey] of Object.entries(buttonsForShortcut)) {
-    //   addKeyboardShortcuts(buttonId, buttonKey);
-    // }
-
     addTitleforAccessKey();
   },
 });
@@ -246,21 +242,6 @@ function fixBackButton() {
     backButtonParent.href = "https://providerportal.telushealth.com/";
   }
 }
-
-// function addKeyboardShortcuts(buttonId: string, buttonKey: string) {
-//   const buttons = document.querySelectorAll<HTMLButtonElement>(
-//     `button#${buttonId}`
-//   );
-//   buttons.forEach((button) => {
-//     if (!button.hasAttribute("accesskey")) return;
-//     button.title = `Alt + ${buttonKey.toUpperCase()}`;
-//     document?.addEventListener("keydown", (event) => {
-//       if (event.altKey && event.key === buttonKey) {
-//         button?.click();
-//       }
-//     });
-//   });
-// }
 
 function addTitleforAccessKey() {
   const accessKeyElement =
