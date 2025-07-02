@@ -117,6 +117,14 @@ function expandWorkingArea() {
     el.removeAttribute("style");
     const body = document.querySelector<HTMLBodyElement>("#body");
     body && (body.style.paddingBottom = "0px");
+    return;
+  }
+  const submiteEl = document.querySelector<HTMLDivElement>(
+    'form[name="formsBaseForm"] > div'
+  );
+  if (submiteEl) {
+    submiteEl.style.height = "75vh";
+    return;
   }
 }
 
