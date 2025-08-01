@@ -11,7 +11,7 @@ export default defineBackground({
       accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
     });
 
-    browser.runtime.onInstalled.addListener(async () => {
+    browser.runtime.onInstalled?.addListener(async () => {
       const telusTabs = await browser.tabs.query({
         url: URL.TELUS_ORIGIN,
       });
@@ -20,7 +20,7 @@ export default defineBackground({
       }
     });
 
-    browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+    browser.tabs.onUpdated?.addListener(async (tabId, changeInfo) => {
       if (!changeInfo.url) return;
 
       await setTelusSidePanel(
@@ -29,7 +29,7 @@ export default defineBackground({
       );
     });
 
-    browser.action.onClicked.addListener(async () => {
+    browser.action.onClicked?.addListener(async () => {
       try {
         const [telusTab] = await browser.tabs.query({
           url: URL.TELUS_ORIGIN,
@@ -50,7 +50,7 @@ export default defineBackground({
         const newTab = await browser.tabs.create({
           url: URL.PROVIDER_PORTAL,
         });
-        if (newTab.id) await setTelusSidePanel(newTab.id, true);
+        if (newTab?.id) await setTelusSidePanel(newTab.id, true);
       } catch (error) {
         console.error("Error handling action click:", error);
       }
