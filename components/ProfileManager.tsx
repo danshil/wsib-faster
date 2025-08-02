@@ -8,16 +8,17 @@ import {
 import ProfileSelector from "./ProfileSelector";
 import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
+import { storageConfig } from "@/assets/config";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
   savedProfiles: ProfileMap<T>;
-  initialProfile?: T;
+  initialProfile?: DefaultValues<T>;
   updateProfiles: (
     profiles: ProfileMap<T>,
-    profileType: "provider" | "location"
+    profileType: ProfileManagerProps<T>["profileType"]
   ) => Promise<boolean>;
-  createDefaultProfile: () => T;
+  createDefaultProfile: () => DefaultValues<T>;
   children: React.ReactNode;
 }
 
@@ -35,8 +36,7 @@ export default function ProfileManager<T extends Provider | Location>({
   const [statusMessage, setStatusMessage] = useState("");
 
   const methods = useForm<T>({
-    defaultValues: (initialProfile ||
-      createDefaultProfile()) as DefaultValues<T>,
+    defaultValues: initialProfile || createDefaultProfile(),
   });
 
   const {
@@ -57,17 +57,19 @@ export default function ProfileManager<T extends Provider | Location>({
   const handleProfileSelect = useCallback(
     async (selectedId: string) => {
       setSelectedProfileId(selectedId);
-      const sessionKey =
-        profileType === "provider" ? "lastProvider" : "lastLocation";
       try {
         if (selectedId) {
-          await browser.storage.session.set({ [sessionKey]: selectedId });
+          profileType === "provider"
+            ? await storageConfig.lastProviderId.setValue(selectedId)
+            : await storageConfig.lastLocationId.setValue(selectedId);
         } else {
-          await browser.storage.session.remove(sessionKey);
+          profileType === "provider"
+            ? await storageConfig.lastProviderId.removeValue()
+            : await storageConfig.lastLocationId.removeValue();
         }
       } catch (error) {
         console.error(
-          `Error setting session storage for ${sessionKey}:`,
+          `Error setting session storage for ${profileType}:`,
           error
         );
       }

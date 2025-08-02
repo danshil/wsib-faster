@@ -7,6 +7,7 @@ import {
   createDefaultProvider,
   createDefaultLocation,
 } from "@/assets/defaultProfiles";
+import { storageConfig } from "@/assets/config";
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -27,64 +28,35 @@ export default function OptionsPage() {
     const loadProfiles = async () => {
       setIsLoading(true);
       try {
-        const localData = await browser.storage.local.get([
-          "savedProviders",
-          "savedLocations",
+        const [
+          loadedProviders,
+          loadedLocations,
+          lastProviderId,
+          lastLocationId,
+        ] = await Promise.all([
+          storageConfig.savedProviders.getValue(),
+          storageConfig.savedLocations.getValue(),
+          storageConfig.lastProviderId.getValue(),
+          storageConfig.lastLocationId.getValue(),
         ]);
-        const sessionData = await browser.storage.session.get([
-          "lastProvider",
-          "lastLocation",
-        ]);
 
-        const loadedProviders: ProfileMap<Provider> =
-          localData.savedProviders || {};
-        const loadedLocations: ProfileMap<Location> =
-          localData.savedLocations || {};
-
-        setSavedProviders(loadedProviders);
-        setSavedLocations(loadedLocations);
-
-        let activeProvider =
-          loadedProviders[sessionData.lastProvider] ||
+        const activeProvider =
+          loadedProviders[lastProviderId] ||
           Object.values(loadedProviders).find((p) => p.isDefault);
         setInitialProvider(activeProvider);
 
-        if (activeProvider?.id) {
-          try {
-            await browser.storage.session.set({
-              lastProvider: activeProvider.id,
-            });
-          } catch (e) {
-            console.error("Error setting initial session provider:", e);
-          }
-        } else {
-          try {
-            await browser.storage.session.remove("lastProvider");
-          } catch (e) {
-            console.error("Error clearing initial session provider:", e);
-          }
-        }
-
-        let activeLocation =
-          loadedLocations[sessionData.lastLocation] ||
+        const activeLocation =
+          loadedLocations[lastLocationId] ||
           Object.values(loadedLocations).find((l) => l.isDefault);
         setInitialLocation(activeLocation);
 
-        if (activeLocation?.id) {
-          try {
-            await browser.storage.session.set({
-              lastLocation: activeLocation.id,
-            });
-          } catch (e) {
-            console.error("Error setting initial session location:", e);
-          }
-        } else {
-          try {
-            await browser.storage.session.remove("lastLocation");
-          } catch (e) {
-            console.error("Error clearing initial session location:", e);
-          }
-        }
+        activeProvider?.id
+          ? await storageConfig.lastProviderId.setValue(activeProvider.id)
+          : await storageConfig.lastProviderId.removeValue();
+
+        activeLocation?.id
+          ? await storageConfig.lastLocationId.setValue(activeLocation.id)
+          : await storageConfig.lastLocationId.removeValue();
       } catch (error) {
         console.error("Error loading profiles:", error);
       } finally {
@@ -102,15 +74,15 @@ export default function OptionsPage() {
     ): Promise<boolean> => {
       try {
         if (profileType === "provider") {
-          await browser.storage.local.set({
-            ["savedProviders"]: updatedProfiles,
-          });
           setSavedProviders(updatedProfiles as ProfileMap<Provider>);
+          await storageConfig.savedProviders.setValue(
+            updatedProfiles as ProfileMap<Provider>
+          );
         } else {
-          await browser.storage.local.set({
-            ["savedLocations"]: updatedProfiles,
-          });
           setSavedLocations(updatedProfiles as ProfileMap<Location>);
+          await storageConfig.savedLocations.setValue(
+            updatedProfiles as ProfileMap<Location>
+          );
         }
         return true;
       } catch (error) {

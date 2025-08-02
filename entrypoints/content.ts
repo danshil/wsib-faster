@@ -1,4 +1,5 @@
-import { Provider, Location, TelusFields } from "@/assets/types";
+import { Provider, Location, TelusFields, ProfileMap } from "@/assets/types";
+
 import {
   defaultFields,
   countrySelectionFields,
@@ -267,7 +268,7 @@ async function storeTheCreateOrEditView() {
     profileSelect.addEventListener("change", async () => {
       if (profileSelect.value === "create") {
         try {
-          await browser.storage.session.set({ createNewTelusForm: true });
+          await storage.setItem("session:createNewTelusForm", true);
         } catch (error) {
           console.log("Error setting session storage:", error);
         }
@@ -282,12 +283,11 @@ async function selectTheCreateButton() {
   );
   if (createViewButtonElement) {
     try {
-      const storageResult =
-        await browser.storage.session.get("createNewTelusForm");
+      const createNew = await storage.getItem("session:createNewTelusForm");
 
-      if (storageResult.createNewTelusForm) {
+      if (createNew) {
         createViewButtonElement.click();
-        await browser.storage.session.remove("createNewTelusForm");
+        await storage.removeItem("session:createNewTelusForm");
       }
     } catch (error) {
       console.log("Error in selectTheCreateOrEditView:", error);
@@ -299,25 +299,28 @@ async function selectTheCreateButton() {
 
 async function loadAndFill() {
   try {
-    const sessionData = await browser.storage.session.get([
-      "lastProvider",
-      "lastLocation",
-    ]);
+    const [lastProvider, lastLocation, savedProvidersData, savedLocationsData] =
+      (
+        await storage.getItems([
+          "session:lastProvider",
+          "session:lastLocation",
+          "local:savedProviders",
+          "local:savedLocations",
+        ])
+      ).map((element) => element.value) as [
+        string | undefined,
+        string | undefined,
+        ProfileMap<Provider> | {},
+        ProfileMap<Location> | {},
+      ];
 
-    const localData = await browser.storage.local.get([
-      "savedProviders",
-      "savedLocations",
-    ]);
-
-    const savedProviders: Record<string, Provider> =
-      localData.savedProviders || {};
-    const savedLocations: Record<string, Location> =
-      localData.savedLocations || {};
+    const savedProviders: ProfileMap<Provider> = savedProvidersData || {};
+    const savedLocations: ProfileMap<Location> = savedLocationsData || {};
 
     let activeProvider: Provider | undefined;
 
-    if (sessionData.lastProvider && savedProviders[sessionData.lastProvider]) {
-      activeProvider = savedProviders[sessionData.lastProvider];
+    if (lastProvider && savedProviders[lastProvider]) {
+      activeProvider = savedProviders[lastProvider];
     } else {
       activeProvider = Object.values(savedProviders).find(
         (provider) => provider.isDefault === true
@@ -326,8 +329,8 @@ async function loadAndFill() {
 
     let activeLocation: Location | undefined;
 
-    if (sessionData.lastLocation && savedLocations[sessionData.lastLocation]) {
-      activeLocation = savedLocations[sessionData.lastLocation];
+    if (lastLocation && savedLocations[lastLocation]) {
+      activeLocation = savedLocations[lastLocation];
     } else {
       activeLocation = Object.values(savedLocations).find(
         (location) => location.isDefault === true

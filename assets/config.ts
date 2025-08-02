@@ -1,4 +1,4 @@
-import { TelusFields } from "@/assets/types";
+import { TelusFields, ProfileMap, Provider, Location } from "@/assets/types";
 
 export const defaultFields: TelusFields = {
   claimNumber: ["NOCLAIM", false],
@@ -58,3 +58,20 @@ export const dateFields = [
 //   searchButton: "s",
 //   resetButton: "r",
 // };
+
+export const storageConfig = {
+  savedProviders: storage.defineItem<ProfileMap<Provider>>(
+    "local:savedProviders",
+    { fallback: {} }
+  ),
+  savedLocations: storage.defineItem<ProfileMap<Location>>(
+    "local:savedLocations",
+    { fallback: {} }
+  ),
+  lastProviderId: storage.defineItem<string>("session:lastProvider", {
+    fallback: undefined,
+  }),
+  lastLocationId: storage.defineItem<string>("session:lastLocation", {
+    fallback: undefined,
+  }),
+};

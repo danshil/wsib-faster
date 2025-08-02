@@ -26,7 +26,7 @@ export interface Provider extends BaseProfile {
   hstNumber: string;
 }
 
-export type ProfileMap<T extends BaseProfile> = {
+export type ProfileMap<T extends Provider | Location> = {
   [key: string]: T;
 };
 
