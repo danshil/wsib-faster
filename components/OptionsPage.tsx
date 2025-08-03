@@ -40,6 +40,9 @@ export default function OptionsPage() {
           storageConfig.lastLocationId.getValue(),
         ]);
 
+        setSavedProviders(loadedProviders);
+        setSavedLocations(loadedLocations);
+
         const activeProvider =
           loadedProviders[lastProviderId] ||
           Object.values(loadedProviders).find((p) => p.isDefault);
