@@ -1,4 +1,5 @@
 import { Provider, Location, TelusFields, ProfileMap } from "@/assets/types";
+import "typed-query-selector";
 
 import {
   defaultFields,
@@ -29,11 +30,11 @@ export default defineContentScript({
     countrySelectionFields.forEach(changeCountrySelections);
 
     const patientNameFunction = () => {
-      const lastName = document.querySelector<HTMLElement>(
+      const lastName = document.querySelector(
         "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
       );
 
-      const firstName = document.querySelector<HTMLElement>(
+      const firstName = document.querySelector(
         "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)"
       );
 
@@ -47,11 +48,11 @@ export default defineContentScript({
 
     radioButtonFields.forEach(clickRadioButton);
 
-    const radioButtonDiscussYes = document.querySelector<HTMLInputElement>(
+    const radioButtonDiscussYes = document.querySelector(
       'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
     );
 
-    const radioButtonDiscussNo = document.querySelector<HTMLInputElement>(
+    const radioButtonDiscussNo = document.querySelector(
       'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_no"]'
     );
 
@@ -72,7 +73,7 @@ export default defineContentScript({
     dateFields.forEach(adjustDateField);
 
     const observer: MutationObserver = new MutationObserver(() => {
-      const button = document.querySelector<HTMLButtonElement>(
+      const button = document.querySelector(
         "button#shellrewrite_disclaimer_legaldisclaimer_button_accept"
       );
       if (button && !button.disabled) {
@@ -114,13 +115,11 @@ function expandWorkingArea() {
       ?.firstElementChild;
   if (el) {
     el.removeAttribute("style");
-    const body = document.querySelector<HTMLBodyElement>("#body");
+    const body = document.querySelector("body");
     body && (body.style.paddingBottom = "0px");
     return;
   }
-  const submiteEl = document.querySelector<HTMLDivElement>(
-    'form[name="formsBaseForm"] > div'
-  );
+  const submiteEl = document.querySelector('form[name="formsBaseForm"] > div');
   if (submiteEl) {
     submiteEl.style.height = "75vh";
     return;
@@ -128,14 +127,16 @@ function expandWorkingArea() {
 }
 
 function doubleNavigation(selector: string, newSelector?: string) {
-  const lowerNavigation = document.querySelector<HTMLElement>(selector);
+  const lowerNavigation = document.querySelector(selector);
   if (!lowerNavigation) return;
 
   const parent = lowerNavigation?.parentElement;
   if (parent) {
     const currentIndex = Array.from(parent.children).indexOf(lowerNavigation);
-    const upperNavigation = lowerNavigation.cloneNode(true);
-    if (newSelector && upperNavigation instanceof HTMLElement) {
+    const upperNavigation = lowerNavigation.cloneNode(
+      true
+    ) as typeof lowerNavigation;
+    if (newSelector) {
       upperNavigation.setAttribute("id", newSelector);
     }
     if (selector === "#footerUp") {
@@ -149,10 +150,10 @@ function doubleNavigation(selector: string, newSelector?: string) {
 function clickRadioButton(abilityNodeSuffix: string) {
   const ableNode = `dataElements(ability${abilityNodeSuffix}AbleTo)`;
   const notAbleNode = `dataElements(ability${abilityNodeSuffix}UnableTo)`;
-  const ableField = document.querySelector<HTMLInputElement>(
+  const ableField = document.querySelector(
     `input[type="checkbox"][name="${ableNode}"]`
   );
-  const notAbleField = document.querySelector<HTMLInputElement>(
+  const notAbleField = document.querySelector(
     `input[type="checkbox"][name="${notAbleNode}"]`
   );
   if (
@@ -166,9 +167,8 @@ function clickRadioButton(abilityNodeSuffix: string) {
 }
 
 function changeCountrySelections(selectionId: string) {
-  const countrySelect = document.getElementById(
-    selectionId
-  ) as HTMLSelectElement;
+  const countrySelect =
+    document.querySelector<HTMLSelectElement>(`#selectionId`);
   if (countrySelect && !countrySelect.disabled) {
     const usaOption = countrySelect.querySelector('option[value="USA"]');
     const canadaOption = countrySelect.querySelector('option[value="CAN"]');
@@ -212,7 +212,7 @@ function adjustDateField(dateField: string) {
         let todayElement = null;
         for (const element of dayElements) {
           if (Number(element.textContent) === todayDate) {
-            todayElement = element as HTMLTableCellElement;
+            todayElement = element;
             break;
           }
         }
@@ -233,13 +233,12 @@ function adjustDateField(dateField: string) {
 }
 
 function fixBackButton() {
-  const backButton = document.querySelector<HTMLInputElement>(
+  const backButton = document.querySelector(
     'input[value="BACK"][type="button"]'
   );
-  const backButtonParent = backButton?.parentElement;
+  const backButtonParent = backButton?.parentElement as HTMLAnchorElement | null;
   if (
     backButton &&
-    backButtonParent instanceof HTMLAnchorElement &&
     backButtonParent?.href === "https://auth.telushealth.com/wsib_page"
   ) {
     backButtonParent.href = "https://providerportal.telushealth.com/";
@@ -262,7 +261,7 @@ function addTitleforAccessKey() {
 // --- Session Storage Functions ---
 
 async function storeTheCreateOrEditView() {
-  const profileSelect = document.querySelector<HTMLSelectElement>(
+  const profileSelect = document.querySelector(
     'select[name="PROFILE_ACTION"]'
   );
 
@@ -280,12 +279,14 @@ async function storeTheCreateOrEditView() {
 }
 
 async function selectTheCreateButton() {
-  const createViewButtonElement = document.querySelector<HTMLInputElement>(
+  const createViewButtonElement = document.querySelector(
     'input[name="createViewButton"][type="button"]'
   );
   if (createViewButtonElement) {
     try {
-      const createNew = await storage.getItem("session:createNewTelusForm");
+      const createNew = await storage.getItem<boolean>(
+        "session:createNewTelusForm"
+      );
 
       if (createNew) {
         createViewButtonElement.click();
