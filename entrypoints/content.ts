@@ -5,8 +5,10 @@ import {
   countrySelectionFields,
   radioButtonFields,
   dateFields,
+  storageConfig,
 } from "@/assets/config";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
+import { isProfileMap } from "@/utils/type-utils";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
@@ -299,41 +301,31 @@ async function selectTheCreateButton() {
 
 async function loadAndFill() {
   try {
-    const [lastProvider, lastLocation, savedProvidersData, savedLocationsData] =
-      (
-        await storage.getItems([
-          "session:lastProvider",
-          "session:lastLocation",
-          "local:savedProviders",
-          "local:savedLocations",
-        ])
-      ).map((element) => element.value) as [
-        string | undefined,
-        string | undefined,
-        ProfileMap<Provider> | {},
-        ProfileMap<Location> | {},
-      ];
-
-    const savedProviders: ProfileMap<Provider> = savedProvidersData || {};
-    const savedLocations: ProfileMap<Location> = savedLocationsData || {};
+    const [loadedProviders, loadedLocations, lastProviderId, lastLocationId] =
+      await Promise.all([
+        storageConfig.savedProviders.getValue(),
+        storageConfig.savedLocations.getValue(),
+        storageConfig.lastProviderId.getValue(),
+        storageConfig.lastLocationId.getValue(),
+      ]);
 
     let activeProvider: Provider | undefined;
 
-    if (lastProvider && savedProviders[lastProvider]) {
-      activeProvider = savedProviders[lastProvider];
+    if (lastProviderId && isProfileMap(loadedProviders)) {
+      activeProvider = loadedProviders[lastProviderId];
     } else {
-      activeProvider = Object.values(savedProviders).find(
-        (provider) => provider.isDefault === true
+      activeProvider = Object.values(loadedProviders).find(
+        (provider) => provider.isDefault
       );
     }
 
     let activeLocation: Location | undefined;
 
-    if (lastLocation && savedLocations[lastLocation]) {
-      activeLocation = savedLocations[lastLocation];
+    if (lastLocationId && isProfileMap(loadedLocations)) {
+      activeLocation = loadedLocations[lastLocationId];
     } else {
-      activeLocation = Object.values(savedLocations).find(
-        (location) => location.isDefault === true
+      activeLocation = Object.values(loadedLocations).find(
+        (location) => location.isDefault
       );
     }
 
