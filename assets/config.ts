@@ -1,16 +1,16 @@
-import { TelusFields, ProfileMap, Provider, Location } from "@/assets/types";
+import { ProfileMap, Provider, Location } from "@/assets/types";
 
-export const defaultFields: TelusFields = {
-  claimNumber: ["NOCLAIM", false],
-  formType: ["Form8", false],
-  "dataElements(countryCode)": ["CAN", false],
-  "dataElements(province)": ["ON", false],
-  "dataElements(workerCountryCode)": ["CAN", false],
-  "dataElements(workerProvince)": ["ON", false],
-  "dataElements(employerCountryCode)": ["CAN", false],
-  "dataElements(employerProvince)": ["ON", false],
-  "dataElements(followupAppointment)": ["followupAppointment_AsNeeded", false],
-};
+export const sensibleDefaultFieldValues: [string, string, boolean][] = [
+  ["claimNumber", "NOCLAIM", false],
+  ["formType", "Form8", false],
+  ["dataElements(countryCode)", "CAN", false],
+  ["dataElements(province)", "ON", false],
+  ["dataElements(workerCountryCode)", "CAN", false],
+  ["dataElements(workerProvince)", "ON", false],
+  ["dataElements(employerCountryCode)", "CAN", false],
+  ["dataElements(employerProvince)", "ON", false],
+  ["dataElements(followupAppointment)", "followupAppointment_AsNeeded", false],
+];
 
 export const countrySelectionFields = [
   "countrySelectId",

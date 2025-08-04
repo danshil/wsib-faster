@@ -1,7 +1,3 @@
-export interface TelusFields {
-  [key: string]: [string, boolean];
-}
-
 export interface BaseProfile {
   id: string;
   profileName: string;

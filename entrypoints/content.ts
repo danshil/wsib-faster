@@ -1,8 +1,8 @@
-import { Provider, Location, TelusFields, ProfileMap } from "@/assets/types";
+import { Provider, Location, ProfileMap } from "@/assets/types";
 import "typed-query-selector";
 
 import {
-  defaultFields,
+  sensibleDefaultFieldValues,
   countrySelectionFields,
   radioButtonFields,
   dateFields,
@@ -21,11 +21,7 @@ export default defineContentScript({
         : "💊 WSIB faster is running"
     );
 
-    for (const [nodeName, [replacementText, overwrite]] of Object.entries(
-      defaultFields
-    )) {
-      autoFill(nodeName, replacementText, overwrite);
-    }
+    sensibleDefaultFieldValues.forEach((value) => autoFill(...value));
 
     countrySelectionFields.forEach(changeCountrySelections);
 
@@ -84,7 +80,7 @@ export default defineContentScript({
 
     observer.observe(document.body, { childList: true, subtree: true });
 
-    loadAndFill();
+    fillFieldsFromStorage();
     storeTheCreateOrEditView();
     selectTheCreateButton();
     fixBackButton();
@@ -236,7 +232,8 @@ function fixBackButton() {
   const backButton = document.querySelector(
     'input[value="BACK"][type="button"]'
   );
-  const backButtonParent = backButton?.parentElement as HTMLAnchorElement | null;
+  const backButtonParent =
+    backButton?.parentElement as HTMLAnchorElement | null;
   if (
     backButton &&
     backButtonParent?.href === "https://auth.telushealth.com/wsib_page"
@@ -261,9 +258,7 @@ function addTitleforAccessKey() {
 // --- Session Storage Functions ---
 
 async function storeTheCreateOrEditView() {
-  const profileSelect = document.querySelector(
-    'select[name="PROFILE_ACTION"]'
-  );
+  const profileSelect = document.querySelector('select[name="PROFILE_ACTION"]');
 
   if (profileSelect) {
     profileSelect.addEventListener("change", async () => {
@@ -300,7 +295,7 @@ async function selectTheCreateButton() {
 
 // --- Profile Loading and Filling Function ---
 
-async function loadAndFill() {
+async function fillFieldsFromStorage() {
   try {
     const [loadedProviders, loadedLocations, lastProviderId, lastLocationId] =
       await Promise.all([
@@ -310,68 +305,55 @@ async function loadAndFill() {
         storageConfig.lastLocationId.getValue(),
       ]);
 
-    let activeProvider: Provider | undefined;
+    const activeProvider =
+      lastProviderId && isProfileMap(loadedProviders)
+        ? loadedProviders[lastProviderId]
+        : Object.values(loadedProviders).find((provider) => provider.isDefault);
 
-    if (lastProviderId && isProfileMap(loadedProviders)) {
-      activeProvider = loadedProviders[lastProviderId];
-    } else {
-      activeProvider = Object.values(loadedProviders).find(
-        (provider) => provider.isDefault
-      );
-    }
-
-    let activeLocation: Location | undefined;
-
-    if (lastLocationId && isProfileMap(loadedLocations)) {
-      activeLocation = loadedLocations[lastLocationId];
-    } else {
-      activeLocation = Object.values(loadedLocations).find(
-        (location) => location.isDefault
-      );
-    }
+    const activeLocation =
+      lastLocationId && isProfileMap(loadedLocations)
+        ? loadedLocations[lastLocationId]
+        : Object.values(loadedLocations).find((location) => location.isDefault);
 
     if (!activeProvider || !activeLocation) {
       return;
     }
 
-    const fieldsToFill: TelusFields = {
-      "dataElements(invoiceNum)": [activeProvider?.invoiceNum, false],
-      "dataElements(HSTRegistrationNumber)": [activeProvider?.hstNumber, false],
-      "dataElements(provStreet)": [activeLocation?.streetAddress, true],
-      "dataElements(provCity)": [activeLocation?.city, true],
-      "dataElements(provCountryCode)": [activeLocation?.country, true],
-      "dataElements(provProvince)": [activeLocation?.province || "ON", true],
-      "dataElements(provPostalCode)": [activeLocation?.postalCode, true],
-      "dataElements(provPhoneNumber)": [activeLocation?.phoneNumber, true],
-      "dataElements(provFaxNumber)": [activeLocation?.faxNumber, true],
-      "dataElements(standardDesignation)": [
+    const fieldSpecs: [string, string, boolean][] = [
+      ["invoiceNum", activeProvider?.invoiceNum, false],
+      ["HSTRegistrationNumber", activeProvider?.hstNumber, false],
+      ["provStreet", activeLocation?.streetAddress, true],
+      ["provCity", activeLocation?.city, true],
+      ["provCountryCode", activeLocation?.country, true],
+      ["provProvince", activeLocation?.province || "ON", true],
+      ["provPostalCode", activeLocation?.postalCode, true],
+      ["provPhoneNumber", activeLocation?.phoneNumber, true],
+      ["provFaxNumber", activeLocation?.faxNumber, true],
+      [
+        "standardDesignation",
         activeProvider.designation &&
           `standardDesignation_${activeProvider.designation}`,
         false,
       ],
-      "dataElements(providerSignature)": [activeProvider?.providerName, false],
-      "dataElements(designation)": [
+      ["providerSignature", activeProvider?.providerName, false],
+      [
+        "designation",
         activeProvider.designation &&
           `designation_${activeProvider.designation}`,
         false,
       ],
-      "dataElements(providerStreet)": [activeLocation?.streetAddress, true],
-      "dataElements(providerCity)": [activeLocation?.city, true],
-      "dataElements(providerCountryCode)": [activeLocation?.country, true],
-      "dataElements(providerProvince)": [
-        activeLocation?.province || "ON",
-        true,
-      ],
-      "dataElements(providerPostalCode)": [activeLocation?.postalCode, true],
-      "dataElements(providerPhone)": [activeLocation?.phoneNumber, true],
-      "dataElements(providerFax)": [activeLocation?.faxNumber, true],
-    };
+      ["providerStreet", activeLocation?.streetAddress, true],
+      ["providerCity", activeLocation?.city, true],
+      ["providerCountryCode", activeLocation?.country, true],
+      ["providerProvince", activeLocation?.province || "ON", true],
+      ["dataElements(providerPostalCode)", activeLocation?.postalCode, true],
+      ["dataElements(providerPhone)", activeLocation?.phoneNumber, true],
+      ["dataElements(providerFax)", activeLocation?.faxNumber, true],
+    ];
 
-    for (const [nodeName, [replacementText, overwrite]] of Object.entries(
-      fieldsToFill
-    )) {
-      autoFill(nodeName, replacementText, overwrite);
-    }
+    fieldSpecs.forEach(([suffix, value, overwrite]) =>
+      autoFill(`dataElements(${suffix})`, value, overwrite)
+    );
   } catch (error) {
     console.log("Error loading and filling profiles:", error);
   }
