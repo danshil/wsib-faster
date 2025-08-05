@@ -1,4 +1,3 @@
-import { Provider, Location, ProfileMap } from "@/assets/types";
 import "typed-query-selector";
 
 import {
@@ -22,51 +21,15 @@ export default defineContentScript({
     );
 
     sensibleDefaultFieldValues.forEach((value) => autoFill(...value));
-
     countrySelectionFields.forEach(changeCountrySelections);
-
-    const patientNameFunction = () => {
-      const lastName = document.querySelector(
-        "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
-      );
-
-      const firstName = document.querySelector(
-        "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)"
-      );
-
-      if (firstName && lastName) {
-        return `${capitalizeFirstLetter(firstName.innerText)} ${capitalizeFirstLetter(lastName.innerText)}`;
-      }
-      return "";
-    };
-
-    autoFill("dataElements(workerSigned)", patientNameFunction());
-
+    autoFill("dataElements(workerSigned)", capitalizeName());
     radioButtonFields.forEach(clickRadioButton);
-
-    const radioButtonDiscussYes = document.querySelector(
-      'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
-    );
-
-    const radioButtonDiscussNo = document.querySelector(
-      'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_no"]'
-    );
-
-    if (
-      radioButtonDiscussYes &&
-      radioButtonDiscussNo &&
-      !radioButtonDiscussNo.checked &&
-      !radioButtonDiscussYes.disabled &&
-      !radioButtonDiscussNo.disabled
-    ) {
-      radioButtonDiscussYes.click();
-    }
-
+    clickDiscussedRTWRadioButtons();
     expandWorkingArea();
     doubleNavigation("#footerUp", "#footerDown");
     doubleNavigation("body > form > div > table:nth-child(3)");
-
     dateFields.forEach(adjustDateField);
+    addTitleForShortcutsToAccessKeys();
 
     const observer: MutationObserver = new MutationObserver(() => {
       const button = document.querySelector(
@@ -77,7 +40,6 @@ export default defineContentScript({
         observer.disconnect();
       }
     });
-
     observer.observe(document.body, { childList: true, subtree: true });
 
     if (
@@ -89,8 +51,6 @@ export default defineContentScript({
     storeTheCreateOrEditView();
     selectTheCreateButton();
     fixBackButton();
-
-    addTitleforAccessKey();
   },
 });
 
@@ -108,6 +68,25 @@ function autoFill(
     field.value = replacementValue;
     field.dispatchEvent(new Event("change", { bubbles: true }));
   }
+}
+
+function capitalizeName() {
+  const lastName = document
+    .querySelector(
+      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
+    )
+    ?.textContent?.trim();
+
+  const firstName = document
+    .querySelector(
+      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)"
+    )
+    ?.textContent?.trim();
+
+  if (firstName && lastName) {
+    return `${capitalizeFirstLetter(firstName)} ${capitalizeFirstLetter(lastName)}`;
+  }
+  return "";
 }
 
 function expandWorkingArea() {
@@ -167,9 +146,28 @@ function clickRadioButton(abilityNodeSuffix: string) {
   }
 }
 
+function clickDiscussedRTWRadioButtons() {
+  const radioButtonDiscussYes = document.querySelector(
+    'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
+  );
+
+  const radioButtonDiscussNo = document.querySelector(
+    'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_no"]'
+  );
+
+  if (
+    radioButtonDiscussYes &&
+    radioButtonDiscussNo &&
+    !radioButtonDiscussNo.checked &&
+    !radioButtonDiscussYes.disabled &&
+    !radioButtonDiscussNo.disabled
+  ) {
+    radioButtonDiscussYes.click();
+  }
+}
+
 function changeCountrySelections(selectionId: string) {
-  const countrySelect =
-    document.querySelector<HTMLSelectElement>(`#selectionId`);
+  const countrySelect = document.querySelector(`select#${selectionId}`);
   if (countrySelect && !countrySelect.disabled) {
     const usaOption = countrySelect.querySelector('option[value="USA"]');
     const canadaOption = countrySelect.querySelector('option[value="CAN"]');
@@ -199,7 +197,7 @@ function adjustDateField(dateField: string) {
     todayButton.style.transform = "translateY(-1px)";
     todayButton.classList.add("button", "button-hover");
     todayButton.tabIndex = dateFieldElement.tabIndex;
-    
+
     dateFieldElement.insertAdjacentElement("afterend", todayButton);
 
     todayButton.addEventListener("click", () => {
@@ -281,7 +279,7 @@ function fixBackButton() {
   }
 }
 
-function addTitleforAccessKey() {
+function addTitleForShortcutsToAccessKeys() {
   const accessKeyElement =
     document.querySelectorAll<HTMLElement>("[accesskey]");
   if (accessKeyElement) {
