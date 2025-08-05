@@ -80,7 +80,12 @@ export default defineContentScript({
 
     observer.observe(document.body, { childList: true, subtree: true });
 
-    fillFieldsFromStorage();
+    if (
+      document.querySelector(`[name="dataElements(invoiceNum)"`) ||
+      document.querySelector(`[name="dataElements(providerSignature)"`)
+    ) {
+      fillFieldsFromStorage();
+    }
     storeTheCreateOrEditView();
     selectTheCreateButton();
     fixBackButton();
@@ -194,6 +199,8 @@ function adjustDateField(dateField: string) {
     todayButton.style.transform = "translateY(-1px)";
     todayButton.classList.add("button", "button-hover");
     todayButton.tabIndex = dateFieldElement.tabIndex;
+    
+    dateFieldElement.insertAdjacentElement("afterend", todayButton);
 
     todayButton.addEventListener("click", () => {
       const findAndClickToday = () => {
@@ -257,8 +264,6 @@ function adjustDateField(dateField: string) {
       findAndClickToday();
       dateFieldElement.blur();
     });
-
-    dateFieldElement.insertAdjacentElement("afterend", todayButton);
   }
 }
 
@@ -380,9 +385,9 @@ async function fillFieldsFromStorage() {
       ["providerCity", activeLocation?.city, true],
       ["providerCountryCode", activeLocation?.country, true],
       ["providerProvince", activeLocation?.province || "ON", true],
-      ["dataElements(providerPostalCode)", activeLocation?.postalCode, true],
-      ["dataElements(providerPhone)", activeLocation?.phoneNumber, true],
-      ["dataElements(providerFax)", activeLocation?.faxNumber, true],
+      ["providerPostalCode", activeLocation?.postalCode, true],
+      ["providerPhone", activeLocation?.phoneNumber, true],
+      ["providerFax", activeLocation?.faxNumber, true],
     ];
 
     fieldSpecs.forEach(([suffix, value, overwrite]) =>
