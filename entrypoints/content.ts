@@ -20,6 +20,8 @@ export default defineContentScript({
         : "💊 WSIB faster is running"
     );
 
+    storeTheCreateOrEditView();
+    selectTheCreateButton();
     sensibleDefaultFieldValues.forEach((value) => autoFill(...value));
     countrySelectionFields.forEach(changeCountrySelections);
     autoFill("dataElements(workerSigned)", capitalizeName());
@@ -31,25 +33,12 @@ export default defineContentScript({
     dateFields.forEach(adjustDateField);
     addTitleForShortcutsToAccessKeys();
 
-    const observer: MutationObserver = new MutationObserver(() => {
-      const button = document.querySelector(
-        "button#shellrewrite_disclaimer_legaldisclaimer_button_accept"
-      );
-      if (button && !button.disabled) {
-        button.click();
-        observer.disconnect();
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
     if (
       document.querySelector(`[name="dataElements(invoiceNum)"`) ||
       document.querySelector(`[name="dataElements(providerSignature)"`)
     ) {
       fillFieldsFromStorage();
     }
-    storeTheCreateOrEditView();
-    selectTheCreateButton();
     fixBackButton();
   },
 });
