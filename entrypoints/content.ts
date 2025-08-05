@@ -177,9 +177,7 @@ function changeCountrySelections(selectionId: string) {
 }
 
 function adjustDateField(dateField: string) {
-  const dateFieldElement = document.querySelector<HTMLInputElement>(
-    `#${dateField}`
-  );
+  const dateFieldElement = document.querySelector(`input#${dateField}`);
 
   if (dateFieldElement && !dateFieldElement.disabled) {
     dateFieldElement.placeholder = "MM/DD/YYYY";
@@ -189,22 +187,63 @@ function adjustDateField(dateField: string) {
     }
 
     const todayButton = document.createElement("button");
-    todayButton.textContent = "Today";
+    todayButton.textContent = "TODAY";
     todayButton.type = "button";
     todayButton.style.marginLeft = "2px";
+    todayButton.style.height = "20px";
+    todayButton.style.transform = "translateY(-1px)";
+    todayButton.classList.add("button", "button-hover");
     todayButton.tabIndex = dateFieldElement.tabIndex;
 
     todayButton.addEventListener("click", () => {
-      dateFieldElement.focus();
-
       const findAndClickToday = () => {
         const today = new Date();
         const todayDate = today.getDate();
+        const todayMonth = today.getMonth();
+        const todayYear = today.getFullYear();
+
+        const switchEl = document.querySelector(
+          ".datepicker-days .datepicker-switch"
+        );
+        if (!switchEl) {
+          return;
+        }
+        const [displayedMonthName, displayedYearStr] =
+          switchEl.textContent?.split(" ") as [string, string];
+        const displayedMonth = [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ].indexOf(displayedMonthName);
+        const displayedYear = Number(displayedYearStr);
+
+        if (displayedYear !== todayYear || displayedMonth !== todayMonth) {
+          const prevBtn = document.querySelector(".datepicker-days th.prev");
+          const nextBtn = document.querySelector(".datepicker-days th.next");
+          if (
+            displayedYear > todayYear ||
+            (displayedYear === todayYear && displayedMonth > todayMonth)
+          ) {
+            prevBtn?.click();
+          } else {
+            nextBtn?.click();
+          }
+          findAndClickToday();
+          return;
+        }
 
         const dayElements = document.querySelectorAll(
           ".datepicker-days td.day:not(.old):not(.new)"
         );
-
         let todayElement = null;
         for (const element of dayElements) {
           if (Number(element.textContent) === todayDate) {
@@ -212,16 +251,11 @@ function adjustDateField(dateField: string) {
             break;
           }
         }
-
-        if (todayElement) {
-          todayElement.click();
-          dateFieldElement.blur();
-        } else {
-          setTimeout(findAndClickToday, 50);
-        }
+        todayElement?.click();
       };
-
+      dateFieldElement.focus();
       findAndClickToday();
+      dateFieldElement.blur();
     });
 
     dateFieldElement.insertAdjacentElement("afterend", todayButton);
