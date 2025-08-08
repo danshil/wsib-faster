@@ -43,6 +43,7 @@ export const dateFields = [
   "nextAppointmentDT",
   "refAppointmentDate",
   "assessmentDate",
+  "dateOfAccident",
 ];
 
 // export const buttonsForShortcut = {
