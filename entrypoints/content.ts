@@ -178,78 +178,24 @@ function adjustDateField(dateField: string) {
       return;
     }
 
-    const todayButton = document.createElement("button");
-    todayButton.textContent = "TODAY";
-    todayButton.type = "button";
-    todayButton.style.marginLeft = "2px";
-    todayButton.style.height = "20px";
-    todayButton.style.transform = "translateY(-1px)";
-    todayButton.classList.add("button", "button-hover");
-    todayButton.tabIndex = dateFieldElement.tabIndex;
+    const todayButton = Object.assign(document.createElement("button"), {
+      textContent: "TODAY",
+      type: "button",
+      tabIndex: dateFieldElement.tabIndex,
+      className: "button button-hover",
+      style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
+    });
 
     dateFieldElement.insertAdjacentElement("afterend", todayButton);
 
     todayButton.addEventListener("click", () => {
-      const findAndClickToday = () => {
-        const today = new Date();
-        const todayDate = today.getDate();
-        const todayMonth = today.getMonth();
-        const todayYear = today.getFullYear();
-
-        const switchEl = document.querySelector(
-          ".datepicker-days .datepicker-switch"
-        );
-        if (!switchEl) {
-          return;
-        }
-        const [displayedMonthName, displayedYearStr] =
-          switchEl.textContent?.split(" ") as [string, string];
-        const displayedMonth = [
-          "January",
-          "February",
-          "March",
-          "April",
-          "May",
-          "June",
-          "July",
-          "August",
-          "September",
-          "October",
-          "November",
-          "December",
-        ].indexOf(displayedMonthName);
-        const displayedYear = Number(displayedYearStr);
-
-        if (displayedYear !== todayYear || displayedMonth !== todayMonth) {
-          const prevBtn = document.querySelector(".datepicker-days th.prev");
-          const nextBtn = document.querySelector(".datepicker-days th.next");
-          if (
-            displayedYear > todayYear ||
-            (displayedYear === todayYear && displayedMonth > todayMonth)
-          ) {
-            prevBtn?.click();
-          } else {
-            nextBtn?.click();
-          }
-          findAndClickToday();
-          return;
-        }
-
-        const dayElements = document.querySelectorAll(
-          ".datepicker-days td.day:not(.old):not(.new)"
-        );
-        let todayElement = null;
-        for (const element of dayElements) {
-          if (Number(element.textContent) === todayDate) {
-            todayElement = element;
-            break;
-          }
-        }
-        todayElement?.click();
-      };
-      dateFieldElement.focus();
-      findAndClickToday();
-      dateFieldElement.blur();
+      const today = new Date().toLocaleDateString("en-us", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      dateFieldElement.value = today;
+      dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
     });
   }
 }
