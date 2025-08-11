@@ -28,15 +28,15 @@ export default function ProfileSelector<T extends Provider | Location>({
 
   return (
     <div>
-      <div className="flex">
-        <label className="m-0.5" htmlFor={`${profileType}Select`}>
+      <div>
+        <label htmlFor={`${profileType}Select`}>
           Select {label}:
         </label>
         <select
           id={`${profileType}Select`}
           value={selectedProfile}
           onChange={handleSelectChange}
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+         
         >
           <option value="">Create New</option>
           {profiles.map((profile) => (
@@ -47,14 +47,14 @@ export default function ProfileSelector<T extends Provider | Location>({
         </select>
       </div>
 
-      <div className="flex">
-        <label className="m-0.5" htmlFor={`${profileType}NameInput`}>
+      <div>
+        <label htmlFor={`${profileType}NameInput`}>
           Profile Name:
         </label>
         <input
           type="text"
           id={`${profileType}NameInput`}
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600 p-0.5"
+         
           placeholder={`Enter ${label.toLowerCase()} name`}
           {...register("profileName" as Path<T>, {
             required: "Profile name is required",
@@ -63,14 +63,14 @@ export default function ProfileSelector<T extends Provider | Location>({
         {/* Error display can be moved near the input if desired */}
       </div>
 
-      <div className="flex">
-        <label className="m-0.5" htmlFor={`${profileType}IsDefault`}>
+      <div>
+        <label htmlFor={`${profileType}IsDefault`}>
           Set as Default:
         </label>
         <input
           type="checkbox"
           id={`${profileType}IsDefault`}
-          className="m-0.5"
+         
           {...register("isDefault" as Path<T>)}
         />
       </div>

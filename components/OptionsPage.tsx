@@ -97,12 +97,12 @@ export default function OptionsPage() {
   );
 
   if (isLoading) {
-    return <div className="loading">Loading options...</div>;
+    return <div>Loading options...</div>;
   }
 
   return (
-    <div className="h-screen bg-zinc-900 p-1 text-white select-none">
-      <h1 className="text-lg">Options</h1>
+    <div>
+      <h1>Options</h1>
 
       <div>
         {/* Provider Profile Manager */}

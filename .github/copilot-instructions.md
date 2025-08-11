@@ -62,7 +62,6 @@ User configurations (Provider/Location profiles) are saved in browser storage vi
 
 - **WXT Framework:** The project heavily relies on the WXT framework for browser extension development. Familiarize yourself with WXT's `defineContentScript`, `defineBackground`, and storage APIs.
 - **React Hook Form:** Forms in the options page use `react-hook-form` for state management, validation, and submission.
-- **Tailwind CSS:** Styling is done using Tailwind CSS.
 - **Path Aliases:** The project uses path aliases (e.g., `@/assets`, `@/components`, `@/utils`) for easier imports. These are configured in `tsconfig.json` and `wxt.config.ts`.
 - **Browser Storage:** Configuration and profile data are stored using `wxt`'s browser storage API, abstracted through `storageConfig` in `assets/config.ts`.
 

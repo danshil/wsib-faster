@@ -13,28 +13,28 @@ export default function ProviderFields() {
 
   return (
     <>
-      <div className="flex">
-        <label className="m-0.5" htmlFor="providerName">
+      <div>
+        <label htmlFor="providerName">
           Provider Name:
         </label>
         <input
           type="text"
           id="providerName"
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+         
           {...register("providerName")}
         />
         {errors.providerName && (
-          <p className="error-message">{errors.providerName.message}</p>
+          <p>{errors.providerName.message}</p>
         )}
       </div>
 
-      <div className="form-group">
-        <label className="m-0.5" htmlFor="designation">
+      <div>
+        <label htmlFor="designation">
           Designation:
         </label>
         <select
           id="designation"
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+         
           {...register("designation")}
         >
           <option value="" disabled>
@@ -47,18 +47,18 @@ export default function ProviderFields() {
           ))}
         </select>
         {errors.designation && (
-          <p className="error-message">{errors.designation.message}</p>
+          <p>{errors.designation.message}</p>
         )}
       </div>
 
       {watchDesignation === "Other" && (
-        <div className="form-group">
-          <label className="m-0.5" htmlFor="otherDesignation">
+        <div>
+          <label htmlFor="otherDesignation">
             Specify Other Designation:
           </label>
           <input
             id="otherDesignation"
-            className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+           
             {...register("otherDesignation", {
               required:
                 watchDesignation === "Other"
@@ -67,20 +67,20 @@ export default function ProviderFields() {
             })}
           />
           {errors.otherDesignation && (
-            <p className="error-message">{errors.otherDesignation.message}</p>
+            <p>{errors.otherDesignation.message}</p>
           )}
         </div>
       )}
 
-      <div className="form-group">
-        <label className="m-0.5" htmlFor="invoiceNumber">
+      <div>
+        <label htmlFor="invoiceNumber">
           Invoice Number:
         </label>
         <input
           type="text"
           inputMode="numeric"
           id="invoiceNumber"
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+         
           {...register("invoiceNum", {
             minLength: { value: 9, message: "Invoice must be nine digits" },
             maxLength: { value: 9, message: "Invoice must be nine digits" },
@@ -91,18 +91,18 @@ export default function ProviderFields() {
           })}
         />
         {errors.invoiceNum && (
-          <p className="error-message">{errors.invoiceNum.message}</p>
+          <p>{errors.invoiceNum.message}</p>
         )}
       </div>
 
-      <div className="form-group">
-        <label className="m-0.5" htmlFor="hstNumber">
+      <div>
+        <label htmlFor="hstNumber">
           HST Number:
         </label>
         <input
           type="text"
           id="hstNumber"
-          className="m-0.5 flex-1 rounded-sm bg-zinc-600"
+         
           {...register("hstNumber", {
             pattern: {
               value: /^\d{9}RT\d{4}$/,
@@ -111,7 +111,7 @@ export default function ProviderFields() {
           })}
         />
         {errors.hstNumber && (
-          <p className="error-message">{errors.hstNumber.message}</p>
+          <p>{errors.hstNumber.message}</p>
         )}
       </div>
     </>

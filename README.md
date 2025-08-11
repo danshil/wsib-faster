@@ -8,7 +8,6 @@ A browser extensions to accelerate field completion on the [Telus WSIB portal](h
 [![TypeScript](https://img.shields.io/badge/TypeScript-000?style=flat&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-000?style=flat&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![React Hook Form](https://img.shields.io/badge/React%20Hook%20Form-000?style=flat&logo=reacthookform&logoColor=EC5990)](https://react-hook-form.com)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-000?style=flat&logo=tailwindcss&logoColor=06B6D4)](https://tailwindcss.com/)
 
 ## 🤖
 

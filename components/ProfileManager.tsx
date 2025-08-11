@@ -159,8 +159,8 @@ export default function ProfileManager<T extends Provider | Location>({
   const isCreatingNew = !selectedProfileId;
 
   return (
-    <section className="mb-3 rounded-lg bg-zinc-700 p-0.5">
-      <h2 className="text-base underline underline-offset-2">
+    <section>
+      <h2>
         {displayLabel} Profiles
       </h2>
       <FormProvider {...methods}>
@@ -173,7 +173,7 @@ export default function ProfileManager<T extends Provider | Location>({
         />
         {errors.profileName &&
           typeof errors.profileName.message === "string" && (
-            <p className="error-message error-profile-name">
+            <p>
               {errors.profileName.message}
             </p>
           )}
@@ -185,7 +185,7 @@ export default function ProfileManager<T extends Provider | Location>({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="m-0.5 rounded-md bg-emerald-700 p-0.5 hover:bg-emerald-500 active:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-gray-500"
+             
             >
               {isCreatingNew
                 ? `Save New ${displayLabel}`
@@ -195,7 +195,7 @@ export default function ProfileManager<T extends Provider | Location>({
               type="button"
               onClick={deleteProfile}
               disabled={isCreatingNew || isSubmitting}
-              className="m-0.5 rounded-md bg-amber-800 p-0.5 outline-none hover:bg-amber-600 active:bg-amber-700 disabled:cursor-not-allowed disabled:bg-gray-500"
+             
             >
               Delete {displayLabel}
             </button>
