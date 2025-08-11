@@ -80,7 +80,7 @@ function capitalizeName() {
 
 function expandWorkingArea() {
   const el =
-    document.querySelector("#footerUp")?.previousElementSibling
+    document.getElementById("footerUp")?.previousElementSibling
       ?.firstElementChild;
   if (el) {
     el.removeAttribute("style");
@@ -96,7 +96,9 @@ function expandWorkingArea() {
 }
 
 function doubleNavigation(selector: string, newSelector?: string) {
-  const lowerNavigation = document.querySelector(selector);
+  const lowerNavigation = selector.startsWith("#")
+    ? document.getElementById(selector.substring(1))
+    : document.querySelector(selector);
   if (!lowerNavigation) return;
 
   const parent = lowerNavigation?.parentElement;
@@ -156,7 +158,9 @@ function clickDiscussedRTWRadioButtons() {
 }
 
 function changeCountrySelections(selectionId: string) {
-  const countrySelect = document.querySelector(`select#${selectionId}`);
+  const countrySelect = document.getElementById(
+    selectionId
+  ) as HTMLSelectElement | null;
   if (countrySelect && !countrySelect.disabled) {
     const usaOption = countrySelect.querySelector('option[value="USA"]');
     const canadaOption = countrySelect.querySelector('option[value="CAN"]');
@@ -169,7 +173,7 @@ function changeCountrySelections(selectionId: string) {
 }
 
 function adjustDateField(dateField: string) {
-  const dateFieldElement = document.querySelector(`input#${dateField}`);
+  const dateFieldElement = document.getElementById(dateField) as HTMLInputElement | null;
 
   if (dateFieldElement && !dateFieldElement.disabled) {
     dateFieldElement.placeholder = "MM/DD/YYYY";
