@@ -75,4 +75,7 @@ export const storageConfig = {
   lastLocationId: storage.defineItem<string>("session:lastLocation", {
     fallback: undefined,
   }),
+  legalContent: storage.defineItem<string>("local:legalContent", {
+    fallback: "",
+  }),
 };
