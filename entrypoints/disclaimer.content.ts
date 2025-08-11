@@ -1,5 +1,3 @@
-import { storageConfig } from "@/assets/config";
-
 export default defineContentScript({
   matches: ["https://providerportal.telushealth.com/*"],
   allFrames: true,
@@ -23,10 +21,15 @@ export default defineContentScript({
           )?.textContent;
 
           if (legalText) {
-            const storedLegalContent =
-              await storageConfig.legalContent.getValue();
+            const legalContent = storage.defineItem<string>(
+              "local:legalContent",
+              {
+                fallback: "",
+              }
+            );
+            const storedLegalContent = await legalContent.getValue();
             if (storedLegalContent !== legalText) {
-              await storageConfig.legalContent.setValue(legalText);
+              await legalContent.setValue(legalText);
             } else {
               button.click();
             }

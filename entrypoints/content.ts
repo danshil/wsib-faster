@@ -5,10 +5,9 @@ import {
   countrySelectionFields,
   radioButtonFields,
   dateFields,
-  storageConfig,
 } from "@/assets/config";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
-import { isProfileMap } from "@/utils/type-utils";
+import { autoFill } from "@/utils/scripts";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
@@ -22,9 +21,9 @@ export default defineContentScript({
 
     storeTheCreateOrEditView();
     selectTheCreateButton();
-    sensibleDefaultFieldValues.forEach((value) => autoFill(...value));
+    sensibleDefaultFieldValues.forEach((value) => autoFill(...value, false));
     countrySelectionFields.forEach(changeCountrySelections);
-    autoFill("dataElements(workerSigned)", capitalizeName());
+    autoFill("dataElements(workerSigned)", capitalizeName(), false);
     radioButtonFields.forEach(clickRadioButton);
     clickDiscussedRTWRadioButtons();
     expandWorkingArea();
@@ -32,32 +31,11 @@ export default defineContentScript({
     doubleNavigation("body > form > div > table:nth-child(3)");
     dateFields.forEach(adjustDateField);
     addTitleForShortcutsToAccessKeys();
-
-    if (
-      document.querySelector(`[name="dataElements(invoiceNum)"`) ||
-      document.querySelector(`[name="dataElements(providerSignature)"`)
-    ) {
-      fillFieldsFromStorage();
-    }
     fixBackButton();
   },
 });
 
 // --- DOM Manipulation Functions ---
-
-function autoFill(
-  nodeName: string,
-  replacementValue: string,
-  overwrite: boolean = false
-) {
-  const field = document.querySelector<
-    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-  >(`[name="${nodeName}"]`);
-  if (field && (!field.value || overwrite) && !field.disabled) {
-    field.value = replacementValue;
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-}
 
 function capitalizeName() {
   const lastName = document
@@ -173,7 +151,9 @@ function changeCountrySelections(selectionId: string) {
 }
 
 function adjustDateField(dateField: string) {
-  const dateFieldElement = document.getElementById(dateField) as HTMLInputElement | null;
+  const dateFieldElement = document.getElementById(
+    dateField
+  ) as HTMLInputElement | null;
 
   if (dateFieldElement && !dateFieldElement.disabled) {
     dateFieldElement.placeholder = "MM/DD/YYYY";
@@ -266,71 +246,5 @@ async function selectTheCreateButton() {
     } catch (error) {
       console.log("Error in selectTheCreateOrEditView:", error);
     }
-  }
-}
-
-// --- Profile Loading and Filling Function ---
-
-async function fillFieldsFromStorage() {
-  try {
-    const [loadedProviders, loadedLocations, lastProviderId, lastLocationId] =
-      await Promise.all([
-        storageConfig.savedProviders.getValue(),
-        storageConfig.savedLocations.getValue(),
-        storageConfig.lastProviderId.getValue(),
-        storageConfig.lastLocationId.getValue(),
-      ]);
-
-    const activeProvider =
-      lastProviderId && isProfileMap(loadedProviders)
-        ? loadedProviders[lastProviderId]
-        : Object.values(loadedProviders).find((provider) => provider.isDefault);
-
-    const activeLocation =
-      lastLocationId && isProfileMap(loadedLocations)
-        ? loadedLocations[lastLocationId]
-        : Object.values(loadedLocations).find((location) => location.isDefault);
-
-    if (!activeProvider || !activeLocation) {
-      return;
-    }
-
-    const fieldSpecs: [string, string, boolean][] = [
-      ["invoiceNum", activeProvider?.invoiceNum, false],
-      ["HSTRegistrationNumber", activeProvider?.hstNumber, false],
-      ["provStreet", activeLocation?.streetAddress, true],
-      ["provCity", activeLocation?.city, true],
-      ["provCountryCode", activeLocation?.country, true],
-      ["provProvince", activeLocation?.province || "ON", true],
-      ["provPostalCode", activeLocation?.postalCode, true],
-      ["provPhoneNumber", activeLocation?.phoneNumber, true],
-      ["provFaxNumber", activeLocation?.faxNumber, true],
-      [
-        "standardDesignation",
-        activeProvider.designation &&
-          `standardDesignation_${activeProvider.designation}`,
-        false,
-      ],
-      ["providerSignature", activeProvider?.providerName, false],
-      [
-        "designation",
-        activeProvider.designation &&
-          `designation_${activeProvider.designation}`,
-        false,
-      ],
-      ["providerStreet", activeLocation?.streetAddress, true],
-      ["providerCity", activeLocation?.city, true],
-      ["providerCountryCode", activeLocation?.country, true],
-      ["providerProvince", activeLocation?.province || "ON", true],
-      ["providerPostalCode", activeLocation?.postalCode, true],
-      ["providerPhone", activeLocation?.phoneNumber, true],
-      ["providerFax", activeLocation?.faxNumber, true],
-    ];
-
-    fieldSpecs.forEach(([suffix, value, overwrite]) =>
-      autoFill(`dataElements(${suffix})`, value, overwrite)
-    );
-  } catch (error) {
-    console.log("Error loading and filling profiles:", error);
   }
 }

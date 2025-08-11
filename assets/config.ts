@@ -1,15 +1,15 @@
 import { ProfileMap, Provider, Location } from "@/assets/types";
 
-export const sensibleDefaultFieldValues: [string, string, boolean][] = [
-  ["claimNumber", "NOCLAIM", false],
-  ["formType", "Form8", false],
-  ["dataElements(countryCode)", "CAN", false],
-  ["dataElements(province)", "ON", false],
-  ["dataElements(workerCountryCode)", "CAN", false],
-  ["dataElements(workerProvince)", "ON", false],
-  ["dataElements(employerCountryCode)", "CAN", false],
-  ["dataElements(employerProvince)", "ON", false],
-  ["dataElements(followupAppointment)", "followupAppointment_AsNeeded", false],
+export const sensibleDefaultFieldValues: [string, string][] = [
+  ["claimNumber", "NOCLAIM"],
+  ["formType", "Form8"],
+  ["dataElements(countryCode)", "CAN"],
+  ["dataElements(province)", "ON"],
+  ["dataElements(workerCountryCode)", "CAN"],
+  ["dataElements(workerProvince)", "ON"],
+  ["dataElements(employerCountryCode)", "CAN"],
+  ["dataElements(employerProvince)", "ON"],
+  ["dataElements(followupAppointment)", "followupAppointment_AsNeeded"],
 ];
 
 export const countrySelectionFields = [
@@ -74,8 +74,5 @@ export const storageConfig = {
   }),
   lastLocationId: storage.defineItem<string>("session:lastLocation", {
     fallback: undefined,
-  }),
-  legalContent: storage.defineItem<string>("local:legalContent", {
-    fallback: "",
   }),
 };
