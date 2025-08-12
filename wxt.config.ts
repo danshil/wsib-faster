@@ -1,4 +1,6 @@
 import { defineConfig } from "wxt";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -6,6 +8,13 @@ export default defineConfig({
   manifest: {
     name: "WSIB Faster",
     permissions: ["sidePanel", "storage", "tabs"],
-    action: {},
   },
+  vite: () => ({
+    plugins: [tailwindcss()],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./"),
+      },
+    },
+  }),
 });

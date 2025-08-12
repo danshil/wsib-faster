@@ -9,6 +9,7 @@ import ProfileSelector from "./ProfileSelector";
 import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
+import { Button } from "./ui/button";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
@@ -160,9 +161,7 @@ export default function ProfileManager<T extends Provider | Location>({
 
   return (
     <section>
-      <h2>
-        {displayLabel} Profiles
-      </h2>
+      <h2>{displayLabel} Profiles</h2>
       <FormProvider {...methods}>
         <ProfileSelector
           profiles={Object.values(savedProfiles)}
@@ -173,29 +172,22 @@ export default function ProfileManager<T extends Provider | Location>({
         />
         {errors.profileName &&
           typeof errors.profileName.message === "string" && (
-            <p>
-              {errors.profileName.message}
-            </p>
+            <p>{errors.profileName.message}</p>
           )}
 
         <form onSubmit={onSubmit}>
           {children}
 
           <div>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-             
-            >
+            <Button type="submit" disabled={isSubmitting}>
               {isCreatingNew
                 ? `Save New ${displayLabel}`
                 : `Update ${displayLabel}`}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={deleteProfile}
               disabled={isCreatingNew || isSubmitting}
-             
             >
               Delete {displayLabel}
             </button>
