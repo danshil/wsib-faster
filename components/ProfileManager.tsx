@@ -161,7 +161,9 @@ export default function ProfileManager<T extends Provider | Location>({
 
   return (
     <section>
-      <h2>{displayLabel} Profiles</h2>
+      <h2 className="scroll-m-20 text-xl font-semibold tracking-tight">
+        {displayLabel} Profiles
+      </h2>
       <FormProvider {...methods}>
         <ProfileSelector
           profiles={Object.values(savedProfiles)}
@@ -178,19 +180,20 @@ export default function ProfileManager<T extends Provider | Location>({
         <form onSubmit={onSubmit}>
           {children}
 
-          <div>
+          <div className="flex flex-wrap items-center gap-2 md:flex-row">
             <Button type="submit" disabled={isSubmitting}>
               {isCreatingNew
                 ? `Save New ${displayLabel}`
                 : `Update ${displayLabel}`}
             </Button>
-            <button
+            <Button
+              variant="destructive"
               type="button"
               onClick={deleteProfile}
               disabled={isCreatingNew || isSubmitting}
             >
               Delete {displayLabel}
-            </button>
+            </Button>
           </div>
         </form>
       </FormProvider>

@@ -8,7 +8,7 @@ import {
   createDefaultLocation,
 } from "@/assets/defaultProfiles";
 import { storageConfig } from "@/assets/config";
-import { ModeToggle } from "./mode-toggle";
+import { ModeToggle } from "@/components/ui/mode-toggle";
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -102,8 +102,8 @@ export default function OptionsPage() {
   }
 
   return (
-    <div className="">
-      <h1>Options</h1>
+    <>
+      <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight">Options</h1>
 
       <div>
         {/* Provider Profile Manager */}
@@ -130,6 +130,6 @@ export default function OptionsPage() {
 
         <ModeToggle />
       </div>
-    </div>
+    </>
   );
 }

@@ -1,7 +1,14 @@
+<<<<<<< HEAD
 import * as React from "react";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 
 import { cn } from "@/lib/utils";
+=======
+import * as React from "react"
+import * as ProgressPrimitive from "@radix-ui/react-progress"
+
+import { cn } from "@/lib/utils"
+>>>>>>> 4d5324d18cc6982cc74d17f378998c8a75c4a79c
 
 function Progress({
   className,
@@ -23,7 +30,14 @@ function Progress({
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>
+<<<<<<< HEAD
   );
 }
 
 export { Progress };
+=======
+  )
+}
+
+export { Progress }
+>>>>>>> 4d5324d18cc6982cc74d17f378998c8a75c4a79c
