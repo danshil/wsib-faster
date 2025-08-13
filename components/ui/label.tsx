@@ -1,14 +1,7 @@
-<<<<<<< HEAD
 import * as React from "react";
 import * as LabelPrimitive from "@radix-ui/react-label";
 
 import { cn } from "@/lib/utils";
-=======
-import * as React from "react"
-import * as LabelPrimitive from "@radix-ui/react-label"
-
-import { cn } from "@/lib/utils"
->>>>>>> 4d5324d18cc6982cc74d17f378998c8a75c4a79c
 
 function Label({
   className,
@@ -23,14 +16,7 @@ function Label({
       )}
       {...props}
     />
-<<<<<<< HEAD
   );
 }
 
 export { Label };
-=======
-  )
-}
-
-export { Label }
->>>>>>> 4d5324d18cc6982cc74d17f378998c8a75c4a79c
