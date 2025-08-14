@@ -13,31 +13,23 @@ import { Button } from "./ui/button";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
-  savedProfiles: ProfileMap<T>;
-  initialProfile?: DefaultValues<T>;
-  updateProfiles: (
-    profiles: ProfileMap<T>,
-    profileType: ProfileManagerProps<T>["profileType"]
-  ) => Promise<boolean>;
-  createDefaultProfile: () => DefaultValues<T>;
+  initialProfiles: ProfileMap<T>;
+  defaultProfile: () => DefaultValues<T>;
   children: React.ReactNode;
 }
 
 export default function ProfileManager<T extends Provider | Location>({
   profileType,
-  savedProfiles,
-  initialProfile,
-  updateProfiles,
-  createDefaultProfile,
+  initialProfiles,
+  defaultProfile,
   children,
 }: ProfileManagerProps<T>) {
-  const [selectedProfileId, setSelectedProfileId] = useState(
-    initialProfile?.id || ""
-  );
+  const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
+  const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [statusMessage, setStatusMessage] = useState("");
 
   const methods = useForm<T>({
-    defaultValues: initialProfile || createDefaultProfile(),
+    defaultValues: defaultProfile(),
   });
 
   const {
@@ -48,25 +40,50 @@ export default function ProfileManager<T extends Provider | Location>({
 
   const displayLabel = capitalizeFirstLetter(profileType) || profileType;
 
+  // Effect to initialize profiles and selectedProfileId when initialProfiles changes
   useEffect(() => {
-    const profileToLoad =
-      savedProfiles[selectedProfileId] || createDefaultProfile();
+    setProfiles(initialProfiles);
+    const lastIdStorage =
+      profileType === "provider"
+        ? storageConfig.lastProviderId
+        : storageConfig.lastLocationId;
+
+    const loadInitialSelection = async () => {
+      const lastId = await lastIdStorage.getValue();
+      const activeProfile =
+        initialProfiles[lastId] ||
+        Object.values(initialProfiles).find((p) => p.isDefault);
+
+      if (activeProfile) {
+        setSelectedProfileId(activeProfile.id);
+        reset(activeProfile);
+      } else {
+        setSelectedProfileId("");
+        reset(defaultProfile());
+      }
+    };
+    loadInitialSelection();
+  }, [initialProfiles, profileType, reset, defaultProfile]);
+
+  // Effect to update form fields when selectedProfileId or profiles change
+  useEffect(() => {
+    const profileToLoad = profiles[selectedProfileId] || defaultProfile();
     reset(profileToLoad);
     setStatusMessage("");
-  }, [selectedProfileId, savedProfiles, reset, createDefaultProfile]);
+  }, [selectedProfileId, profiles, reset, defaultProfile]);
 
   const handleProfileSelect = useCallback(
     async (selectedId: string) => {
       setSelectedProfileId(selectedId);
       try {
+        const lastIdStorage =
+          profileType === "provider"
+            ? storageConfig.lastProviderId
+            : storageConfig.lastLocationId;
         if (selectedId) {
-          profileType === "provider"
-            ? await storageConfig.lastProviderId.setValue(selectedId)
-            : await storageConfig.lastLocationId.setValue(selectedId);
+          await lastIdStorage.setValue(selectedId);
         } else {
-          profileType === "provider"
-            ? await storageConfig.lastProviderId.removeValue()
-            : await storageConfig.lastLocationId.removeValue();
+          await lastIdStorage.removeValue();
         }
       } catch (error) {
         console.error(
@@ -89,7 +106,7 @@ export default function ProfileManager<T extends Provider | Location>({
     setStatusMessage("Saving...");
 
     try {
-      const updatedProfiles = { ...savedProfiles };
+      const updatedProfiles = { ...profiles };
 
       if (profileData.isDefault) {
         Object.keys(updatedProfiles).forEach((key) => {
@@ -103,19 +120,24 @@ export default function ProfileManager<T extends Provider | Location>({
       }
 
       updatedProfiles[profileData.id] = profileData;
+      setProfiles(updatedProfiles); // Update local state
 
-      const success = await updateProfiles(updatedProfiles, profileType);
-
-      if (success) {
-        setStatusMessage(
-          `${displayLabel} "${profileData.profileName}" saved successfully!`
+      if (profileType === "provider") {
+        await storageConfig.savedProviders.setValue(
+          updatedProfiles as ProfileMap<Provider>
         );
-        handleProfileSelect(profileData.id);
-        reset(profileData);
-        setTimeout(() => setStatusMessage(""), 3000);
       } else {
-        setStatusMessage(`Failed to save ${displayLabel} profile.`);
+        await storageConfig.savedLocations.setValue(
+          updatedProfiles as ProfileMap<Location>
+        );
       }
+
+      setStatusMessage(
+        `${displayLabel} "${profileData.profileName}" saved successfully!`
+      );
+      handleProfileSelect(profileData.id);
+      reset(profileData);
+      setTimeout(() => setStatusMessage(""), 3000);
     } catch (error) {
       console.error(`Error saving ${displayLabel}:`, error);
       setStatusMessage(`Failed to save ${displayLabel} profile.`);
@@ -123,32 +145,37 @@ export default function ProfileManager<T extends Provider | Location>({
   };
 
   const deleteProfile = async () => {
-    if (!selectedProfileId || !savedProfiles[selectedProfileId]) {
+    if (!selectedProfileId || !profiles[selectedProfileId]) {
       setStatusMessage(`Please select a ${displayLabel} to delete.`);
       return;
     }
 
     if (
       window.confirm(
-        `Are you sure you want to delete the ${displayLabel} "${selectedProfileId}"?`
+        `Are you sure you want to delete the ${displayLabel} "${profiles[selectedProfileId].profileName}"?`
       )
     ) {
       setStatusMessage("Deleting...");
       try {
-        const { [selectedProfileId]: _, ...remainingProfiles } = savedProfiles;
+        const { [selectedProfileId]: _, ...remainingProfiles } = profiles;
+        setProfiles(remainingProfiles); // Update local state
 
-        const success = await updateProfiles(remainingProfiles, profileType);
-
-        if (success) {
-          const deletedName = selectedProfileId;
-          setSelectedProfileId("");
-          setStatusMessage(
-            `${displayLabel} "${deletedName}" deleted successfully!`
+        if (profileType === "provider") {
+          await storageConfig.savedProviders.setValue(
+            remainingProfiles as ProfileMap<Provider>
           );
-          setTimeout(() => setStatusMessage(""), 3000);
         } else {
-          setStatusMessage(`Failed to delete ${displayLabel} profile.`);
+          await storageConfig.savedLocations.setValue(
+            remainingProfiles as ProfileMap<Location>
+          );
         }
+
+        const deletedName = profiles[selectedProfileId].profileName;
+        setSelectedProfileId(""); // Clear selection
+        setStatusMessage(
+          `${displayLabel} "${deletedName}" deleted successfully!`
+        );
+        setTimeout(() => setStatusMessage(""), 3000);
       } catch (error) {
         console.error(`Error deleting ${displayLabel}:`, error);
         setStatusMessage(`Failed to delete ${displayLabel} profile.`);
@@ -161,12 +188,12 @@ export default function ProfileManager<T extends Provider | Location>({
 
   return (
     <section>
-      <h2 className="scroll-m-20 text-xl font-semibold tracking-tight">
+      <h2 className="scroll-m-20 text-xl font-semibold tracking-tight select-none">
         {displayLabel} Profiles
       </h2>
       <FormProvider {...methods}>
         <ProfileSelector
-          profiles={Object.values(savedProfiles)}
+          profiles={Object.values(profiles)}
           selectedProfile={selectedProfileId}
           onSelectProfile={handleProfileSelect}
           label={displayLabel}

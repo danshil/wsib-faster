@@ -285,3 +285,11 @@ export const CountryData = {
 
 export type CountryCode = keyof typeof CountryData;
 export type CountryName = (typeof CountryData)[CountryCode];
+
+export const LoadState = {
+  Loading: "loading",
+  Loaded: "loaded",
+  Error: "error",
+} as const;
+
+export type LoadState = (typeof LoadState)[keyof typeof LoadState];
