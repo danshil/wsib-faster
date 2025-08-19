@@ -10,6 +10,7 @@ export default defineConfig({
     permissions: ["sidePanel", "storage", "tabs"],
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission)
   },
+  // @ts-ignore - temporary until I figure out what the issue is with vite in wxtConfig and fix it
   vite: () => ({
     plugins: [tailwindcss()],
     resolve: {
