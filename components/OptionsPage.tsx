@@ -12,7 +12,6 @@ import { ModeToggle } from "@/components/ui/mode-toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader, ServerCrash } from "lucide-react";
 
-
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
     {}
@@ -56,7 +55,7 @@ export default function OptionsPage() {
   } else if (isLoading === LoadState.Loaded) {
     return (
       <div className="grid h-screen place-items-center ">
-        <div className="w-4/5 max-w-md">
+        <div className="w-9/10 max-w-md">
           <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight select-none">
             Options
           </h1>
