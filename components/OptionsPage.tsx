@@ -20,6 +20,7 @@ export default function OptionsPage() {
     {}
   );
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     const loadProfiles = async () => {
@@ -32,9 +33,20 @@ export default function OptionsPage() {
         setSavedProviders(loadedProviders);
         setSavedLocations(loadedLocations);
         setIsLoading(LoadState.Loaded);
-      } catch (error) {
-        console.error("Error loading profiles:", error);
+      } catch (e) {
+        let errorToStore: Error;
+        if (e instanceof Error) {
+          errorToStore = e;
+        } else {
+          try {
+            errorToStore = new Error(JSON.stringify(e, null, 2));
+          } catch {
+            errorToStore = new Error(String(e));
+          }
+        }
+        setError(errorToStore);
         setIsLoading(LoadState.Error);
+        console.error("Error loading profiles:", errorToStore);
       }
     };
 
@@ -94,18 +106,48 @@ export default function OptionsPage() {
               Error Loading Profiles
             </AlertTitle>
             <AlertDescription className="select-none">
-              Please let me know you received this error. You can leave a GitHub
-              issue at
+              <p className="mb-2">
+                An error occurred{error && ` ${error.message}`}
+              </p>
+              <p>
+                Please let me know about this error by creating a GitHub issue:{" "}
               <a
-                href="https://github.com/danshil/wsib-faster/issues"
+                  href={
+                    error
+                      ? constructGithubIssueUrl(error)
+                      : "https://github.com/danshil/wsib-faster"
+                  }
                 target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-destructive-foreground underline"
               >
-                https://github.com/danshil/wsib-faster/issues
+                  Create GitHub Issue
               </a>
+              </p>
             </AlertDescription>
           </Alert>
         </div>
       </div>
     );
   }
+}
+
+function constructGithubIssueUrl(error: Error) {
+  const GITHUB_REPO_URL = "https://github.com/danshil/wsib-faster";
+  const issueTitle = `UI Error: Error Loading Profiles`;
+  const issueBody = `
+Hello, I encountered an error on the options page.
+
+**Error Details:**
+\`\`\`
+${error?.message ?? "No message available."}
+\`\`\`
+
+**Stack Trace:**
+\`\`\`
+${error?.stack ?? "No stack trace available."}
+\`\`\`
+    `.trim();
+
+  return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
 }
