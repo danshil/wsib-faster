@@ -3,10 +3,6 @@ import ProfileManager from "./ProfileManager";
 import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
 import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
-import {
-  createDefaultProvider,
-  createDefaultLocation,
-} from "@/assets/defaultProfiles";
 import { storageConfig } from "@/assets/config";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,6 +15,7 @@ export default function OptionsPage() {
   const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
     {}
   );
+
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<Error | null>(null);
 
@@ -77,7 +74,6 @@ export default function OptionsPage() {
             <ProfileManager<Provider>
               profileType="provider"
               initialProfiles={savedProviders}
-              defaultProfile={createDefaultProvider}
             >
               <ProviderFields />
             </ProfileManager>
@@ -86,7 +82,6 @@ export default function OptionsPage() {
             <ProfileManager<Location>
               profileType="location"
               initialProfiles={savedLocations}
-              defaultProfile={createDefaultLocation}
             >
               <LocationFields />
             </ProfileManager>
@@ -111,18 +106,18 @@ export default function OptionsPage() {
               </p>
               <p>
                 Please let me know about this error by creating a GitHub issue:{" "}
-              <a
+                <a
                   href={
                     error
                       ? constructGithubIssueUrl(error)
                       : "https://github.com/danshil/wsib-faster"
                   }
-                target="_blank"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-destructive-foreground underline"
-              >
+                >
                   Create GitHub Issue
-              </a>
+                </a>
               </p>
             </AlertDescription>
           </Alert>

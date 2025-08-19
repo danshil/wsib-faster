@@ -10,18 +10,20 @@ import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
 import { Button } from "./ui/button";
+import {
+  createDefaultProvider,
+  createDefaultLocation,
+} from "@/assets/defaultProfiles";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
   initialProfiles: ProfileMap<T>;
-  defaultProfile: () => DefaultValues<T>;
   children: React.ReactNode;
 }
 
 export default function ProfileManager<T extends Provider | Location>({
   profileType,
   initialProfiles,
-  defaultProfile,
   children,
 }: ProfileManagerProps<T>) {
   const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
@@ -29,7 +31,10 @@ export default function ProfileManager<T extends Provider | Location>({
   const [statusMessage, setStatusMessage] = useState("");
 
   const methods = useForm<T>({
-    defaultValues: defaultProfile(),
+    defaultValues:
+      (profileType === "provider"
+        ? createDefaultProvider()
+        : createDefaultLocation()) as DefaultValues<T> ,
   });
 
   const {
@@ -59,18 +64,18 @@ export default function ProfileManager<T extends Provider | Location>({
         reset(activeProfile);
       } else {
         setSelectedProfileId("");
-        reset(defaultProfile());
+        reset();
       }
     };
     loadInitialSelection();
-  }, [initialProfiles, profileType, reset, defaultProfile]);
+  }, [initialProfiles, profileType, reset]);
 
   // Effect to update form fields when selectedProfileId or profiles change
   useEffect(() => {
-    const profileToLoad = profiles[selectedProfileId] || defaultProfile();
+    const profileToLoad = profiles[selectedProfileId];
     reset(profileToLoad);
     setStatusMessage("");
-  }, [selectedProfileId, profiles, reset, defaultProfile]);
+  }, [selectedProfileId, profiles, reset]);
 
   const handleProfileSelect = useCallback(
     async (selectedId: string) => {
