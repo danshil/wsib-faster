@@ -15,6 +15,8 @@ export default function OptionsPage() {
   const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
     {}
   );
+  const [lastProviderName, setLastProviderName] = useState<string | undefined>();
+  const [lastLocationName, setLastLocationName] = useState<string | undefined>();
 
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<Error | null>(null);
@@ -22,13 +24,19 @@ export default function OptionsPage() {
   useEffect(() => {
     const loadProfiles = async () => {
       try {
-        const [loadedProviders, loadedLocations] = await Promise.all([
+        const [loadedProviders, loadedLocations,
+          loadedLastProvider,
+          loadedLastLocation,] = await Promise.all([
           storageConfig.savedProviders.getValue(),
           storageConfig.savedLocations.getValue(),
+          storageConfig.lastProviderName.getValue(),
+          storageConfig.lastLocationName.getValue(),
         ]);
 
         setSavedProviders(loadedProviders);
         setSavedLocations(loadedLocations);
+        setLastProviderName(loadedLastProvider);
+        setLastLocationName(loadedLastLocation);
         setIsLoading(LoadState.Loaded);
       } catch (e) {
         let errorToStore: Error;
@@ -70,18 +78,18 @@ export default function OptionsPage() {
           </h1>
 
           <div>
-            {/* Provider Profile Manager */}
             <ProfileManager<Provider>
               profileType="provider"
               initialProfiles={savedProviders}
+              initialSelectedProfileName={lastProviderName}
             >
               <ProviderFields />
             </ProfileManager>
 
-            {/* Location Profile Manager */}
             <ProfileManager<Location>
               profileType="location"
               initialProfiles={savedLocations}
+              initialSelectedProfileName={lastLocationName}
             >
               <LocationFields />
             </ProfileManager>

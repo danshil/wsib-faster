@@ -10,32 +10,30 @@ import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
 import { Button } from "./ui/button";
-import {
-  createDefaultProvider,
-  createDefaultLocation,
-} from "@/assets/defaultProfiles";
+import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
   initialProfiles: ProfileMap<T>;
+  initialSelectedProfileName?: string;
   children: React.ReactNode;
 }
 
 export default function ProfileManager<T extends Provider | Location>({
   profileType,
   initialProfiles,
+  initialSelectedProfileName,
   children,
 }: ProfileManagerProps<T>) {
   const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
   const [selectedProfile, setSelectedProfileName] = useState<string>("");
-  const [originalProfileName, setOriginalProfileName] = useState<string>("");
   const [statusMessage, setStatusMessage] = useState("");
 
   const defaultProfile = useMemo(
     () =>
       (profileType === "provider"
-        ? createDefaultProvider()
-        : createDefaultLocation()) as DefaultValues<T>,
+        ? defaultProvider
+        : defaultLocation) as DefaultValues<T>,
     [profileType]
   );
   const methods = useForm<T>({ defaultValues: defaultProfile });
@@ -50,51 +48,40 @@ export default function ProfileManager<T extends Provider | Location>({
 
   useEffect(() => {
     setProfiles(initialProfiles);
-    const storedLastProfile =
-      profileType === "provider"
-        ? storageConfig.lastProvider
-        : storageConfig.lastLocation;
+    const activeProfile =
+      (initialSelectedProfileName &&
+        initialProfiles[initialSelectedProfileName]) ||
+      Object.values(initialProfiles).find((p) => p.isDefault);
 
-    const loadInitialSelection = async () => {
-      const lastProfile = await storedLastProfile.getValue();
-      const activeProfile = lastProfile
-        ? initialProfiles[lastProfile]
-        : Object.values(initialProfiles).find((p) => p.isDefault);
-
-      if (activeProfile) {
-        setSelectedProfileName(activeProfile.profileName);
-        setOriginalProfileName(activeProfile.profileName);
-        reset(activeProfile);
-      } else {
-        reset(defaultProfile);
-        setSelectedProfileName("");
-        setOriginalProfileName("");
-      }
-    };
-    loadInitialSelection();
-  }, [initialProfiles, profileType, reset, defaultProfile]);
+    if (activeProfile) {
+      setSelectedProfileName(activeProfile.profileName);
+      reset(activeProfile);
+    } else {
+      setSelectedProfileName("");
+      reset(defaultProfile);
+    }
+  }, [
+    initialProfiles,
+    initialSelectedProfileName,
+    profileType,
+    reset,
+    defaultProfile,
+  ]);
 
   useEffect(() => {
     const profileToLoad = profiles[selectedProfile];
-    if (profileToLoad) {
-      reset(profileToLoad);
-      setOriginalProfileName(profileToLoad.profileName);
-    } else {
-      reset(defaultProfile);
-      setOriginalProfileName("");
-    }
+    reset(profileToLoad || defaultProfile);
     setStatusMessage("");
   }, [selectedProfile, profiles, reset, defaultProfile]);
 
   const handleProfileSelect = useCallback(
     async (selectedName: string) => {
       setSelectedProfileName(selectedName);
-      setOriginalProfileName(selectedName);
       try {
         const storedLastProfile =
           profileType === "provider"
-            ? storageConfig.lastProvider
-            : storageConfig.lastLocation;
+            ? storageConfig.lastProviderName
+            : storageConfig.lastLocationName;
         if (selectedName) {
           await storedLastProfile.setValue(selectedName);
         } else {
@@ -117,7 +104,7 @@ export default function ProfileManager<T extends Provider | Location>({
     }
 
     if (
-      (isCreatingNew || newProfile.profileName !== originalProfileName) &&
+      (isCreatingNew || newProfile.profileName !== selectedProfile) &&
       profiles[newProfile.profileName]
     ) {
       setStatusMessage(
@@ -131,8 +118,8 @@ export default function ProfileManager<T extends Provider | Location>({
     try {
       const updatedProfiles = { ...profiles };
 
-      if (originalProfileName !== newProfile.profileName) {
-        delete updatedProfiles[originalProfileName];
+      if (selectedProfile && selectedProfile !== newProfile.profileName) {
+        delete updatedProfiles[selectedProfile];
       }
 
       if (newProfile.isDefault) {
@@ -163,7 +150,7 @@ export default function ProfileManager<T extends Provider | Location>({
         `${displayLabel} "${newProfile.profileName}" saved successfully!`
       );
 
-      if (originalProfileName !== newProfile.profileName) {
+      if (selectedProfile !== newProfile.profileName) {
         handleProfileSelect(newProfile.profileName);
       } else {
         reset(newProfile);
@@ -202,8 +189,7 @@ export default function ProfileManager<T extends Provider | Location>({
           );
         }
 
-        setSelectedProfileName("");
-        setOriginalProfileName("");
+        handleProfileSelect("");
         setStatusMessage(
           `${displayLabel} "${deletedName}" deleted successfully!`
         );
