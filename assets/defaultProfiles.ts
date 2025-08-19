@@ -1,15 +1,16 @@
-import { Location, Provider } from "./types";
+import type { Location, Provider } from "./types";
+import type { DefaultValues } from "react-hook-form";
 
-export const createDefaultProvider = (): Provider => ({
+export const defaultProvider: DefaultValues<Provider> = {
   profileName: import.meta.env.WXT_PROFILE_NAME_PROVIDER || "",
   providerName: import.meta.env.WXT_PROVIDER || "",
   designation: import.meta.env.WXT_DESIGNATION || "",
   invoiceNum: import.meta.env.WXT_INVOICE_NUM || "",
   hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM || "",
-  isDefault: false,
-});
+  isDefault: import.meta.env.WXT_ISDEFAULT,
+};
 
-export const createDefaultLocation = (): Location => ({
+export const defaultLocation: DefaultValues<Location> = {
   profileName: import.meta.env.WXT_PROFILE_NAME_LOCATION || "",
   streetAddress: import.meta.env.WXT_STREET || "",
   city: import.meta.env.WXT_CITY || "",
@@ -18,5 +19,5 @@ export const createDefaultLocation = (): Location => ({
   province: import.meta.env.WXT_PROVINCE || "",
   phoneNumber: import.meta.env.WXT_PHONE || "",
   faxNumber: import.meta.env.WXT_FAX || "",
-  isDefault: false,
-});
+  isDefault: import.meta.env.WXT_ISDEFAULT,
+};

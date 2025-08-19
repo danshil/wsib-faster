@@ -10,8 +10,8 @@ export default defineContentScript({
       document.querySelector(`[name="dataElements(providerSignature)"`)
     ) {
       fillFieldsFromStorage();
-      storageConfig.lastProvider.watch(fillFieldsFromStorage);
-      storageConfig.lastLocation.watch(fillFieldsFromStorage);
+      storageConfig.lastProviderName.watch(fillFieldsFromStorage);
+      storageConfig.lastLocationName.watch(fillFieldsFromStorage);
       storageConfig.savedProviders.watch(fillFieldsFromStorage);
       storageConfig.savedLocations.watch(fillFieldsFromStorage);
     }
@@ -24,8 +24,8 @@ async function fillFieldsFromStorage() {
       await Promise.all([
         storageConfig.savedProviders.getValue(),
         storageConfig.savedLocations.getValue(),
-        storageConfig.lastProvider.getValue(),
-        storageConfig.lastLocation.getValue(),
+        storageConfig.lastProviderName.getValue(),
+        storageConfig.lastLocationName.getValue(),
       ]);
 
     const activeProvider =
