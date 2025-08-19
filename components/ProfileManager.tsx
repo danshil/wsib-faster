@@ -113,27 +113,26 @@ export default function ProfileManager<T extends Provider | Location>({
 
     setStatusMessage("Saving...");
 
+    const updatedProfiles = { ...profiles };
+
+    if (selectedProfile && selectedProfile !== newProfile.profileName) {
+      delete updatedProfiles[selectedProfile];
+    }
+
+    if (newProfile.isDefault) {
+      Object.keys(updatedProfiles).forEach((key) => {
+        if (key !== newProfile.profileName) {
+          updatedProfiles[key] = {
+            ...updatedProfiles[key],
+            isDefault: false,
+          };
+        }
+      });
+    }
+
+    updatedProfiles[newProfile.profileName] = newProfile;
+
     try {
-      const updatedProfiles = { ...profiles };
-
-      if (selectedProfile && selectedProfile !== newProfile.profileName) {
-        delete updatedProfiles[selectedProfile];
-      }
-
-      if (newProfile.isDefault) {
-        Object.keys(updatedProfiles).forEach((key) => {
-          if (key !== newProfile.profileName) {
-            updatedProfiles[key] = {
-              ...updatedProfiles[key],
-              isDefault: false,
-            };
-          }
-        });
-      }
-
-      updatedProfiles[newProfile.profileName] = newProfile;
-      setProfiles(updatedProfiles);
-
       if (profileType === "provider") {
         await storageConfig.savedProviders.setValue(
           updatedProfiles as ProfileMap<Provider>
@@ -144,15 +143,17 @@ export default function ProfileManager<T extends Provider | Location>({
         );
       }
 
-      setStatusMessage(
-        `${displayLabel} "${newProfile.profileName}" saved successfully!`
-      );
-
+      setProfiles(updatedProfiles);
       if (selectedProfile !== newProfile.profileName) {
         handleProfileSelect(newProfile.profileName);
       } else {
         reset(newProfile);
       }
+
+      setStatusMessage(
+        `${displayLabel} "${newProfile.profileName}" saved successfully!`
+      );
+
       setTimeout(() => setStatusMessage(""), 3000);
     } catch (error) {
       console.error(`Error saving ${displayLabel}:`, error);
@@ -165,7 +166,7 @@ export default function ProfileManager<T extends Provider | Location>({
    * It updates both the component state and the persistent storage.
    * This function is memoized to prevent re-creation on every render.
    */
-  async function doDeleteProfile() {
+  const deleteProfile = useCallback(async () => {
     if (!selectedProfile || !profiles[selectedProfile]) {
       setStatusMessage(`Please select a ${displayLabel} to delete.`);
       return;
@@ -202,13 +203,7 @@ export default function ProfileManager<T extends Provider | Location>({
         setStatusMessage(`Failed to delete ${displayLabel} profile.`);
       }
     }
-  }
-  const deleteProfile = useCallback(doDeleteProfile, [
-    selectedProfile,
-    profiles,
-    profileType,
-    handleProfileSelect,
-  ]);
+  }, [selectedProfile, profiles, profileType, handleProfileSelect]);
 
   const onSubmit = handleSubmit(handleSaveProfile);
   const isCreatingNew = !selectedProfile;
