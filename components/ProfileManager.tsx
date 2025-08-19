@@ -9,8 +9,8 @@ import ProfileSelector from "./ProfileSelector";
 import { ProfileMap, Provider, Location } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
-import { Button } from "./ui/button";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
+import { Button } from "./ui/button";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
@@ -26,7 +26,13 @@ export default function ProfileManager<T extends Provider | Location>({
   children,
 }: ProfileManagerProps<T>) {
   const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
-  const [selectedProfile, setSelectedProfileName] = useState<string>("");
+  const [selectedProfile, setSelectedProfileName] = useState<string>(() => {
+    const activeProfile =
+      (initialSelectedProfileName &&
+        initialProfiles[initialSelectedProfileName]) ||
+      Object.values(initialProfiles).find((p) => p.isDefault);
+    return activeProfile?.profileName || "";
+  });
   const [statusMessage, setStatusMessage] = useState("");
 
   const defaultProfile = useMemo(
@@ -46,58 +52,50 @@ export default function ProfileManager<T extends Provider | Location>({
 
   const displayLabel = capitalizeFirstLetter(profileType) || profileType;
 
-  useEffect(() => {
-    setProfiles(initialProfiles);
-    const activeProfile =
-      (initialSelectedProfileName &&
-        initialProfiles[initialSelectedProfileName]) ||
-      Object.values(initialProfiles).find((p) => p.isDefault);
-
-    if (activeProfile) {
-      setSelectedProfileName(activeProfile.profileName);
-      reset(activeProfile);
-    } else {
-      setSelectedProfileName("");
-      reset(defaultProfile);
-    }
-  }, [
-    initialProfiles,
-    initialSelectedProfileName,
-    profileType,
-    reset,
+  /**
+   * Updates the form's content whenever the selected profile changes.
+   */
+  function updateFormOnProfileChange() {
+    reset(profiles[selectedProfile] || defaultProfile);
+    setStatusMessage("");
+  }
+  useEffect(updateFormOnProfileChange, [
+    profiles,
+    selectedProfile,
     defaultProfile,
+    reset,
   ]);
 
-  useEffect(() => {
-    const profileToLoad = profiles[selectedProfile];
-    reset(profileToLoad || defaultProfile);
-    setStatusMessage("");
-  }, [selectedProfile, profiles, reset, defaultProfile]);
-
-  const handleProfileSelect = useCallback(
-    async (selectedName: string) => {
-      setSelectedProfileName(selectedName);
-      try {
-        const storedLastProfile =
-          profileType === "provider"
-            ? storageConfig.lastProviderName
-            : storageConfig.lastLocationName;
-        if (selectedName) {
-          await storedLastProfile.setValue(selectedName);
-        } else {
-          await storedLastProfile.removeValue();
-        }
-      } catch (error) {
-        console.error(
-          `Error setting last used profile for ${profileType}:`,
-          error
-        );
+  /**
+   * Sets the selected profile and persists the choice to session storage.
+   * This function is memoized to prevent re-creation on every render.
+   */
+  async function selectProfile(selectedName: string) {
+    setSelectedProfileName(selectedName);
+    try {
+      const storedLastProfile =
+        profileType === "provider"
+          ? storageConfig.lastProviderName
+          : storageConfig.lastLocationName;
+      if (selectedName) {
+        await storedLastProfile.setValue(selectedName);
+      } else {
+        await storedLastProfile.removeValue();
       }
-    },
-    [profileType]
-  );
+    } catch (error) {
+      console.error(
+        `Error setting last used profile for ${profileType}:`,
+        error
+      );
+    }
+  }
+  const handleProfileSelect = useCallback(selectProfile, [profileType]);
 
-  const saveProfile: SubmitHandler<T> = async (newProfile) => {
+  /**
+   * Handles the form submission to save or update a profile.
+   * It checks for duplicate names, handles renames, and persists to storage.
+   */
+  const handleSaveProfile: SubmitHandler<T> = async (newProfile) => {
     if (!newProfile.profileName) {
       setStatusMessage("Profile name cannot be empty.");
       return;
@@ -162,7 +160,12 @@ export default function ProfileManager<T extends Provider | Location>({
     }
   };
 
-  const deleteProfile = async () => {
+  /**
+   * Deletes the currently selected profile after a confirmation prompt.
+   * It updates both the component state and the persistent storage.
+   * This function is memoized to prevent re-creation on every render.
+   */
+  async function doDeleteProfile() {
     if (!selectedProfile || !profiles[selectedProfile]) {
       setStatusMessage(`Please select a ${displayLabel} to delete.`);
       return;
@@ -199,9 +202,15 @@ export default function ProfileManager<T extends Provider | Location>({
         setStatusMessage(`Failed to delete ${displayLabel} profile.`);
       }
     }
-  };
+  }
+  const deleteProfile = useCallback(doDeleteProfile, [
+    selectedProfile,
+    profiles,
+    profileType,
+    handleProfileSelect,
+  ]);
 
-  const onSubmit = handleSubmit(saveProfile);
+  const onSubmit = handleSubmit(handleSaveProfile);
   const isCreatingNew = !selectedProfile;
 
   return (

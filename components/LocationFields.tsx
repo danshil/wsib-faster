@@ -1,7 +1,7 @@
 import { useFormContext } from "react-hook-form";
 import { Location, ProvinceData, StateData, CountryData } from "@/assets/types";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
 
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;

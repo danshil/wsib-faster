@@ -4,8 +4,8 @@ import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
 import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
 import { storageConfig } from "@/assets/config";
-import { ModeToggle } from "@/components/ui/mode-toggle";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ModeToggle } from "./ui/mode-toggle";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Loader, ServerCrash } from "lucide-react";
 
 export default function OptionsPage() {
@@ -15,46 +15,57 @@ export default function OptionsPage() {
   const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
     {}
   );
-  const [lastProviderName, setLastProviderName] = useState<string | undefined>();
-  const [lastLocationName, setLastLocationName] = useState<string | undefined>();
+  const [lastProviderName, setLastProviderName] = useState<
+    string | undefined
+  >();
+  const [lastLocationName, setLastLocationName] = useState<
+    string | undefined
+  >();
 
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    const loadProfiles = async () => {
-      try {
-        const [loadedProviders, loadedLocations,
-          loadedLastProvider,
-          loadedLastLocation,] = await Promise.all([
-          storageConfig.savedProviders.getValue(),
-          storageConfig.savedLocations.getValue(),
-          storageConfig.lastProviderName.getValue(),
-          storageConfig.lastLocationName.getValue(),
-        ]);
+  /**
+   * Fetches all initial profile data from storage when the component mounts.
+   * This includes saved provider/location profiles and the last used profile names.
+   */
+  const loadProfiles = async () => {
+    try {
+      const [
+        loadedProviders,
+        loadedLocations,
+        loadedLastProvider,
+        loadedLastLocation,
+      ] = await Promise.all([
+        storageConfig.savedProviders.getValue(),
+        storageConfig.savedLocations.getValue(),
+        storageConfig.lastProviderName.getValue(),
+        storageConfig.lastLocationName.getValue(),
+      ]);
 
-        setSavedProviders(loadedProviders);
-        setSavedLocations(loadedLocations);
-        setLastProviderName(loadedLastProvider);
-        setLastLocationName(loadedLastLocation);
-        setIsLoading(LoadState.Loaded);
-      } catch (e) {
-        let errorToStore: Error;
-        if (e instanceof Error) {
-          errorToStore = e;
-        } else {
-          try {
-            errorToStore = new Error(JSON.stringify(e, null, 2));
-          } catch {
-            errorToStore = new Error(String(e));
-          }
+      setSavedProviders(loadedProviders);
+      setSavedLocations(loadedLocations);
+      setLastProviderName(loadedLastProvider);
+      setLastLocationName(loadedLastLocation);
+      setIsLoading(LoadState.Loaded);
+    } catch (e) {
+      let errorToStore: Error;
+      if (e instanceof Error) {
+        errorToStore = e;
+      } else {
+        try {
+          errorToStore = new Error(JSON.stringify(e, null, 2));
+        } catch {
+          errorToStore = new Error(String(e));
         }
-        setError(errorToStore);
-        setIsLoading(LoadState.Error);
-        console.error("Error loading profiles:", errorToStore);
       }
-    };
+      setError(errorToStore);
+      setIsLoading(LoadState.Error);
+      console.error("Error loading profiles:", errorToStore);
+    }
+  };
 
+  useEffect(() => {
     loadProfiles();
   }, []);
 
