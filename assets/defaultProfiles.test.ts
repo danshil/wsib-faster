@@ -7,7 +7,6 @@ import {
 describe("createDefaultProvider", () => {
   it("returns a provider object with required fields", () => {
     const provider = createDefaultProvider();
-    expect(provider).toHaveProperty("id");
     expect(provider).toHaveProperty("profileName");
     expect(provider).toHaveProperty("providerName");
     expect(provider).toHaveProperty("designation");
@@ -20,7 +19,6 @@ describe("createDefaultProvider", () => {
 describe("createDefaultLocation", () => {
   it("returns a location object with required fields", () => {
     const location = createDefaultLocation();
-    expect(location).toHaveProperty("id");
     expect(location).toHaveProperty("profileName");
     expect(location).toHaveProperty("streetAddress");
     expect(location).toHaveProperty("city");

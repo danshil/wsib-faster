@@ -1,5 +1,4 @@
 export interface BaseProfile {
-  id: string;
   profileName: string;
   isDefault: boolean;
 }

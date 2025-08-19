@@ -69,10 +69,10 @@ export const storageConfig = {
     "local:savedLocations",
     { fallback: {} }
   ),
-  lastProviderId: storage.defineItem<string>("session:lastProvider", {
+  lastProvider: storage.defineItem<string>("session:lastProvider", {
     fallback: undefined,
   }),
-  lastLocationId: storage.defineItem<string>("session:lastLocation", {
+  lastLocation: storage.defineItem<string>("session:lastLocation", {
     fallback: undefined,
   }),
 };

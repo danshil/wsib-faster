@@ -1,7 +1,6 @@
 import { Location, Provider } from "./types";
 
 export const createDefaultProvider = (): Provider => ({
-  id: crypto.randomUUID(),
   profileName: import.meta.env.WXT_PROFILE_NAME_PROVIDER || "",
   providerName: import.meta.env.WXT_PROVIDER || "",
   designation: import.meta.env.WXT_DESIGNATION || "",
@@ -11,7 +10,6 @@ export const createDefaultProvider = (): Provider => ({
 });
 
 export const createDefaultLocation = (): Location => ({
-  id: crypto.randomUUID(),
   profileName: import.meta.env.WXT_PROFILE_NAME_LOCATION || "",
   streetAddress: import.meta.env.WXT_STREET || "",
   city: import.meta.env.WXT_CITY || "",

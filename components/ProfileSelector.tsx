@@ -5,7 +5,7 @@ import { Provider, Location } from "@/assets/types";
 interface ProfileSelectorProps<T extends Provider | Location> {
   profiles: T[];
   selectedProfile: string;
-  onSelectProfile: (profileId: string) => void;
+  onSelectProfile: (profile: string) => void;
   label: string;
   profileType: "provider" | "location";
 }
@@ -29,18 +29,15 @@ export default function ProfileSelector<T extends Provider | Location>({
   return (
     <div>
       <div>
-        <label htmlFor={`${profileType}Select`}>
-          Select {label}:
-        </label>
+        <label htmlFor={`${profileType}Select`}>Select {label}:</label>
         <select
           id={`${profileType}Select`}
           value={selectedProfile}
           onChange={handleSelectChange}
-         
         >
           <option value="">Create New</option>
           {profiles.map((profile) => (
-            <option key={profile.id} value={profile.id}>
+            <option key={profile.profileName} value={profile.profileName}>
               {profile.profileName}
             </option>
           ))}
@@ -48,13 +45,10 @@ export default function ProfileSelector<T extends Provider | Location>({
       </div>
 
       <div>
-        <label htmlFor={`${profileType}NameInput`}>
-          Profile Name:
-        </label>
+        <label htmlFor={`${profileType}NameInput`}>Profile Name:</label>
         <input
           type="text"
           id={`${profileType}NameInput`}
-         
           placeholder={`Enter ${label.toLowerCase()} name`}
           {...register("profileName" as Path<T>, {
             required: "Profile name is required",
@@ -64,13 +58,10 @@ export default function ProfileSelector<T extends Provider | Location>({
       </div>
 
       <div>
-        <label htmlFor={`${profileType}IsDefault`}>
-          Set as Default:
-        </label>
+        <label htmlFor={`${profileType}IsDefault`}>Set as Default:</label>
         <input
           type="checkbox"
           id={`${profileType}IsDefault`}
-         
           {...register("isDefault" as Path<T>)}
         />
       </div>
