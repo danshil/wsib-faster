@@ -6,7 +6,6 @@ import {
   radioButtonFields,
   dateFields,
 } from "@/assets/config";
-import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { autoFill } from "@/utils/scripts";
 
 export default defineContentScript({
@@ -23,7 +22,6 @@ export default defineContentScript({
     selectTheCreateButton();
     sensibleDefaultFieldValues.forEach((value) => autoFill(...value, false));
     countrySelectionFields.forEach(changeCountrySelections);
-    autoFill("dataElements(workerSigned)", capitalizeName(), false);
     radioButtonFields.forEach(clickRadioButton);
     clickDiscussedRTWRadioButtons();
     expandWorkingArea();
@@ -36,25 +34,6 @@ export default defineContentScript({
 });
 
 // --- DOM Manipulation Functions ---
-
-function capitalizeName() {
-  const lastName = document
-    .querySelector(
-      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
-    )
-    ?.textContent?.trim();
-
-  const firstName = document
-    .querySelector(
-      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)"
-    )
-    ?.textContent?.trim();
-
-  if (firstName && lastName) {
-    return `${capitalizeFirstLetter(firstName)} ${capitalizeFirstLetter(lastName)}`;
-  }
-  return "";
-}
 
 function expandWorkingArea() {
   const el =
