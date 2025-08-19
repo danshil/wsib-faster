@@ -1,5 +1,4 @@
 import "typed-query-selector";
-
 import {
   sensibleDefaultFieldValues,
   countrySelectionFields,
@@ -35,6 +34,9 @@ export default defineContentScript({
 
 // --- DOM Manipulation Functions ---
 
+/**
+ * Expands the working area of the page by removing height restrictions.
+ */
 function expandWorkingArea() {
   const el =
     document.getElementById("footerUp")?.previousElementSibling
@@ -52,6 +54,11 @@ function expandWorkingArea() {
   }
 }
 
+/**
+ * Duplicates the navigation element on the page.
+ * @param selector - The CSS selector for the navigation element to duplicate.
+ * @param newSelector - The new ID for the duplicated navigation element.
+ */
 function doubleNavigation(selector: string, newSelector?: string) {
   const lowerNavigation = selector.startsWith("#")
     ? document.getElementById(selector.substring(1))
@@ -75,6 +82,10 @@ function doubleNavigation(selector: string, newSelector?: string) {
   }
 }
 
+/**
+ * Clicks a radio button if it's not already checked.
+ * @param abilityNodeSuffix - The suffix of the radio button's name attribute.
+ */
 function clickRadioButton(abilityNodeSuffix: string) {
   const ableNode = `dataElements(ability${abilityNodeSuffix}AbleTo)`;
   const notAbleNode = `dataElements(ability${abilityNodeSuffix}UnableTo)`;
@@ -94,6 +105,9 @@ function clickRadioButton(abilityNodeSuffix: string) {
   }
 }
 
+/**
+ * Clicks the "Yes" radio button for the "Discussed RTW" question if it's not already checked.
+ */
 function clickDiscussedRTWRadioButtons() {
   const radioButtonDiscussYes = document.querySelector(
     'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
@@ -114,6 +128,10 @@ function clickDiscussedRTWRadioButtons() {
   }
 }
 
+/**
+ * Moves the "Canada" and "USA" options to the top of a select element.
+ * @param selectionId - The ID of the select element.
+ */
 function changeCountrySelections(selectionId: string) {
   const countrySelect = document.getElementById(
     selectionId
@@ -129,6 +147,10 @@ function changeCountrySelections(selectionId: string) {
   }
 }
 
+/**
+ * Adjusts a date field by adding a "TODAY" button and setting the placeholder.
+ * @param dateField - The ID of the date field.
+ */
 function adjustDateField(dateField: string) {
   const dateFieldElement = document.getElementById(
     dateField
@@ -163,6 +185,9 @@ function adjustDateField(dateField: string) {
   }
 }
 
+/**
+ * Fixes the back button URL to point to the provider portal.
+ */
 function fixBackButton() {
   const backButton = document.querySelector(
     'input[value="BACK"][type="button"]'
@@ -177,6 +202,9 @@ function fixBackButton() {
   }
 }
 
+/**
+ * Adds a title attribute to elements with an accesskey attribute to show the shortcut.
+ */
 function addTitleForShortcutsToAccessKeys() {
   const accessKeyElement =
     document.querySelectorAll<HTMLElement>("[accesskey]");
@@ -192,6 +220,9 @@ function addTitleForShortcutsToAccessKeys() {
 
 // --- Session Storage Functions ---
 
+/**
+ * Stores a value in session storage when the user selects the "create" option.
+ */
 async function storeTheCreateOrEditView() {
   const profileSelect = document.querySelector('select[name="PROFILE_ACTION"]');
 
@@ -208,6 +239,9 @@ async function storeTheCreateOrEditView() {
   }
 }
 
+/**
+ * Clicks the "Create View" button if the session storage item is set.
+ */
 async function selectTheCreateButton() {
   const createViewButtonElement = document.querySelector(
     'input[name="createViewButton"][type="button"]'
