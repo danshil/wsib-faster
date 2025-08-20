@@ -42,7 +42,7 @@ async function fillFieldsFromStorage() {
       return;
     }
 
-    const fieldSpecs: [string, string, boolean?][] = [
+    const fieldSpecs: [string, string | undefined, boolean?][] = [
       ["invoiceNum", activeProvider?.invoiceNum],
       ["HSTRegistrationNumber", activeProvider?.hstNumber],
       ["provStreet", activeLocation?.streetAddress],
@@ -56,6 +56,7 @@ async function fillFieldsFromStorage() {
         "standardDesignation",
         activeProvider.designation &&
           `standardDesignation_${activeProvider.designation}`,
+        false,
       ],
       ["providerSignature", activeProvider?.providerName],
       [
@@ -73,9 +74,10 @@ async function fillFieldsFromStorage() {
       ["providerFax", activeLocation?.faxNumber],
     ];
 
-    fieldSpecs.forEach(([suffix, value, overwrite]) =>
-      autoFill(`dataElements(${suffix})`, value, overwrite)
-    );
+    fieldSpecs.forEach(([suffix, value, overwrite]) => {
+      if (!value) return;
+      autoFill(`dataElements(${suffix})`, value, overwrite);
+    });
   } catch (error) {
     console.log("Error loading and filling profiles:", error);
   }
