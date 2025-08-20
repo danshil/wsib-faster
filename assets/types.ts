@@ -1,29 +1,9 @@
-export interface BaseProfile {
-  profileName: string;
-  isDefault: boolean;
-}
+import { z } from "zod";
+import { LocationSchema, ProviderSchema } from "./schemas";
 
-export interface Location extends BaseProfile {
-  streetAddress: string;
-  city: string;
-  postalCode: string;
-  country: CountryCode;
-  province: SubnationalRegionCode;
-  phoneNumber: string;
-  faxNumber: string;
-}
-
-export interface Provider extends BaseProfile {
-  providerName: string;
-  designation: Designation;
-  otherDesignation?: string;
-  invoiceNum: string;
-  hstNumber: string;
-}
-
-export type ProfileMap<T extends Provider | Location> = {
-  [key: string]: T;
-};
+export type Location = z.infer<typeof LocationSchema>;
+export type Provider = z.infer<typeof ProviderSchema>;
+export type ProfileMap<T extends Location | Provider> = Record<string, T>;
 
 export const DesignationOptions = {
   Physician: "Physician",
@@ -31,10 +11,9 @@ export const DesignationOptions = {
   Physiotherapist: "Physiotherapist",
   Nurse: "Registered Nurse (Extended Class)",
   Other: "Other",
-  "": "",
 } as const;
 
-export type Designation = keyof typeof DesignationOptions;
+export type DesignationKey = keyof typeof DesignationOptions;
 
 export const ProvinceData = {
   ON: "Ontario",
@@ -50,11 +29,10 @@ export const ProvinceData = {
   QC: "Quebec",
   SK: "Saskatchewan",
   YT: "Yukon",
-  "": "",
 } as const;
 
-export type ProvinceCode = keyof typeof ProvinceData;
-export type ProvinceName = (typeof ProvinceData)[ProvinceCode];
+export type ProvinceKey = keyof typeof ProvinceData;
+export type ProvinceName = (typeof ProvinceData)[ProvinceKey];
 
 export const StateData = {
   AL: "Alabama",
@@ -107,18 +85,21 @@ export const StateData = {
   WV: "West Virginia",
   WI: "Wisconsin",
   WY: "Wyoming",
-  "": "",
 } as const;
 
-export type StateCode = keyof typeof StateData;
-export type StateName = (typeof StateData)[StateCode];
+export type StateKey = keyof typeof StateData;
+export type StateName = (typeof StateData)[StateKey];
+
+export const SubnationalRegion = {
+  ...ProvinceData,
+  ...StateData,
+} as const;
 
 export type SubnationalRegion =
-  | { code: ProvinceCode; name: ProvinceName; type: "province" }
-  | { code: StateCode; name: StateName; type: "state" }
-  | undefined;
+  | { code: ProvinceKey; name: ProvinceName; type: "province" }
+  | { code: StateKey; name: StateName; type: "state" };
 
-export type SubnationalRegionCode = ProvinceCode | StateCode | undefined;
+export type SubnationalRegionKey = keyof typeof SubnationalRegion;
 
 export const CountryData = {
   CAN: "CANADA",
@@ -282,8 +263,8 @@ export const CountryData = {
   VNM: "VIETNAM",
 } as const;
 
-export type CountryCode = keyof typeof CountryData;
-export type CountryName = (typeof CountryData)[CountryCode];
+export type CountryKey = keyof typeof CountryData;
+export type CountryName = (typeof CountryData)[CountryKey];
 
 export const LoadState = {
   Loading: "loading",

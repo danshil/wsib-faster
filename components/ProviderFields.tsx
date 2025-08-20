@@ -13,29 +13,14 @@ export default function ProviderFields() {
   return (
     <>
       <div>
-        <label htmlFor="providerName">
-          Provider Name:
-        </label>
-        <input
-          type="text"
-          id="providerName"
-         
-          {...register("providerName")}
-        />
-        {errors.providerName && (
-          <p>{errors.providerName.message}</p>
-        )}
+        <label htmlFor="providerName">Provider Name:</label>
+        <input type="text" id="providerName" {...register("providerName")} />
+        {errors.providerName && <p>{errors.providerName.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="designation">
-          Designation:
-        </label>
-        <select
-          id="designation"
-         
-          {...register("designation")}
-        >
+        <label htmlFor="designation">Designation:</label>
+        <select id="designation" {...register("designation")}>
           <option value="" disabled>
             Select a designation
           </option>
@@ -45,73 +30,32 @@ export default function ProviderFields() {
             </option>
           ))}
         </select>
-        {errors.designation && (
-          <p>{errors.designation.message}</p>
-        )}
+        {errors.designation && <p>{errors.designation.message}</p>}
       </div>
 
       {watchDesignation === "Other" && (
         <div>
-          <label htmlFor="otherDesignation">
-            Specify Other Designation:
-          </label>
-          <input
-            id="otherDesignation"
-           
-            {...register("otherDesignation", {
-              required:
-                watchDesignation === "Other"
-                  ? "Please specify the designation"
-                  : false,
-            })}
-          />
-          {errors.otherDesignation && (
-            <p>{errors.otherDesignation.message}</p>
-          )}
+          <label htmlFor="otherDesignation">Specify Other Designation:</label>
+          <input id="otherDesignation" {...register("otherDesignation")} />
+          {errors.otherDesignation && <p>{errors.otherDesignation.message}</p>}
         </div>
       )}
 
       <div>
-        <label htmlFor="invoiceNumber">
-          Invoice Number:
-        </label>
+        <label htmlFor="invoiceNumber">Invoice Number:</label>
         <input
           type="text"
           inputMode="numeric"
           id="invoiceNumber"
-         
-          {...register("invoiceNum", {
-            minLength: { value: 9, message: "Invoice must be nine digits" },
-            maxLength: { value: 9, message: "Invoice must be nine digits" },
-            pattern: {
-              value: /^\d*$/,
-              message: "Invoice can only contain numbers",
-            },
-          })}
+          {...register("invoiceNum")}
         />
-        {errors.invoiceNum && (
-          <p>{errors.invoiceNum.message}</p>
-        )}
+        {errors.invoiceNum && <p>{errors.invoiceNum.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="hstNumber">
-          HST Number:
-        </label>
-        <input
-          type="text"
-          id="hstNumber"
-         
-          {...register("hstNumber", {
-            pattern: {
-              value: /^\d{9}RT\d{4}$/,
-              message: "HST number must be in the format 123456789RT1234",
-            },
-          })}
-        />
-        {errors.hstNumber && (
-          <p>{errors.hstNumber.message}</p>
-        )}
+        <label htmlFor="hstNumber">HST Number:</label>
+        <input type="text" id="hstNumber" {...register("hstNumber")} />
+        {errors.hstNumber && <p>{errors.hstNumber.message}</p>}
       </div>
     </>
   );

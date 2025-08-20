@@ -4,6 +4,8 @@ import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
 import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
 import { storageConfig } from "@/assets/config";
+import { ProviderSchema, LocationSchema } from "@/assets/schemas";
+import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { ModeToggle } from "./ui/mode-toggle";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Loader, ServerCrash } from "lucide-react";
@@ -91,16 +93,20 @@ export default function OptionsPage() {
           <div>
             <ProfileManager<Provider>
               profileType="provider"
+              schema={ProviderSchema}
               initialProfiles={savedProviders}
               initialSelectedProfileName={lastProviderName}
+              defaultProfile={defaultProvider}
             >
               <ProviderFields />
             </ProfileManager>
 
             <ProfileManager<Location>
               profileType="location"
+              schema={LocationSchema}
               initialProfiles={savedLocations}
               initialSelectedProfileName={lastLocationName}
+              defaultProfile={defaultLocation}
             >
               <LocationFields />
             </ProfileManager>
@@ -163,5 +169,7 @@ ${error?.stack ?? "No stack trace available."}
 \`\`\`
     `.trim();
 
-  return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
+  return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(
+    issueTitle
+  )}&body=${encodeURIComponent(issueBody)}`;
 }

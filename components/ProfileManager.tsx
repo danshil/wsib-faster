@@ -1,22 +1,35 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   useForm,
   FormProvider,
   SubmitHandler,
   DefaultValues,
 } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import ProfileSelector from "./ProfileSelector";
-import { ProfileMap, Provider, Location } from "@/assets/types";
+import type { Provider, Location, ProfileMap } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
-import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { Button } from "./ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { z } from "zod";
 
 interface ProfileManagerProps<T extends Provider | Location> {
   profileType: "provider" | "location";
   initialProfiles: ProfileMap<T>;
   initialSelectedProfileName?: string;
   children: React.ReactNode;
+  schema: z.Schema<T>;
+  defaultProfile: DefaultValues<T>;
 }
 
 export default function ProfileManager<T extends Provider | Location>({
@@ -24,6 +37,8 @@ export default function ProfileManager<T extends Provider | Location>({
   initialProfiles,
   initialSelectedProfileName,
   children,
+  schema,
+  defaultProfile,
 }: ProfileManagerProps<T>) {
   const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
   const [selectedProfile, setSelectedProfileName] = useState<string>(() => {
@@ -34,15 +49,12 @@ export default function ProfileManager<T extends Provider | Location>({
     return activeProfile?.profileName || "";
   });
   const [statusMessage, setStatusMessage] = useState("");
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const defaultProfile = useMemo(
-    () =>
-      (profileType === "provider"
-        ? defaultProvider
-        : defaultLocation) as DefaultValues<T>,
-    [profileType]
-  );
-  const methods = useForm<T>({ defaultValues: defaultProfile });
+  const methods = useForm<T>({
+    resolver: zodResolver(schema),
+    defaultValues: defaultProfile,
+  });
 
   const {
     handleSubmit,
@@ -91,16 +103,13 @@ export default function ProfileManager<T extends Provider | Location>({
   }
   const handleProfileSelect = useCallback(selectProfile, [profileType]);
 
+  const isCreatingNew = !selectedProfile;
+
   /**
    * Handles the form submission to save or update a profile.
    * It checks for duplicate names, handles renames, and persists to storage.
    */
   const handleSaveProfile: SubmitHandler<T> = async (newProfile) => {
-    if (!newProfile.profileName) {
-      setStatusMessage("Profile name cannot be empty.");
-      return;
-    }
-
     if (
       (isCreatingNew || newProfile.profileName !== selectedProfile) &&
       profiles[newProfile.profileName]
@@ -135,11 +144,11 @@ export default function ProfileManager<T extends Provider | Location>({
     try {
       if (profileType === "provider") {
         await storageConfig.savedProviders.setValue(
-          updatedProfiles as ProfileMap<Provider>
+          updatedProfiles as unknown as ProfileMap<Provider>
         );
       } else {
         await storageConfig.savedLocations.setValue(
-          updatedProfiles as ProfileMap<Location>
+          updatedProfiles as unknown as ProfileMap<Location>
         );
       }
 
@@ -162,51 +171,59 @@ export default function ProfileManager<T extends Provider | Location>({
   };
 
   /**
-   * Deletes the currently selected profile after a confirmation prompt.
-   * It updates both the component state and the persistent storage.
-   * This function is memoized to prevent re-creation on every render.
+   * Opens the confirmation dialog for deleting a profile.
    */
-  const deleteProfile = useCallback(async () => {
+  const handleDeleteProfile = () => {
     if (!selectedProfile || !profiles[selectedProfile]) {
       setStatusMessage(`Please select a ${displayLabel} to delete.`);
       return;
     }
+    setIsDeleteDialogOpen(true);
+  };
 
-    if (
-      window.confirm(
-        `Are you sure you want to delete the ${displayLabel} "${profiles[selectedProfile].profileName}"?`
-      )
-    ) {
-      setStatusMessage("Deleting...");
-      try {
-        const deletedName = profiles[selectedProfile].profileName;
-        const { [selectedProfile]: _, ...remainingProfiles } = profiles;
-        setProfiles(remainingProfiles);
+  /**
+   * Deletes the currently selected profile after confirmation.
+   * It updates both the component state and the persistent storage.
+   */
+  const handleConfirmDelete = useCallback(async () => {
+    if (!selectedProfile || !profiles[selectedProfile]) return;
 
-        if (profileType === "provider") {
-          await storageConfig.savedProviders.setValue(
-            remainingProfiles as ProfileMap<Provider>
-          );
-        } else {
-          await storageConfig.savedLocations.setValue(
-            remainingProfiles as ProfileMap<Location>
-          );
-        }
+    setStatusMessage("Deleting...");
+    try {
+      const deletedName = profiles[selectedProfile].profileName;
+      const { [selectedProfile]: _, ...remainingProfiles } = profiles;
+      setProfiles(remainingProfiles);
 
-        handleProfileSelect("");
-        setStatusMessage(
-          `${displayLabel} "${deletedName}" deleted successfully!`
+      if (profileType === "provider") {
+        await storageConfig.savedProviders.setValue(
+          remainingProfiles as unknown as ProfileMap<Provider>
         );
-        setTimeout(() => setStatusMessage(""), 3000);
-      } catch (error) {
-        console.error(`Error deleting ${displayLabel}:`, error);
-        setStatusMessage(`Failed to delete ${displayLabel} profile.`);
+      } else {
+        await storageConfig.savedLocations.setValue(
+          remainingProfiles as unknown as ProfileMap<Location>
+        );
       }
+
+      handleProfileSelect("");
+      setStatusMessage(
+        `${displayLabel} "${deletedName}" deleted successfully!`
+      );
+      setTimeout(() => setStatusMessage(""), 3000);
+    } catch (error) {
+      console.error(`Error deleting ${displayLabel}:`, error);
+      setStatusMessage(`Failed to delete ${displayLabel} profile.`);
+    } finally {
+      setIsDeleteDialogOpen(false);
     }
-  }, [selectedProfile, profiles, profileType, handleProfileSelect]);
+  }, [
+    selectedProfile,
+    profiles,
+    profileType,
+    displayLabel,
+    handleProfileSelect,
+  ]);
 
   const onSubmit = handleSubmit(handleSaveProfile);
-  const isCreatingNew = !selectedProfile;
 
   return (
     <section>
@@ -214,19 +231,18 @@ export default function ProfileManager<T extends Provider | Location>({
         {displayLabel} Profiles
       </h2>
       <FormProvider {...methods}>
-        <ProfileSelector
-          profiles={Object.values(profiles)}
-          selectedProfile={selectedProfile}
-          onSelectProfile={handleProfileSelect}
-          label={displayLabel}
-          profileType={profileType}
-        />
-        {errors.profileName &&
-          typeof errors.profileName.message === "string" && (
-            <p>{errors.profileName.message}</p>
-          )}
-
         <form onSubmit={onSubmit}>
+          <ProfileSelector
+            profiles={profiles}
+            selectedProfile={selectedProfile}
+            onSelectProfile={handleProfileSelect}
+            label={displayLabel}
+            profileType={profileType}
+          />
+          {errors.profileName &&
+            typeof errors.profileName.message === "string" && (
+              <p>{errors.profileName.message}</p>
+            )}
           {children}
 
           <div className="flex flex-wrap items-center gap-2 md:flex-row">
@@ -238,7 +254,7 @@ export default function ProfileManager<T extends Provider | Location>({
             <Button
               variant="destructive"
               type="button"
-              onClick={deleteProfile}
+              onClick={handleDeleteProfile}
               disabled={isCreatingNew || isSubmitting}
             >
               Delete {displayLabel}
@@ -246,6 +262,26 @@ export default function ProfileManager<T extends Provider | Location>({
           </div>
         </form>
       </FormProvider>
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the "
+              {profiles[selectedProfile]?.profileName}" profile.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete}>
+              Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {statusMessage && <div>{statusMessage}</div>}
     </section>
   );

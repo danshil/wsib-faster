@@ -1,9 +1,9 @@
 import React from "react";
-import { useFormContext, Path } from "react-hook-form";
-import { Provider, Location } from "@/assets/types";
+import { useFormContext } from "react-hook-form";
+import type { Provider, Location, ProfileMap } from "@/assets/types";
 
 interface ProfileSelectorProps<T extends Provider | Location> {
-  profiles: T[];
+  profiles: ProfileMap<T>;
   selectedProfile: string;
   onSelectProfile: (profile: string) => void;
   label: string;
@@ -17,10 +17,7 @@ export default function ProfileSelector<T extends Provider | Location>({
   label,
   profileType,
 }: ProfileSelectorProps<T>) {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<T>();
+  const { register } = useFormContext<T>();
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);
@@ -36,7 +33,7 @@ export default function ProfileSelector<T extends Provider | Location>({
           onChange={handleSelectChange}
         >
           <option value="">Create New</option>
-          {profiles.map((profile) => (
+          {Object.values(profiles).map((profile) => (
             <option key={profile.profileName} value={profile.profileName}>
               {profile.profileName}
             </option>
@@ -50,11 +47,8 @@ export default function ProfileSelector<T extends Provider | Location>({
           type="text"
           id={`${profileType}NameInput`}
           placeholder={`Enter ${label.toLowerCase()} name`}
-          {...register("profileName" as Path<T>, {
-            required: "Profile name is required",
-          })}
+          {...register("profileName")}
         />
-        {/* Error display can be moved near the input if desired */}
       </div>
 
       <div>
@@ -62,7 +56,7 @@ export default function ProfileSelector<T extends Provider | Location>({
         <input
           type="checkbox"
           id={`${profileType}IsDefault`}
-          {...register("isDefault" as Path<T>)}
+          {...register("isDefault")}
         />
       </div>
     </div>
