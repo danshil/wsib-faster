@@ -1,23 +1,31 @@
-import React from "react";
+import React, { JSX } from "react";
 import { useFormContext } from "react-hook-form";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
 
-interface ProfileSelectorProps<T extends Provider | Location> {
-  profiles: ProfileMap<T>;
+interface ProfileSelectorProviderProps {
+  profileType: "provider";
+  profiles: ProfileMap<Provider>;
   selectedProfile: string;
   onSelectProfile: (profile: string) => void;
   label: string;
-  profileType: "provider" | "location";
 }
 
-export default function ProfileSelector<T extends Provider | Location>({
+interface ProfileSelectorLocationProps {
+  profileType: "location";
+  profiles: ProfileMap<Location>;
+  selectedProfile: string;
+  onSelectProfile: (profile: string) => void;
+  label: string;
+}
+
+export default function ProfileSelector({
+  profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
   label,
-  profileType,
-}: ProfileSelectorProps<T>) {
-  const { register } = useFormContext<T>();
+}: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
+  const { register } = useFormContext();
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onSelectProfile(e.target.value);

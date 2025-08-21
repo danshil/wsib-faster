@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  useForm,
-  FormProvider,
-  SubmitHandler,
-  DefaultValues,
-} from "react-hook-form";
+import { useForm, FormProvider, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ProfileSelector from "./ProfileSelector";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
@@ -21,27 +16,36 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { z } from "zod";
+import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 
-interface ProfileManagerProps<T extends Provider | Location> {
-  profileType: "provider" | "location";
+interface ProviderProfileManagerProps<T extends Provider> {
+  profileType: "provider";
   initialProfiles: ProfileMap<T>;
   initialSelectedProfileName?: string;
-  children: React.ReactNode;
-  schema: z.Schema<T>;
   defaultProfile: DefaultValues<T>;
+  schema: typeof ProviderSchema;
+  children: React.ReactNode;
+}
+
+interface LocationProfileManagerProps<T extends Location> {
+  profileType: "location";
+  initialProfiles: ProfileMap<T>;
+  initialSelectedProfileName?: string;
+  defaultProfile: DefaultValues<T>;
+  schema: typeof LocationSchema;
+  children: React.ReactNode;
 }
 
 export default function ProfileManager<T extends Provider | Location>({
   profileType,
   initialProfiles,
   initialSelectedProfileName,
-  children,
-  schema,
   defaultProfile,
-}: ProfileManagerProps<T>) {
-  const [profiles, setProfiles] = useState<ProfileMap<T>>(initialProfiles);
-  const [selectedProfile, setSelectedProfileName] = useState<string>(() => {
+  schema,
+  children,
+}: ProviderProfileManagerProps<T> | LocationProfileManagerProps<T>) {
+  const [profiles, setProfiles] = useState(initialProfiles);
+  const [selectedProfile, setSelectedProfileName] = useState(() => {
     const activeProfile =
       (initialSelectedProfileName &&
         initialProfiles[initialSelectedProfileName]) ||
@@ -51,7 +55,7 @@ export default function ProfileManager<T extends Provider | Location>({
   const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const methods = useForm<T>({
+  const methods = useForm({
     resolver: zodResolver(schema),
     defaultValues: defaultProfile,
   });
@@ -109,7 +113,7 @@ export default function ProfileManager<T extends Provider | Location>({
    * Handles the form submission to save or update a profile.
    * It checks for duplicate names, handles renames, and persists to storage.
    */
-  const handleSaveProfile: SubmitHandler<T> = async (newProfile) => {
+  const handleSaveProfile = async (newProfile: T) => {
     if (
       (isCreatingNew || newProfile.profileName !== selectedProfile) &&
       profiles[newProfile.profileName]
@@ -144,11 +148,11 @@ export default function ProfileManager<T extends Provider | Location>({
     try {
       if (profileType === "provider") {
         await storageConfig.savedProviders.setValue(
-          updatedProfiles as unknown as ProfileMap<Provider>
+          updatedProfiles as ProfileMap<Provider>
         );
       } else {
         await storageConfig.savedLocations.setValue(
-          updatedProfiles as unknown as ProfileMap<Location>
+          updatedProfiles as ProfileMap<Location>
         );
       }
 
@@ -196,11 +200,11 @@ export default function ProfileManager<T extends Provider | Location>({
 
       if (profileType === "provider") {
         await storageConfig.savedProviders.setValue(
-          remainingProfiles as unknown as ProfileMap<Provider>
+          remainingProfiles as ProfileMap<Provider>
         );
       } else {
         await storageConfig.savedLocations.setValue(
-          remainingProfiles as unknown as ProfileMap<Location>
+          remainingProfiles as ProfileMap<Location>
         );
       }
 
@@ -223,7 +227,7 @@ export default function ProfileManager<T extends Provider | Location>({
     handleProfileSelect,
   ]);
 
-  const onSubmit = handleSubmit(handleSaveProfile);
+  const onSubmit = handleSubmit((data) => handleSaveProfile(data as T));
 
   return (
     <section>
@@ -233,11 +237,11 @@ export default function ProfileManager<T extends Provider | Location>({
       <FormProvider {...methods}>
         <form onSubmit={onSubmit}>
           <ProfileSelector
+            profileType={profileType}
             profiles={profiles}
             selectedProfile={selectedProfile}
             onSelectProfile={handleProfileSelect}
             label={displayLabel}
-            profileType={profileType}
           />
           {errors.profileName &&
             typeof errors.profileName.message === "string" && (
