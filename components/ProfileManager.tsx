@@ -147,13 +147,9 @@ export default function ProfileManager<T extends Provider | Location>({
 
     try {
       if (profileType === "provider") {
-        await storageConfig.savedProviders.setValue(
-          updatedProfiles as ProfileMap<Provider>
-        );
+        await storageConfig.savedProviders.setValue(updatedProfiles);
       } else {
-        await storageConfig.savedLocations.setValue(
-          updatedProfiles as ProfileMap<Location>
-        );
+        await storageConfig.savedLocations.setValue(updatedProfiles);
       }
 
       setProfiles(updatedProfiles);
@@ -199,13 +195,9 @@ export default function ProfileManager<T extends Provider | Location>({
       setProfiles(remainingProfiles);
 
       if (profileType === "provider") {
-        await storageConfig.savedProviders.setValue(
-          remainingProfiles as ProfileMap<Provider>
-        );
+        await storageConfig.savedProviders.setValue(remainingProfiles);
       } else {
-        await storageConfig.savedLocations.setValue(
-          remainingProfiles as ProfileMap<Location>
-        );
+        await storageConfig.savedLocations.setValue(remainingProfiles);
       }
 
       handleProfileSelect("");
