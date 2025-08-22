@@ -19,7 +19,7 @@ export const BaseProfileSchema = z.object({
 });
 
 export const ProviderSchema = z
-  .strictObject({
+  .object({
     ...BaseProfileSchema.shape,
     providerName: z.string().optional(),
     designation: z
@@ -53,7 +53,7 @@ export const ProviderSchema = z
   });
 
 export const LocationSchema = z
-  .strictObject({
+  .object({
     ...BaseProfileSchema.shape,
     streetAddress: z.string().optional(),
     city: z.string().optional(),
