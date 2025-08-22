@@ -7,7 +7,7 @@ export const defaultProvider: DefaultValues<Provider> = {
   designation: import.meta.env.WXT_DESIGNATION || undefined,
   invoiceNum: import.meta.env.WXT_INVOICE_NUM || undefined,
   hstNumber: import.meta.env.WXT_HST_REGISTRATION_NUM || undefined,
-  isDefault: import.meta.env.WXT_ISDEFAULT,
+  isDefault: !!import.meta.env.WXT_ISDEFAULT,
 };
 
 export const defaultLocation: DefaultValues<Location> = {
@@ -19,5 +19,5 @@ export const defaultLocation: DefaultValues<Location> = {
   province: import.meta.env.WXT_PROVINCE || undefined,
   phoneNumber: import.meta.env.WXT_PHONE || undefined,
   faxNumber: import.meta.env.WXT_FAX || undefined,
-  isDefault: import.meta.env.WXT_ISDEFAULT,
+  isDefault: !!import.meta.env.WXT_ISDEFAULT,
 };
