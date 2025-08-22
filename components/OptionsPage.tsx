@@ -6,9 +6,16 @@ import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
 import { storageConfig } from "@/assets/config";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
-import { ModeToggle } from "./ui/mode-toggle";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Loader, ServerCrash } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { ModeToggle } from "./ui/mode-toggle";
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -84,13 +91,18 @@ export default function OptionsPage() {
     );
   } else if (isLoading === LoadState.Loaded) {
     return (
-      <div className="grid h-screen place-items-center ">
-        <div className="w-9/10 max-w-md">
-          <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight select-none">
-            Options
-          </h1>
-
-          <div>
+      <div>
+        <div className="absolute top-2 right-2">
+          <ModeToggle />
+        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Profile Select</CardTitle>
+            <CardDescription>
+              Manage your provider and location profiles for quick form filling.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
             <ProfileManager<Provider>
               profileType="provider"
               schema={ProviderSchema}
@@ -110,13 +122,15 @@ export default function OptionsPage() {
             >
               <LocationFields />
             </ProfileManager>
-
-            <ModeToggle />
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     );
   } else {
+    const issueUrl = error
+      ? constructGithubIssueUrl(error)
+      : "https://github.com/danshil/wsib-faster";
+
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="w-4/5 max-w-md">
@@ -126,18 +140,14 @@ export default function OptionsPage() {
               Error Loading Profiles
             </AlertTitle>
             <AlertDescription className="select-none">
-              <p className="mb-2">
-                An error occurred{error && ` ${error.message}`}
-              </p>
+              <p>An error occurred{error && ` ${error.message}`}</p>
               <p>
-                Please let me know about this error by creating a GitHub issue:{" "}
+                Please let me know about this error by creating a GitHub issue:
+                {" 🔗"}
                 <a
-                  href={
-                    error
-                      ? constructGithubIssueUrl(error)
-                      : "https://github.com/danshil/wsib-faster"
-                  }
+                  href={issueUrl}
                   target="_blank"
+                  title={issueUrl}
                   rel="noopener noreferrer"
                   className="text-destructive-foreground underline"
                 >

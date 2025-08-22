@@ -1,62 +1,106 @@
 import { useFormContext } from "react-hook-form";
 import { Provider, DesignationOptions } from "@/assets/types";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "./ui/form";
+import { Input } from "./ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 export default function ProviderFields() {
-  const {
-    register,
-    watch,
-    formState: { errors },
-  } = useFormContext<Provider>();
-
+  const { control, watch } = useFormContext<Provider>();
   const watchDesignation = watch("designation");
 
   return (
-    <>
-      <div>
-        <label htmlFor="providerName">Provider Name:</label>
-        <input type="text" id="providerName" {...register("providerName")} />
-        {errors.providerName && <p>{errors.providerName.message}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="designation">Designation:</label>
-        <select id="designation" {...register("designation")}>
-          <option value="" disabled>
-            Select a designation
-          </option>
-          {Object.entries(DesignationOptions).map(([key, value]) => (
-            <option key={key} value={key}>
-              {value}
-            </option>
-          ))}
-        </select>
-        {errors.designation && <p>{errors.designation.message}</p>}
-      </div>
-
+    <div>
+      <FormField
+        control={control}
+        name="providerName"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Provider Name</FormLabel>
+            <FormControl>
+              <Input placeholder="Enter a provider name" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="designation"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Designation</FormLabel>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a designation" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem value=" ">&#8203;</SelectItem>
+                {Object.entries(DesignationOptions).map(([key, value]) => (
+                  <SelectItem key={key} value={key}>
+                    {value}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       {watchDesignation === "Other" && (
-        <div>
-          <label htmlFor="otherDesignation">Specify Other Designation:</label>
-          <input id="otherDesignation" {...register("otherDesignation")} />
-          {errors.otherDesignation && <p>{errors.otherDesignation.message}</p>}
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="invoiceNumber">Invoice Number:</label>
-        <input
-          type="text"
-          inputMode="numeric"
-          id="invoiceNumber"
-          {...register("invoiceNum")}
+        <FormField
+          control={control}
+          name="otherDesignation"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Other Designation</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-        {errors.invoiceNum && <p>{errors.invoiceNum.message}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="hstNumber">HST Number:</label>
-        <input type="text" id="hstNumber" {...register("hstNumber")} />
-        {errors.hstNumber && <p>{errors.hstNumber.message}</p>}
-      </div>
-    </>
+      )}
+      <FormField
+        control={control}
+        name="invoiceNum"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Invoice Number</FormLabel>
+            <FormControl>
+              <Input type="text" inputMode="numeric" placeholder="e.g., 123456789" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="hstNumber"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>HST Number</FormLabel>
+            <FormControl>
+              <Input placeholder="e.g., 123456789RT1234" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    </div>
   );
 }

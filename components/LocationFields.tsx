@@ -1,100 +1,177 @@
 import { useFormContext } from "react-hook-form";
 import { Location, ProvinceData, StateData, CountryData } from "@/assets/types";
-import { Label } from "./ui/label";
+import { Combobox } from "./ui/combobox";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "./ui/form";
 import { Input } from "./ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 export default function LocationFields() {
-  const {
-    register,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useFormContext<Location>();
-
+  const { control, watch, setValue } = useFormContext<Location>();
   const watchCountry = watch("country");
 
   return (
-    <>
-      <div>
-        <Label htmlFor="streetAddress">Street Address:</Label>
-        <input type="text" id="streetAddress" {...register("streetAddress")} />
-        {errors.streetAddress && <p>{errors.streetAddress.message}</p>}
-      </div>
-
-      <div>
-        <Label htmlFor="city">City:</Label>
-        <input type="text" id="city" {...register("city")} />
-        {errors.city && <p>{errors.city.message}</p>}
-      </div>
-
-      <div>
-        <Label htmlFor="postalCode">Postal/Zip Code:</Label>
-        <input type="text" id="postalCode" {...register("postalCode")} />
-        {errors.postalCode && <p>{errors.postalCode.message}</p>}
-      </div>
-
-      <div>
-        <Label htmlFor="country">Country:</Label>
-        <select
-          id="country"
-          {...register("country", {
-            onChange: (e) => {
-              setValue("province", undefined, { shouldValidate: true });
-            },
-          })}
-          defaultValue="CAN"
-        >
-          <option disabled>Select a country</option>
-          {Object.entries(CountryData).map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-        {errors.country && <p>{errors.country.message}</p>}
-      </div>
-
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormField
+        control={control}
+        name="streetAddress"
+        render={({ field }) => (
+          <FormItem className="md:col-span-2">
+            <FormLabel>Street Address</FormLabel>
+            <FormControl>
+              <Input {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="city"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>City</FormLabel>
+            <FormControl>
+              <Input {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="postalCode"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Postal/Zip Code</FormLabel>
+            <FormControl>
+              <Input {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="country"
+        render={({ field }) => (
+          <FormItem className="flex flex-col">
+            <FormLabel>Country</FormLabel>
+            <FormControl>
+              <Combobox
+                options={[
+                  { value: "", label: "(None)" },
+                  ...Object.entries(CountryData).map(([code, name]) => ({
+                    value: code,
+                    label: name,
+                  })),
+                ]}
+                value={field.value}
+                onChange={(value) => {
+                  field.onChange(value);
+                  setValue("province", undefined, { shouldValidate: true });
+                }}
+                placeholder="Select a country"
+                searchPlaceholder="Search countries..."
+                emptyText="No country found."
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       {watchCountry === "CAN" && (
-        <div>
-          <Label htmlFor="province">Province:</Label>
-          <select id="province" {...register("province")}>
-            <option disabled>Select a province</option>
-            {Object.entries(ProvinceData).map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-          {errors.province && <p>{errors.province.message}</p>}
-        </div>
+        <FormField
+          control={control}
+          name="province"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Province</FormLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a province" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value=" ">&#8203;</SelectItem>
+                  {Object.entries(ProvinceData).map(([code, name]) => (
+                    <SelectItem key={code} value={code}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       )}
-
       {watchCountry === "USA" && (
-        <div>
-          <Label htmlFor="state">State:</Label>
-          <select id="state" {...register("province")}>
-            <option disabled>Select a state</option>
-            {Object.entries(StateData).map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-          {errors.province && <p>{errors.province.message}</p>}
-        </div>
+        <FormField
+          control={control}
+          name="province"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>State</FormLabel>
+              <FormControl>
+                <Combobox
+                  options={[
+                    { value: " ", label: "(None)" },
+                    ...Object.entries(StateData).map(([code, name]) => ({
+                      value: code,
+                      label: name,
+                    })),
+                  ]}
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Select a state"
+                  searchPlaceholder="Search states..."
+                  emptyText="No state found."
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       )}
-
-      <div>
-        <Label htmlFor="phoneNumber">Phone Number:</Label>
-        <input type="tel" id="phoneNumber" {...register("phoneNumber")} />
-        {errors.phoneNumber && <p>{errors.phoneNumber.message}</p>}
-      </div>
-
-      <div>
-        <Label htmlFor="faxNumber">Fax Number:</Label>
-        <input type="tel" id="faxNumber" {...register("faxNumber")} />
-        {errors.faxNumber && <p>{errors.faxNumber.message}</p>}
-      </div>
-    </>
+      <FormField
+        control={control}
+        name="phoneNumber"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Phone Number</FormLabel>
+            <FormControl>
+              <Input type="tel" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="faxNumber"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Fax Number</FormLabel>
+            <FormControl>
+              <Input type="tel" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    </div>
   );
 }
