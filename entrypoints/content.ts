@@ -212,7 +212,7 @@ function addTitleForShortcutsToAccessKeys() {
     accessKeyElement.forEach((element) => {
       const key = element.getAttribute("accesskey");
       if (key) {
-        element.title = `Alt + ${key.toUpperCase()}`;
+        element.title = `Alt|⌥ + ${key.toUpperCase()}`; // Need to confirm that hte option key is the appropriate equivalent character shortcut key on a Mac, alternative could be ⌘
       }
     });
   }
