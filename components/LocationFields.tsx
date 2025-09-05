@@ -22,12 +22,12 @@ export default function LocationFields() {
   const watchCountry = watch("country");
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div>
       <FormField
         control={control}
         name="streetAddress"
         render={({ field }) => (
-          <FormItem className="md:col-span-2">
+          <FormItem>
             <FormLabel>Street Address</FormLabel>
             <FormControl>
               <Input {...field} />
@@ -66,7 +66,7 @@ export default function LocationFields() {
         control={control}
         name="country"
         render={({ field }) => (
-          <FormItem className="flex flex-col">
+          <FormItem>
             <FormLabel>Country</FormLabel>
             <FormControl>
               <Combobox
