@@ -16,6 +16,7 @@ import {
 } from "./ui/card";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
+import errorCheck from "@/utils/errorCheck";
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -24,12 +25,8 @@ export default function OptionsPage() {
   const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
     {}
   );
-  const [lastProviderName, setLastProviderName] = useState<
-    string | undefined
-  >();
-  const [lastLocationName, setLastLocationName] = useState<
-    string | undefined
-  >();
+  const [lastProviderName, setLastProviderName] = useState<string>();
+  const [lastLocationName, setLastLocationName] = useState<string>();
 
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<Error | null>(null);
@@ -58,19 +55,10 @@ export default function OptionsPage() {
       setLastLocationName(loadedLastLocation);
       setIsLoading(LoadState.Loaded);
     } catch (e) {
-      let errorToStore: Error;
-      if (e instanceof Error) {
-        errorToStore = e;
-      } else {
-        try {
-          errorToStore = new Error(JSON.stringify(e, null, 2));
-        } catch {
-          errorToStore = new Error(String(e));
-        }
-      }
-      setError(errorToStore);
       setIsLoading(LoadState.Error);
-      console.error("Error loading profiles:", errorToStore);
+      const errorToStore = errorCheck(e);
+      setError(errorToStore);
+      console.error("Error loading profiles: ", errorToStore);
     }
   };
 
@@ -97,7 +85,7 @@ export default function OptionsPage() {
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>Profile Select</CardTitle>
+            <CardTitle className="text-xl">Profile Select</CardTitle>
             <CardDescription>
               Manage your provider and location profiles for quick form filling.
             </CardDescription>
