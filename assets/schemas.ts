@@ -15,7 +15,7 @@ const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
 export const BaseProfileSchema = z.object({
   profileName: z.string().min(1, { error: "This field is required" }),
-  isDefault: z.boolean().optional().default(false),
+  isDefault: z.boolean().default(false),
 });
 
 export const ProviderSchema = z
