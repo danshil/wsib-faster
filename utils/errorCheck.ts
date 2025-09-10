@@ -1,4 +1,4 @@
-export default function errorCheck(e: any) {
+export default function errorCheck(e: unknown) {
   if (e instanceof Error) {
     return e;
   } else {

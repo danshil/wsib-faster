@@ -119,6 +119,8 @@ export default function ProfileManager<T extends Provider | Location>({
   }
   const handleProfileSelect = useCallback(selectProfile, [
     lastProfileNameStorage,
+    profileType,
+    reset,
   ]);
 
   const handleSaveProfile = async (newProfile: T) => {
@@ -186,6 +188,7 @@ export default function ProfileManager<T extends Provider | Location>({
     setStatusMessage("Deleting...");
 
     const deletedName = profiles[selectedProfile].profileName;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { [selectedProfile]: _, ...remainingProfiles } = profiles;
 
     try {
@@ -260,9 +263,7 @@ export default function ProfileManager<T extends Provider | Location>({
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              You are about to permanently delete the "
-              {selectedProfile && profiles[selectedProfile]?.profileName}"
-              profile.
+              {`You are about to permanently delete the ${selectedProfile && profiles[selectedProfile]?.profileName} profile.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

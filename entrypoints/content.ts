@@ -44,7 +44,7 @@ function expandWorkingArea() {
   if (el) {
     el.removeAttribute("style");
     const body = document.querySelector("body");
-    body && (body.style.paddingBottom = "0px");
+    if (body) body.style.paddingBottom = "0px";
     return;
   }
   const submiteEl = document.querySelector('form[name="formsBaseForm"] > div');

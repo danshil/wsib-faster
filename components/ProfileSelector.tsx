@@ -1,4 +1,3 @@
-import React from "react";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
 import { Input } from "./ui/input";
 import {
@@ -69,7 +68,10 @@ export default function ProfileSelector({
           <FormItem>
             <FormLabel>Profile Name</FormLabel>
             <FormControl>
-              <Input placeholder={`Enter a unique name for this profile`} {...field} />
+              <Input
+                placeholder={`Enter a unique name for this profile`}
+                {...field}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -81,7 +83,10 @@ export default function ProfileSelector({
         render={({ field }) => (
           <FormItem>
             <FormControl>
-              <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
             </FormControl>
             <div>
               <FormLabel>Set as Default</FormLabel>
