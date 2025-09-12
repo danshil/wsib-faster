@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import OptionsPage from "@/components/OptionsPage.tsx";
+import OptionsPage from "@/components/SelectionPage";
 import "@/assets/tailwind.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 
