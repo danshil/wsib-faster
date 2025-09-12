@@ -23,7 +23,6 @@ Important Notes:
 * This extension does not store, log, or transmit any patient personal health information (PHI).
 * The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
 * The extension does not make any external network requests (no data leaves the browser).
-* The only interaction with patient information is a direct copy within the same page (e.g., taking a value from one field and entering it into another). This data is never retained once the page is closed.
 * Provider defaults (e.g., physician information) may be stored, but these are not considered PHI under PHIPA.
 
 
