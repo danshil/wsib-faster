@@ -1,4 +1,5 @@
 import type { Provider, Location, ProfileMap } from "@/assets/types";
+import { useFormContext } from "react-hook-form";
 import { Input } from "./ui/input";
 import {
   Select,
@@ -15,7 +16,6 @@ import {
   FormLabel,
   FormMessage,
 } from "./ui/form";
-import { useFormContext } from "react-hook-form";
 
 interface ProfileSelectorProviderProps {
   profileType: "provider";
@@ -42,7 +42,7 @@ export default function ProfileSelector({
   const { control } = useFormContext();
 
   return (
-    <div>
+    <>
       <FormItem>
         <FormLabel>Select {label}</FormLabel>
         <Select onValueChange={onSelectProfile} value={selectedProfile}>
@@ -88,12 +88,10 @@ export default function ProfileSelector({
                 onCheckedChange={field.onChange}
               />
             </FormControl>
-            <div>
               <FormLabel>Set as Default</FormLabel>
-            </div>
           </FormItem>
         )}
       />
-    </div>
+    </>
   );
 }

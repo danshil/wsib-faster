@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import SelectionPage from "@/components/SelectionPage";
 import "@/assets/tailwind.css";
+import SelectionPage from "@/components/SelectionPage";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

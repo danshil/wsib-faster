@@ -21,7 +21,7 @@ export default function ProviderFields() {
   const watchDesignation = watch("designation");
 
   return (
-    <div>
+    <>
       <FormField
         control={control}
         name="providerName"
@@ -101,6 +101,6 @@ export default function ProviderFields() {
           </FormItem>
         )}
       />
-    </div>
+    </>
   );
 }
