@@ -9,8 +9,9 @@
     "react-devtools": "react-devtools",
     "build": "wxt build",
     "zip": "wxt zip",
+    "prettier": "prettier --writev .",
     "lint": "eslint",
-    "compile": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
     "prepare": "wxt prepare",
     "test": "vitest",
     "update-deps": "npm update"

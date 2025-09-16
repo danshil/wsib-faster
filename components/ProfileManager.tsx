@@ -93,8 +93,8 @@ export default function ProfileManager<T extends Provider | Location>({
     setStatusMessage("");
   }
   useEffect(updateFormOnProfileChange, [
-    profiles,
     selectedProfile,
+    profiles,
     defaultProfile,
     reset,
   ]);
