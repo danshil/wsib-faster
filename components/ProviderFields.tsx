@@ -82,7 +82,12 @@ export default function ProviderFields() {
           <FormItem>
             <FormLabel>Invoice Number</FormLabel>
             <FormControl>
-              <Input type="text" inputMode="numeric" placeholder="e.g., 123456789" {...field} />
+              <Input
+                type="text"
+                inputMode="numeric"
+                placeholder="e.g., 123456789"
+                {...field}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

@@ -88,7 +88,7 @@ export default function ProfileSelector({
                 onCheckedChange={field.onChange}
               />
             </FormControl>
-              <FormLabel>Set as Default</FormLabel>
+            <FormLabel>Set as Default</FormLabel>
           </FormItem>
         )}
       />

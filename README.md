@@ -20,14 +20,15 @@ This Chrome extension is intended solely for personal use by the author. It is a
 
 Important Notes:
 
-* This extension does not store, log, or transmit any patient personal health information (PHI).
-* The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
-* The extension does not make any external network requests (no data leaves the browser).
-* Provider defaults (e.g., physician information) may be stored, but these are not considered PHI under PHIPA.
-
+- This extension does not store, log, or transmit any patient personal health information (PHI).
+- The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
+- The extension does not make any external network requests (no data leaves the browser).
+- Provider defaults (e.g., physician information) may be stored, but these are not considered PHI under PHIPA.
 
 ### Legal Notice
+
 This extension is provided “as is” without any warranty of any kind. Use is at your own risk. The author makes no claims that this software has been reviewed, certified, or approved under Ontario’s Personal Health Information Protection Act (PHIPA) or any other privacy or regulatory framework.
 
 ### Distribution
+
 This extension is not intended for distribution. It is an internal tool for private use by the author. Installing, sharing, or using this extension in a clinical setting without proper review and authorization may create legal or regulatory obligations under PHIPA or other privacy laws.
