@@ -45,14 +45,19 @@ export default function ProfileSelector({
     <>
       <FormItem>
         <FormLabel>Select {label}</FormLabel>
-        <Select onValueChange={onSelectProfile} value={selectedProfile}>
+        <Select
+          onValueChange={(value) => {
+            onSelectProfile(value === "__new__" ? "" : value);
+          }}
+          value={selectedProfile ?? "__new__"}
+        >
           <FormControl>
             <SelectTrigger>
               <SelectValue placeholder={`Select a ${label.toLowerCase()}`} />
             </SelectTrigger>
           </FormControl>
           <SelectContent>
-            <SelectItem value=" ">Create New</SelectItem>
+            <SelectItem value="__new__">Create New</SelectItem>
             {Object.values(profiles).map((profile) => (
               <SelectItem key={profile.profileName} value={profile.profileName}>
                 {profile.profileName}
