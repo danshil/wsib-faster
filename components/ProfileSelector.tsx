@@ -1,5 +1,4 @@
 import type { Provider, Location, ProfileMap } from "@/assets/types";
-import { useFormContext } from "react-hook-form";
 import { Input } from "./ui/input";
 import {
   Select,
@@ -39,7 +38,6 @@ export default function ProfileSelector({
   onSelectProfile,
   label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
-  const { control } = useFormContext();
 
   return (
     <>
@@ -49,7 +47,7 @@ export default function ProfileSelector({
           onValueChange={(value) => {
             onSelectProfile(value === "__new__" ? "" : value);
           }}
-          value={selectedProfile ?? "__new__"}
+          value={selectedProfile}
         >
           <FormControl>
             <SelectTrigger>
@@ -67,7 +65,6 @@ export default function ProfileSelector({
         </Select>
       </FormItem>
       <FormField
-        control={control}
         name="profileName"
         render={({ field }) => (
           <FormItem>
@@ -83,7 +80,6 @@ export default function ProfileSelector({
         )}
       />
       <FormField
-        control={control}
         name="isDefault"
         render={({ field }) => (
           <FormItem>

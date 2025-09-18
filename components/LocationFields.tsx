@@ -18,13 +18,12 @@ import {
 } from "./ui/select";
 
 export default function LocationFields() {
-  const { control, setValue } = useFormContext<Location>();
+  const { setValue } = useFormContext<Location>();
   const watchCountry = useWatch({ name: "country" });
 
   return (
     <div>
       <FormField
-        control={control}
         name="streetAddress"
         render={({ field }) => (
           <FormItem>
@@ -37,7 +36,6 @@ export default function LocationFields() {
         )}
       />
       <FormField
-        control={control}
         name="city"
         render={({ field }) => (
           <FormItem>
@@ -50,7 +48,6 @@ export default function LocationFields() {
         )}
       />
       <FormField
-        control={control}
         name="postalCode"
         render={({ field }) => (
           <FormItem>
@@ -65,7 +62,6 @@ export default function LocationFields() {
         )}
       />
       <FormField
-        control={control}
         name="country"
         render={({ field }) => (
           <FormItem>
@@ -79,7 +75,7 @@ export default function LocationFields() {
                     label: name,
                   })),
                 ]}
-                value={field.value ?? "__none__"}
+                value={field.value}
                 onChange={(value) => {
                   field.onChange(value === "__none__" ? "" : value);
                   setValue("province", "", { shouldValidate: true });
@@ -95,7 +91,6 @@ export default function LocationFields() {
       />
       {watchCountry === "CAN" && (
         <FormField
-          control={control}
           name="province"
           render={({ field }) => (
             <FormItem>
@@ -103,9 +98,9 @@ export default function LocationFields() {
               <Select
                 onValueChange={(value) => {
                   field.onChange(value === "__none__" ? "" : value);
-                  // setValue("province", "", { shouldValidate: true });
+                  setValue("province", "", { shouldValidate: true });
                 }}
-                value={field.value ?? "__none__"}
+                value={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -128,7 +123,6 @@ export default function LocationFields() {
       )}
       {watchCountry === "USA" && (
         <FormField
-          control={control}
           name="province"
           render={({ field }) => (
             <FormItem className="flex flex-col">
@@ -142,7 +136,7 @@ export default function LocationFields() {
                       label: name,
                     })),
                   ]}
-                  value={field.value ?? "__none__"}
+                  value={field.value}
                   onChange={(value) => {
                     field.onChange(value === "__none__" ? "" : value);
                   }}
@@ -157,7 +151,6 @@ export default function LocationFields() {
         />
       )}
       <FormField
-        control={control}
         name="phoneNumber"
         render={({ field }) => (
           <FormItem>
@@ -170,7 +163,6 @@ export default function LocationFields() {
         )}
       />
       <FormField
-        control={control}
         name="faxNumber"
         render={({ field }) => (
           <FormItem>

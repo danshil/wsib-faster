@@ -1,5 +1,5 @@
-import { useFormContext, useWatch } from "react-hook-form";
-import { Provider, DesignationOptions } from "@/assets/types";
+import { useWatch } from "react-hook-form";
+import { DesignationOptions } from "@/assets/types";
 import {
   FormControl,
   FormField,
@@ -17,13 +17,11 @@ import {
 } from "./ui/select";
 
 export default function ProviderFields() {
-  const { control } = useFormContext<Provider>();
   const watchDesignation = useWatch({ name: "designation" });
 
   return (
     <>
       <FormField
-        control={control}
         name="providerName"
         render={({ field }) => (
           <FormItem>
@@ -66,7 +64,6 @@ export default function ProviderFields() {
       />
       {watchDesignation === "Other" && (
         <FormField
-          control={control}
           name="otherDesignation"
           render={({ field }) => (
             <FormItem>
@@ -80,7 +77,6 @@ export default function ProviderFields() {
         />
       )}
       <FormField
-        control={control}
         name="invoiceNum"
         render={({ field }) => (
           <FormItem>
@@ -98,7 +94,6 @@ export default function ProviderFields() {
         )}
       />
       <FormField
-        control={control}
         name="hstNumber"
         render={({ field }) => (
           <FormItem>
