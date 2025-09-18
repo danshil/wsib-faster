@@ -59,7 +59,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
   } = props;
 
   const [profiles, setProfiles] = useState(initialProfiles);
-  const [selectedProfile, setSelectedProfileName] = useState(() => {
+  const [selectedProfileName, setSelectedProfileName] = useState(() => {
     if (
       initialSelectedProfileName &&
       initialProfiles[initialSelectedProfileName]
@@ -93,23 +93,16 @@ export default function ProfileManager(props: ProfileManagerProps) {
   const { handleSubmit, reset, formState } = form;
 
   function updateFormOnProfileChange() {
-    reset(selectedProfile ? profiles[selectedProfile] : defaultProfile);
-    setStatusMessage("");
+    reset(selectedProfileName ? profiles[selectedProfileName] : defaultProfile);
   }
   useEffect(updateFormOnProfileChange, [
-    selectedProfile,
+    selectedProfileName,
     profiles,
     defaultProfile,
     reset,
   ]);
 
-  async function selectProfile(
-    selectedName?: string,
-    newProfileData?: Provider | Location
-  ) {
-    if (newProfileData) {
-      reset(newProfileData);
-    }
+  async function selectProfile(selectedName?: string) {
     setSelectedProfileName(selectedName);
     try {
       if (selectedName) {
@@ -132,7 +125,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
   const handleSaveProfile = async (newProfile: Provider | Location) => {
     if (
-      selectedProfile !== newProfile.profileName &&
+      selectedProfileName !== newProfile.profileName &&
       profiles[newProfile.profileName]
     ) {
       setStatusMessage(
@@ -145,8 +138,8 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
     const updatedProfiles = { ...profiles };
 
-    if (selectedProfile && selectedProfile !== newProfile.profileName) {
-      delete updatedProfiles[selectedProfile];
+    if (selectedProfileName !== newProfile.profileName) {
+      delete updatedProfiles[selectedProfileName];
     }
 
     if (newProfile.isDefault) {
@@ -171,21 +164,21 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
     try {
       await profilesStorage.setValue(sortedProfiles);
-      setProfiles(sortedProfiles);
-      handleProfileSelect(newProfile.profileName, newProfile);
-
       setStatusMessage(
         `${capitalizedProfileType} "${newProfile.profileName}" saved successfully!`
       );
-      setTimeout(() => setStatusMessage(""), 3000);
     } catch (error) {
       console.error(`Error saving ${profileType}:`, error);
       setStatusMessage(`Failed to save ${profileType} profile.`);
+    } finally {
+      setProfiles(sortedProfiles);
+      handleProfileSelect(newProfile.profileName);
+      setTimeout(() => setStatusMessage(""), 3000);
     }
   };
 
   const handleDeleteProfile = () => {
-    if (!selectedProfile || !profiles[selectedProfile]) {
+    if (!selectedProfileName || !profiles[selectedProfileName]) {
       setStatusMessage(`Please select a ${profileType} to delete.`);
       return;
     }
@@ -193,40 +186,37 @@ export default function ProfileManager(props: ProfileManagerProps) {
   };
 
   const handleConfirmDelete = useCallback(async () => {
-    if (!selectedProfile || !profiles[selectedProfile]) return;
+    if (!selectedProfileName || !profiles[selectedProfileName]) return;
 
     setStatusMessage("Deleting...");
 
-    const deletedName = profiles[selectedProfile].profileName;
+    const deletedName = profiles[selectedProfileName].profileName;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { [selectedProfile]: _, ...remainingProfiles } = profiles;
+    const { [selectedProfileName]: _, ...remainingProfiles } = profiles;
 
     try {
       await profilesStorage.setValue(remainingProfiles);
-      setProfiles(remainingProfiles);
-      handleProfileSelect();
-
       setStatusMessage(
         `${capitalizedProfileType} "${deletedName}" deleted successfully!`
       );
-      setTimeout(() => setStatusMessage(""), 3000);
     } catch (error) {
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
       setStatusMessage(`Failed to delete ${capitalizedProfileType} profile.`);
     } finally {
+      setProfiles(remainingProfiles);
+      handleProfileSelect();
+      setTimeout(() => setStatusMessage(""), 3000);
       setIsDeleteDialogOpen(false);
     }
   }, [
-    selectedProfile,
+    selectedProfileName,
     profiles,
     profilesStorage,
     capitalizedProfileType,
     handleProfileSelect,
   ]);
 
-  const onSubmit = handleSubmit((data) =>
-    handleSaveProfile(data as Provider | Location)
-  );
+  const onSubmit = handleSubmit((data) => handleSaveProfile(data));
 
   return (
     <Card>
@@ -242,7 +232,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
               <ProfileSelector
                 profileType={"provider"}
                 profiles={profiles as ProfileMap<Provider>}
-                selectedProfile={selectedProfile}
+                selectedProfile={selectedProfileName}
                 onSelectProfile={handleProfileSelect}
                 label={capitalizedProfileType}
               />
@@ -250,7 +240,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
               <ProfileSelector
                 profileType="location"
                 profiles={profiles as ProfileMap<Location>}
-                selectedProfile={selectedProfile}
+                selectedProfile={selectedProfileName}
                 onSelectProfile={handleProfileSelect}
                 label={capitalizedProfileType}
               />
@@ -260,7 +250,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
           <CardFooter>
             <div className="grid w-full grid-cols-2 gap-4">
               <Button type="submit" disabled={formState.isSubmitting}>
-                {!selectedProfile
+                {!selectedProfileName
                   ? `Save New ${capitalizedProfileType}`
                   : `Update ${capitalizedProfileType}`}
               </Button>
@@ -268,7 +258,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
                 variant="destructive"
                 type="button"
                 onClick={handleDeleteProfile}
-                disabled={!selectedProfile || formState.isSubmitting}
+                disabled={!selectedProfileName || formState.isSubmitting}
               >
                 Delete {capitalizedProfileType}
               </Button>
@@ -285,7 +275,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              {`You are about to permanently delete the ${selectedProfile && profiles[selectedProfile]?.profileName} profile.`}
+              {`You are about to permanently delete the ${selectedProfileName && profiles[selectedProfileName]?.profileName} profile.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
