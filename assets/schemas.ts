@@ -18,60 +18,40 @@ export const BaseProfileSchema = z.object({
   isDefault: z.boolean().default(false),
 });
 
-export const ProviderSchema = z
-  .object({
-    ...BaseProfileSchema.shape,
-    providerName: z.string().optional(),
-    designation: z
-      .enum(Object.keys(DesignationOptions) as DesignationKey[])
-      .optional()
-      .or(z.literal(" ").transform(() => undefined)),
-    otherDesignation: z.string().optional(),
-    invoiceNum: z
-      .string()
-      .regex(/^\d{9}$/, {
-        error:
-          "Invoice must be nine digits and can only contain numbers, e.g. 123456789",
-      })
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
-    hstNumber: z
-      .string()
-      .regex(/^\d{9}RT\d{4}$/, {
-        error: "HST number must be in the format 123456789RT1234",
-      })
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
-  })
-  .superRefine((data, ctx) => {
-    if (
-      data.designation === "Other" &&
-      (!data.otherDesignation || data.otherDesignation.trim() === "")
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        error: "Please specify the designation",
-        path: ["otherDesignation"],
-      });
-    }
-  });
+export const ProviderSchema = z.object({
+  ...BaseProfileSchema.shape,
+  providerName: z.string(),
+  designation: z
+    .enum(Object.keys(DesignationOptions) as DesignationKey[])
+    .or(z.literal("")),
+  otherDesignation: z.string().optional(),
+  invoiceNum: z
+    .string()
+    .regex(/^\d{9}$/, {
+      error:
+        "Invoice must be nine digits and can only contain numbers, e.g. 123456789",
+    })
+    .or(z.literal("")),
+  hstNumber: z
+    .string()
+    .regex(/^(\d{9}RT\d{4}|)$/, {
+      error: "HST number must be in the format 123456789RT1234",
+    })
+    .or(z.literal("")),
+});
 
 export const LocationSchema = z
   .object({
     ...BaseProfileSchema.shape,
-    streetAddress: z.string().optional(),
-    city: z.string().optional(),
-    postalCode: z.string().optional(),
-    country: z
-      .enum(Object.keys(CountryData) as CountryKey[])
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
+    streetAddress: z.string(),
+    city: z.string(),
+    postalCode: z.string(),
+    country: z.enum(Object.keys(CountryData) as CountryKey[]).or(z.literal("")),
     province: z
       .enum(Object.keys(SubnationalRegion) as SubnationalRegionKey[])
-      .optional()
-      .or(z.literal(" ").transform(() => undefined)),
-    phoneNumber: z.string().optional(),
-    faxNumber: z.string().optional(),
+      .or(z.literal("")),
+    phoneNumber: z.string(),
+    faxNumber: z.string(),
   })
   .superRefine((data, ctx) => {
     if (data.postalCode && data.postalCode.length > 0) {
@@ -109,3 +89,8 @@ export const LocationSchema = z
       }
     }
   });
+
+export const DiscriminatedUnion = z.discriminatedUnion("type", [
+  LocationSchema,
+  ProviderSchema,
+]);

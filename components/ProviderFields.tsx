@@ -1,4 +1,4 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { Provider, DesignationOptions } from "@/assets/types";
 import {
   FormControl,
@@ -17,8 +17,8 @@ import {
 } from "./ui/select";
 
 export default function ProviderFields() {
-  const { control, watch } = useFormContext<Provider>();
-  const watchDesignation = watch("designation");
+  const { control } = useFormContext<Provider>();
+  const watchDesignation = useWatch({ name: "designation" });
 
   return (
     <>
@@ -36,19 +36,23 @@ export default function ProviderFields() {
         )}
       />
       <FormField
-        control={control}
         name="designation"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Designation</FormLabel>
-            <Select onValueChange={field.onChange} value={field.value}>
+            <Select
+              onValueChange={(value) => {
+                field.onChange(value === "__none__" ? "" : value);
+              }}
+              value={field.value}
+            >
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Select a designation" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value=" ">&#8203;</SelectItem>
+                <SelectItem value="__none__">&#8203;</SelectItem>
                 {Object.entries(DesignationOptions).map(([key, value]) => (
                   <SelectItem key={key} value={key}>
                     {value}

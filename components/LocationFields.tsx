@@ -1,4 +1,4 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { Location, ProvinceData, StateData, CountryData } from "@/assets/types";
 import { Combobox } from "./ui/combobox";
 import {
@@ -18,8 +18,8 @@ import {
 } from "./ui/select";
 
 export default function LocationFields() {
-  const { control, watch, setValue } = useFormContext<Location>();
-  const watchCountry = watch("country");
+  const { control, setValue } = useFormContext<Location>();
+  const watchCountry = useWatch({ name: "country" });
 
   return (
     <div>
@@ -54,7 +54,9 @@ export default function LocationFields() {
         name="postalCode"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Postal/Zip Code</FormLabel>
+            <FormLabel>
+              {watchCountry === "USA" ? "Zip Code" : "Poastal Code"}
+            </FormLabel>
             <FormControl>
               <Input {...field} />
             </FormControl>
@@ -71,16 +73,16 @@ export default function LocationFields() {
             <FormControl>
               <Combobox
                 options={[
-                  { value: "", label: "(None)" },
+                  { value: "__none__", label: "(None)" },
                   ...Object.entries(CountryData).map(([code, name]) => ({
                     value: code,
                     label: name,
                   })),
                 ]}
-                value={field.value}
+                value={field.value ?? "__none__"}
                 onChange={(value) => {
-                  field.onChange(value);
-                  setValue("province", undefined, { shouldValidate: true });
+                  field.onChange(value === "__none__" ? "" : value);
+                  setValue("province", "", { shouldValidate: true });
                 }}
                 placeholder="Select a country"
                 searchPlaceholder="Search countries..."
@@ -98,14 +100,20 @@ export default function LocationFields() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Province</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select
+                onValueChange={(value) => {
+                  field.onChange(value === "__none__" ? "" : value);
+                  // setValue("province", "", { shouldValidate: true });
+                }}
+                value={field.value ?? "__none__"}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a province" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value=" ">&#8203;</SelectItem>
+                  <SelectItem value="__none__">&#8203;</SelectItem>
                   {Object.entries(ProvinceData).map(([code, name]) => (
                     <SelectItem key={code} value={code}>
                       {name}
@@ -128,14 +136,16 @@ export default function LocationFields() {
               <FormControl>
                 <Combobox
                   options={[
-                    { value: " ", label: "(None)" },
+                    { value: "__none__", label: "(None)" },
                     ...Object.entries(StateData).map(([code, name]) => ({
                       value: code,
                       label: name,
                     })),
                   ]}
-                  value={field.value}
-                  onChange={field.onChange}
+                  value={field.value ?? "__none__"}
+                  onChange={(value) => {
+                    field.onChange(value === "__none__" ? "" : value);
+                  }}
                   placeholder="Select a state"
                   searchPlaceholder="Search states..."
                   emptyText="No state found."
