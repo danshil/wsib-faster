@@ -15,11 +15,12 @@ const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
 export const BaseProfileSchema = z.object({
   profileName: z.string().min(1, { error: "This field is required" }),
-  isDefault: z.boolean().default(false),
+  isDefault: z.boolean(),
 });
 
 export const ProviderSchema = z.object({
   ...BaseProfileSchema.shape,
+  type: z.literal("provider"),
   providerName: z.string(),
   designation: z
     .enum(Object.keys(DesignationOptions) as DesignationKey[])
@@ -43,6 +44,7 @@ export const ProviderSchema = z.object({
 export const LocationSchema = z
   .object({
     ...BaseProfileSchema.shape,
+    type: z.literal("location"),
     streetAddress: z.string(),
     city: z.string(),
     postalCode: z.string(),
@@ -89,8 +91,3 @@ export const LocationSchema = z
       }
     }
   });
-
-export const DiscriminatedUnion = z.discriminatedUnion("type", [
-  LocationSchema,
-  ProviderSchema,
-]);

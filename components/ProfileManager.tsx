@@ -26,32 +26,38 @@ import {
 } from "./ui/card";
 import { Form } from "./ui/form";
 
-interface ProviderProfileManagerProps<T extends Provider> {
+interface ProviderProfileManagerProps {
   profileType: "provider";
-  initialProfiles: ProfileMap<T>;
+  initialProfiles: ProfileMap<Provider>;
   initialSelectedProfileName?: string;
-  defaultProfile: DefaultValues<T>;
+  defaultProfile: DefaultValues<Provider>;
   schema: typeof ProviderSchema;
   children: React.ReactNode;
 }
 
-interface LocationProfileManagerProps<T extends Location> {
+interface LocationProfileManagerProps {
   profileType: "location";
-  initialProfiles: ProfileMap<T>;
+  initialProfiles: ProfileMap<Location>;
   initialSelectedProfileName?: string;
-  defaultProfile: DefaultValues<T>;
+  defaultProfile: DefaultValues<Location>;
   schema: typeof LocationSchema;
   children: React.ReactNode;
 }
 
-export default function ProfileManager<T extends Provider | Location>({
-  profileType,
-  initialProfiles,
-  initialSelectedProfileName,
-  defaultProfile,
-  schema,
-  children,
-}: ProviderProfileManagerProps<T> | LocationProfileManagerProps<T>) {
+type ProfileManagerProps =
+  | ProviderProfileManagerProps
+  | LocationProfileManagerProps;
+
+export default function ProfileManager(props: ProfileManagerProps) {
+  const {
+    profileType,
+    initialProfiles,
+    initialSelectedProfileName,
+    defaultProfile,
+    schema,
+    children,
+  } = props;
+
   const [profiles, setProfiles] = useState(initialProfiles);
   const [selectedProfile, setSelectedProfileName] = useState(() => {
     if (
@@ -66,8 +72,7 @@ export default function ProfileManager<T extends Provider | Location>({
   const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const capitalizedProfileType =
-    capitalizeFirstLetter(profileType) || profileType;
+  const capitalizedProfileType = capitalizeFirstLetter(profileType);
 
   const { profilesStorage, lastProfileNameStorage } = useMemo(() => {
     const isProvider = profileType === "provider";
@@ -81,7 +86,7 @@ export default function ProfileManager<T extends Provider | Location>({
     };
   }, [profileType]);
 
-  const form = useForm({
+  const form = useForm<Provider | Location>({
     resolver: zodResolver(schema),
     defaultValues: defaultProfile,
   });
@@ -99,7 +104,10 @@ export default function ProfileManager<T extends Provider | Location>({
     reset,
   ]);
 
-  async function selectProfile(selectedName?: string, newProfileData?: T) {
+  async function selectProfile(
+    selectedName?: string,
+    newProfileData?: Provider | Location
+  ) {
     if (newProfileData) {
       reset(newProfileData);
     }
@@ -123,7 +131,7 @@ export default function ProfileManager<T extends Provider | Location>({
     reset,
   ]);
 
-  const handleSaveProfile = async (newProfile: T) => {
+  const handleSaveProfile = async (newProfile: Provider | Location) => {
     if (
       selectedProfile !== newProfile.profileName &&
       profiles[newProfile.profileName]
@@ -154,13 +162,16 @@ export default function ProfileManager<T extends Provider | Location>({
       a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
     );
 
-    const sortedProfiles = sortedProfileKeys.reduce((acc, key) => {
-      acc[key] = updatedProfiles[key];
-      return acc;
-    }, {} as ProfileMap<T>);
+    const sortedProfiles = sortedProfileKeys.reduce(
+      (acc, key) => {
+        acc[key] = updatedProfiles[key];
+        return acc;
+      },
+      {} as typeof updatedProfiles
+    );
 
     try {
-      await profilesStorage.setValue(sortedProfiles);
+      await profilesStorage.setValue(sortedProfiles as any);
       setProfiles(sortedProfiles);
       handleProfileSelect(newProfile.profileName, newProfile);
 
@@ -192,7 +203,7 @@ export default function ProfileManager<T extends Provider | Location>({
     const { [selectedProfile]: _, ...remainingProfiles } = profiles;
 
     try {
-      await profilesStorage.setValue(remainingProfiles);
+      await profilesStorage.setValue(remainingProfiles as any);
       setProfiles(remainingProfiles);
       handleProfileSelect();
 
@@ -214,7 +225,9 @@ export default function ProfileManager<T extends Provider | Location>({
     handleProfileSelect,
   ]);
 
-  const onSubmit = handleSubmit((data) => handleSaveProfile(data as T));
+  const onSubmit = handleSubmit((data) =>
+    handleSaveProfile(data as Provider | Location)
+  );
 
   return (
     <Card>
@@ -226,13 +239,23 @@ export default function ProfileManager<T extends Provider | Location>({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ProfileSelector
-              profileType={profileType}
-              profiles={profiles}
-              selectedProfile={selectedProfile}
-              onSelectProfile={handleProfileSelect}
-              label={capitalizedProfileType}
-            />
+            {profileType === "provider" ? (
+              <ProfileSelector
+                profileType={"provider"}
+                profiles={profiles as ProfileMap<Provider>}
+                selectedProfile={selectedProfile}
+                onSelectProfile={handleProfileSelect}
+                label={capitalizedProfileType}
+              />
+            ) : (
+              <ProfileSelector
+                profileType="location"
+                profiles={profiles as ProfileMap<Location>}
+                selectedProfile={selectedProfile}
+                onSelectProfile={handleProfileSelect}
+                label={capitalizedProfileType}
+              />
+            )}
             {children}
           </CardContent>
           <CardFooter>

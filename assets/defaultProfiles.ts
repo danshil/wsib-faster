@@ -2,6 +2,7 @@ import type { Location, Provider } from "./types";
 import type { DefaultValues } from "react-hook-form";
 
 export const defaultProvider: DefaultValues<Provider> = {
+  type: "provider",
   profileName: import.meta.env.WXT_PROFILE_NAME_PROVIDER || "",
   providerName: import.meta.env.WXT_PROVIDER || "",
   designation: import.meta.env.WXT_DESIGNATION || "",
@@ -11,6 +12,7 @@ export const defaultProvider: DefaultValues<Provider> = {
 };
 
 export const defaultLocation: DefaultValues<Location> = {
+  type: "location",
   profileName: import.meta.env.WXT_PROFILE_NAME_LOCATION || "",
   streetAddress: import.meta.env.WXT_STREET || "",
   city: import.meta.env.WXT_CITY || "",

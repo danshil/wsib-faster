@@ -3,7 +3,7 @@ import { LocationSchema, ProviderSchema } from "./schemas";
 
 export type Location = z.infer<typeof LocationSchema>;
 export type Provider = z.infer<typeof ProviderSchema>;
-export type ProfileMap<T extends Location | Provider> = Record<string, T>;
+export type ProfileMap<T> = Record<string, T>;
 
 export const DesignationOptions = {
   Physician: "Physician",
