@@ -14,7 +14,7 @@ const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
 export const BaseProfileSchema = z.object({
-  profileName: z.string().min(1, { error: "This field is required" }),
+  profileName: z.string().min(1, { message: "This field is required" }),
   isDefault: z.boolean(),
 });
 
@@ -29,14 +29,14 @@ export const ProviderSchema = z.object({
   invoiceNum: z
     .string()
     .regex(/^\d{9}$/, {
-      error:
+      message:
         "Invoice must be nine digits and can only contain numbers, e.g. 123456789",
     })
     .or(z.literal("")),
   hstNumber: z
     .string()
     .regex(/^(\d{9}RT\d{4}|)$/, {
-      error: "HST number must be in the format 123456789RT1234",
+      message: "HST number must be in the format 123456789RT1234",
     })
     .or(z.literal("")),
 });
@@ -63,14 +63,14 @@ export const LocationSchema = z
       ) {
         ctx.addIssue({
           code: "custom",
-          error: "Invalid Canadian Postal Code (e.g., A1A 1A1)",
+          message: "Invalid Canadian postal code (e.g., A1A 1A1)",
           path: ["postalCode"],
         });
       }
       if (data.country === "USA" && !usZipCodeRegex.test(data.postalCode)) {
         ctx.addIssue({
           code: "custom",
-          error: "Invalid US ZIP Code (e.g., 12345 or 12345-6789)",
+          message: "Invalid US ZIP code (e.g., 12345 or 12345-6789)",
           path: ["postalCode"],
         });
       }
@@ -79,13 +79,13 @@ export const LocationSchema = z
       if (data.country === "CAN" && !(data.province in ProvinceData)) {
         ctx.addIssue({
           code: "custom",
-          error: "Not a valid province for Canada",
+          message: "Not a valid province for Canada",
           path: ["province"],
         });
       } else if (data.country === "USA" && !(data.province in StateData)) {
         ctx.addIssue({
           code: "custom",
-          error: "Not a valid state for the USA",
+          message: "Not a valid state for the USA",
           path: ["province"],
         });
       }
