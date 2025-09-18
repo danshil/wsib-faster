@@ -63,11 +63,35 @@ export const dateFields = [
 export const storageConfig = {
   savedProviders: storage.defineItem<ProfileMap<Provider>>(
     "local:savedProviders",
-    { fallback: {} }
+    {
+      fallback: {},
+      version: 2,
+      migrations: {
+        2: (oldProviders: ProfileMap<Provider>): ProfileMap<Provider> => {
+          const newProviders: ProfileMap<Provider> = {};
+          for (const key in oldProviders) {
+            newProviders[key] = { ...oldProviders[key], type: "provider" };
+          }
+          return newProviders;
+        },
+      },
+    }
   ),
   savedLocations: storage.defineItem<ProfileMap<Location>>(
     "local:savedLocations",
-    { fallback: {} }
+    {
+      fallback: {},
+      version: 2,
+      migrations: {
+        2: (oldLocations: ProfileMap<Location>): ProfileMap<Location> => {
+          const newLocations: ProfileMap<Location> = {};
+          for (const key in oldLocations) {
+            newLocations[key] = { ...oldLocations[key], type: "location" };
+          }
+          return newLocations;
+        },
+      },
+    }
   ),
   lastProviderName: storage.defineItem<string | undefined>(
     "session:lastProviderName",

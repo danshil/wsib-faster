@@ -74,17 +74,16 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
   const capitalizedProfileType = capitalizeFirstLetter(profileType);
 
-  const { profilesStorage, lastProfileNameStorage } = useMemo(() => {
-    const isProvider = profileType === "provider";
-    return {
-      profilesStorage: isProvider
-        ? storageConfig.savedProviders
-        : storageConfig.savedLocations,
-      lastProfileNameStorage: isProvider
-        ? storageConfig.lastProviderName
-        : storageConfig.lastLocationName,
-    };
-  }, [profileType]);
+  const profilesStorage: WxtStorageItem<
+    ProfileMap<Provider | Location>,
+    Record<string, unknown>
+  > = profileType === "provider"
+    ? storageConfig.savedProviders
+    : storageConfig.savedLocations;
+  const lastProfileNameStorage =
+    profileType === "provider"
+      ? storageConfig.lastProviderName
+      : storageConfig.lastLocationName;
 
   const form = useForm<Provider | Location>({
     resolver: zodResolver(schema),
@@ -171,7 +170,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
     );
 
     try {
-      await profilesStorage.setValue(sortedProfiles as any);
+      await profilesStorage.setValue(sortedProfiles);
       setProfiles(sortedProfiles);
       handleProfileSelect(newProfile.profileName, newProfile);
 
@@ -203,7 +202,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
     const { [selectedProfile]: _, ...remainingProfiles } = profiles;
 
     try {
-      await profilesStorage.setValue(remainingProfiles as any);
+      await profilesStorage.setValue(remainingProfiles);
       setProfiles(remainingProfiles);
       handleProfileSelect();
 
