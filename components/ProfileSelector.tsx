@@ -38,7 +38,6 @@ export default function ProfileSelector({
   onSelectProfile,
   label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
-
   return (
     <>
       <FormItem>
@@ -83,13 +82,13 @@ export default function ProfileSelector({
         name="isDefault"
         render={({ field }) => (
           <FormItem>
+            <FormLabel>Set as Default</FormLabel>
             <FormControl>
               <Checkbox
                 checked={field.value}
                 onCheckedChange={field.onChange}
               />
             </FormControl>
-            <FormLabel>Set as Default</FormLabel>
           </FormItem>
         )}
       />

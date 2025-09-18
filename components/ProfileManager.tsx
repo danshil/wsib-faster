@@ -259,7 +259,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
             {children}
           </CardContent>
           <CardFooter>
-            <div>
+            <div className="grid w-full grid-cols-2 gap-4">
               <Button type="submit" disabled={formState.isSubmitting}>
                 {!selectedProfile
                   ? `Save New ${capitalizedProfileType}`

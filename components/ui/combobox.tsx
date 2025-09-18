@@ -49,10 +49,10 @@ export function Combobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn("w-full justify-between font-normal", className)}
+          className={cn("justify-between font-normal", className)}
         >
           {selectedOption ? selectedOption.label : placeholder}
-          <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDownIcon className="opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -71,9 +71,7 @@ export function Combobox({
                   }}
                 >
                   <CheckIcon
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === option.value ? "opacity-100" : "opacity-0"
+                    className={cn(value === option.value ? "opacity-100" : "opacity-0"
                     )}
                   />
                   {option.label}

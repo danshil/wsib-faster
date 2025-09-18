@@ -52,7 +52,7 @@ export default function LocationFields() {
         render={({ field }) => (
           <FormItem>
             <FormLabel>
-              {watchCountry === "USA" ? "Zip Code" : "Poastal Code"}
+              {watchCountry === "USA" ? "Zip Code" : "Postal Code"}
             </FormLabel>
             <FormControl>
               <Input {...field} />
@@ -98,7 +98,6 @@ export default function LocationFields() {
               <Select
                 onValueChange={(value) => {
                   field.onChange(value === "__none__" ? "" : value);
-                  setValue("province", "", { shouldValidate: true });
                 }}
                 value={field.value}
               >
@@ -125,7 +124,7 @@ export default function LocationFields() {
         <FormField
           name="province"
           render={({ field }) => (
-            <FormItem className="flex flex-col">
+            <FormItem>
               <FormLabel>State</FormLabel>
               <FormControl>
                 <Combobox
