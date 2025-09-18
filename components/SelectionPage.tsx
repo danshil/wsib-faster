@@ -91,7 +91,7 @@ export default function OptionsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ProfileManager<Provider>
+            <ProfileManager
               profileType="provider"
               schema={ProviderSchema}
               initialProfiles={savedProviders}
@@ -100,8 +100,7 @@ export default function OptionsPage() {
             >
               <ProviderFields />
             </ProfileManager>
-
-            <ProfileManager<Location>
+            <ProfileManager
               profileType="location"
               schema={LocationSchema}
               initialProfiles={savedLocations}
