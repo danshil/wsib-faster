@@ -8,6 +8,7 @@
     "dev": "wxt",
     "react-devtools": "react-devtools",
     "build": "wxt build",
+    "check": "npm run prettier && npm run lint && npm run type-check",
     "zip": "wxt zip",
     "prettier": "prettier --write .",
     "lint": "eslint",
