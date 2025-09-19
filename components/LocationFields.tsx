@@ -75,7 +75,7 @@ export default function LocationFields() {
                     label: name,
                   })),
                 ]}
-                value={field.value}
+                value={field.value ?? "__none__"}
                 onChange={(value) => {
                   field.onChange(value === "__none__" ? "" : value);
                   setValue("province", "", { shouldValidate: true });
@@ -99,7 +99,7 @@ export default function LocationFields() {
                 onValueChange={(value) => {
                   field.onChange(value === "__none__" ? "" : value);
                 }}
-                value={field.value}
+                value={field.value ?? "__none__"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -135,10 +135,10 @@ export default function LocationFields() {
                       label: name,
                     })),
                   ]}
-                  value={field.value}
                   onChange={(value) => {
                     field.onChange(value === "__none__" ? "" : value);
                   }}
+                  value={field.value ?? "__none__"}
                   placeholder="Select a state"
                   searchPlaceholder="Search states..."
                   emptyText="No state found."

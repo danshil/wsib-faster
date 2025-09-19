@@ -46,7 +46,7 @@ export default function ProfileSelector({
           onValueChange={(value) => {
             onSelectProfile(value === "__new__" ? "" : value);
           }}
-          value={selectedProfile}
+          value={selectedProfile ?? "__new__"}
         >
           <FormControl>
             <SelectTrigger>

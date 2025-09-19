@@ -1,4 +1,4 @@
-import { useWatch } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { DesignationOptions } from "@/assets/types";
 import {
   FormControl,
@@ -17,6 +17,7 @@ import {
 } from "./ui/select";
 
 export default function ProviderFields() {
+  const { setValue } = useFormContext();
   const watchDesignation = useWatch({ name: "designation" });
 
   return (
@@ -41,8 +42,9 @@ export default function ProviderFields() {
             <Select
               onValueChange={(value) => {
                 field.onChange(value === "__none__" ? "" : value);
+                setValue("otherDesignation", "", { shouldValidate: true });
               }}
-              value={field.value}
+              value={field.value ?? "__none__"}
             >
               <FormControl>
                 <SelectTrigger>
