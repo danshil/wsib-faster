@@ -120,7 +120,6 @@ export default function ProfileManager(props: ProfileManagerProps) {
   const handleProfileSelect = useCallback(selectProfile, [
     lastProfileNameStorage,
     profileType,
-    reset,
   ]);
 
   const handleSaveProfile = async (newProfile: Provider | Location) => {
