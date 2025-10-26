@@ -222,7 +222,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
       <Form {...form}>
         <form onSubmit={onSubmit}>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle className="text-lg select-none">
               {capitalizedProfileType} Profiles
             </CardTitle>
           </CardHeader>

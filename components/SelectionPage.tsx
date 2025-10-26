@@ -80,14 +80,15 @@ export default function OptionsPage() {
   } else if (isLoading === LoadState.Loaded) {
     return (
       <div>
-        <div className="absolute top-2 right-2">
+          <div className="absolute right-2 top-2">
           <ModeToggle />
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Profile Select</CardTitle>
-            <CardDescription>
-              Manage your provider and location profiles for quick form filling.
+              <CardTitle className="text-xl select-none">Profile Select</CardTitle>
+              <CardDescription className="select-none">
+                Manage your provider and location profiles for quick form
+                filling.
             </CardDescription>
           </CardHeader>
           <CardContent>
