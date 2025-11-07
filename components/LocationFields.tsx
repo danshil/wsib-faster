@@ -22,7 +22,7 @@ export default function LocationFields() {
   const watchCountry = useWatch({ name: "country" });
 
   return (
-    <div>
+    <div className="lh:space-y-3">
       <FormField
         name="streetAddress"
         render={({ field }) => (

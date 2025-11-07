@@ -21,7 +21,7 @@ export default function ProviderFields() {
   const watchDesignation = useWatch({ name: "designation" });
 
   return (
-    <>
+    <div className="lh:space-y-3">
       <FormField
         name="providerName"
         render={({ field }) => (
@@ -107,6 +107,6 @@ export default function ProviderFields() {
           </FormItem>
         )}
       />
-    </>
+    </div>
   );
 }

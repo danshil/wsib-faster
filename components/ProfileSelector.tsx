@@ -39,7 +39,7 @@ export default function ProfileSelector({
   label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
   return (
-    <>
+    <div className="lh:space-y-3">
       <FormItem>
         <FormLabel>Select {label}</FormLabel>
         <Select
@@ -92,6 +92,6 @@ export default function ProfileSelector({
           </FormItem>
         )}
       />
-    </>
+    </div>
   );
 }

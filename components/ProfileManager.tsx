@@ -227,24 +227,26 @@ export default function ProfileManager(props: ProfileManagerProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {profileType === "provider" ? (
-              <ProfileSelector
-                profileType={"provider"}
-                profiles={profiles as ProfileMap<Provider>}
-                selectedProfile={selectedProfileName}
-                onSelectProfile={handleProfileSelect}
-                label={capitalizedProfileType}
-              />
-            ) : (
-              <ProfileSelector
-                profileType="location"
-                profiles={profiles as ProfileMap<Location>}
-                selectedProfile={selectedProfileName}
-                onSelectProfile={handleProfileSelect}
-                label={capitalizedProfileType}
-              />
-            )}
-            {children}
+            <div className="lh:space-y-6">
+              {profileType === "provider" ? (
+                <ProfileSelector
+                  profileType={"provider"}
+                  profiles={profiles as ProfileMap<Provider>}
+                  selectedProfile={selectedProfileName}
+                  onSelectProfile={handleProfileSelect}
+                  label={capitalizedProfileType}
+                />
+              ) : (
+                <ProfileSelector
+                  profileType="location"
+                  profiles={profiles as ProfileMap<Location>}
+                  selectedProfile={selectedProfileName}
+                  onSelectProfile={handleProfileSelect}
+                  label={capitalizedProfileType}
+                />
+              )}
+              {children}
+            </div>
           </CardContent>
           <CardFooter>
             <div className="grid w-full grid-cols-2 gap-4">

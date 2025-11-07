@@ -122,6 +122,8 @@
   }
 }
 
+@custom-variant lh (@media (min-height: 790px));
+
 @theme {
   --spacing: 0.25rem;
   --breakpoint-sm: 40rem;
