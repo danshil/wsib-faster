@@ -17,6 +17,7 @@ import {
 } from "./ui/card";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
+import { ErrorBoundary } from "react-error-boundary";
 
 export default function OptionsPage() {
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
@@ -29,7 +30,7 @@ export default function OptionsPage() {
   const [lastLocationName, setLastLocationName] = useState<string>();
 
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState<Error>();
 
   useEffect(() => {
     /**
@@ -79,7 +80,7 @@ export default function OptionsPage() {
     );
   } else if (isLoading === LoadState.Loaded) {
     return (
-      <div>
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
         <div className="lh:top-4 lh:right-4 absolute top-2 right-2">
           <ModeToggle />
         </div>
@@ -113,47 +114,56 @@ export default function OptionsPage() {
             </ProfileManager>
           </CardContent>
         </Card>
-      </div>
+      </ErrorBoundary>
     );
   } else {
-    const issueUrl = error
-      ? constructGithubIssueUrl(error)
-      : "https://github.com/danshil/wsib-faster";
-
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="w-4/5 max-w-md">
-          <Alert variant="destructive">
-            <ServerCrash className="h-4 w-4" />
-            <AlertTitle className="select-none">
-              Error Loading Profiles
-            </AlertTitle>
-            <AlertDescription className="select-none">
-              <p>An error occurred{error && ` ${error.message}`}</p>
-              <p>
-                Please let me know about this error by creating a GitHub issue:
-                {" 🔗"}
-                <a
-                  href={issueUrl}
-                  target="_blank"
-                  title={issueUrl}
-                  rel="noopener noreferrer"
-                  className="text-destructive-foreground underline"
-                >
-                  Create GitHub Issue
-                </a>
-              </p>
-            </AlertDescription>
-          </Alert>
-        </div>
-      </div>
-    );
+    return ErrorFallback({ error });
   }
 }
 
-function constructGithubIssueUrl(error: Error) {
-  const GITHUB_REPO_URL = "https://github.com/danshil/wsib-faster";
+function ErrorFallback({ error }: { error?: Error }) {
+  const issueUrl = constructGithubIssueUrl(error);
+
+  return (
+    <div className="flex h-screen items-center justify-center">
+      <div className="w-4/5 max-w-md">
+        <Alert variant="destructive">
+          <ServerCrash className="h-4 w-4" />
+          <AlertTitle className="select-none">
+            Error Loading Profiles
+          </AlertTitle>
+          <AlertDescription className="select-none">
+            <p>An error occurred{error && `: ${error.message}`}</p>
+            <p>
+              Please let me know about this error by creating a GitHub issue:
+              {" 🔗"}
+              <a
+                href={issueUrl}
+                target="_blank"
+                title={issueUrl}
+                rel="noopener noreferrer"
+                className="text-destructive-foreground underline"
+              >
+                Create GitHub Issue
+              </a>
+            </p>
+          </AlertDescription>
+        </Alert>
+      </div>
+    </div>
+  );
+}
+
+function constructGithubIssueUrl(error?: Error) {
+  const GITHUB_REPO_URL = "https://github.com/danshil/wsib-faster/";
   const issueTitle = `UI Error: Error Loading Profiles`;
+
+  if (!error) {
+    return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(
+      issueTitle
+    )}&labels=bug`;
+  }
+
   const issueBody = `
 Hello, I encountered an error on the options page.
 
@@ -168,7 +178,5 @@ ${error?.stack ?? "No stack trace available."}
 \`\`\`
     `.trim();
 
-  return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(
-    issueTitle
-  )}&body=${encodeURIComponent(issueBody)}`;
+  return `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}&labels=bug`;
 }
