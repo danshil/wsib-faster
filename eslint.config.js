@@ -33,5 +33,5 @@ export default defineConfig([
   reactPlugin.configs.flat.recommended,
   reactPlugin.configs.flat["jsx-runtime"],
   reactHooks.configs.flat.recommended,
-  eslintConfigPrettier,c
+  eslintConfigPrettier,
 ]);
