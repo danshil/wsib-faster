@@ -9,17 +9,20 @@ import errorCheck from "@/utils/errorCheck";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { Loader, ServerCrash } from "lucide-react";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+  Item,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemActions,
+} from "@/components/ui/item";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
 import { ErrorBoundary } from "react-error-boundary";
+import { FieldGroup, FieldSeparator } from "./ui/field";
 
 export default function OptionsPage() {
+  const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
+
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
     {}
   );
@@ -29,7 +32,6 @@ export default function OptionsPage() {
   const [lastProviderName, setLastProviderName] = useState<string>();
   const [lastLocationName, setLastLocationName] = useState<string>();
 
-  const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<Error>();
 
   useEffect(() => {
@@ -81,39 +83,41 @@ export default function OptionsPage() {
   } else if (isLoading === LoadState.Loaded) {
     return (
       <ErrorBoundary FallbackComponent={ErrorFallback}>
-        <div className="lh:top-4 lh:right-4 absolute top-2 right-2">
-          <ModeToggle />
-        </div>
-        <Card className="lh:py-4">
-          <CardHeader>
-            <CardTitle className="lh:text-2xl text-xl select-none">
+        <Item>
+          <ItemContent>
+            <ItemTitle className="text-lg select-none">
               Profile Select
-            </CardTitle>
-            <CardDescription className="lh:text-base select-none">
+            </ItemTitle>
+            <ItemDescription className="select-none">
               Manage your provider and location profiles for quick form filling.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ProfileManager
-              profileType="provider"
-              schema={ProviderSchema}
-              initialProfiles={savedProviders}
-              initialSelectedProfileName={lastProviderName}
-              defaultProfile={defaultProvider}
-            >
-              <ProviderFields />
-            </ProfileManager>
-            <ProfileManager
-              profileType="location"
-              schema={LocationSchema}
-              initialProfiles={savedLocations}
-              initialSelectedProfileName={lastLocationName}
-              defaultProfile={defaultLocation}
-            >
-              <LocationFields />
-            </ProfileManager>
-          </CardContent>
-        </Card>
+            </ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <ModeToggle />
+          </ItemActions>
+        </Item>
+        <FieldGroup>
+          <ProfileManager
+            profileType="provider"
+            schema={ProviderSchema}
+            initialProfiles={savedProviders}
+            initialSelectedProfileName={lastProviderName}
+            defaultProfile={defaultProvider}
+          >
+            <ProviderFields />
+          </ProfileManager>
+
+          <FieldSeparator />
+          <ProfileManager
+            profileType="location"
+            schema={LocationSchema}
+            initialProfiles={savedLocations}
+            initialSelectedProfileName={lastLocationName}
+            defaultProfile={defaultLocation}
+          >
+            <LocationFields />
+          </ProfileManager>
+        </FieldGroup>
       </ErrorBoundary>
     );
   } else {

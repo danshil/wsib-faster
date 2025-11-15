@@ -1,12 +1,6 @@
-import { useFormContext, useWatch } from "react-hook-form";
-import { DesignationOptions } from "@/assets/types";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "./ui/form";
+import { useFormContext, useWatch, Controller } from "react-hook-form";
+import { Provider, DesignationOptions } from "@/assets/types";
+import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import {
   Select,
@@ -17,40 +11,42 @@ import {
 } from "./ui/select";
 
 export default function ProviderFields() {
-  const { setValue } = useFormContext();
+  const { setValue } = useFormContext<Provider>();
   const watchDesignation = useWatch({ name: "designation" });
 
   return (
     <div className="lh:space-y-3">
-      <FormField
+      <Controller
         name="providerName"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Provider Name</FormLabel>
-            <FormControl>
-              <Input placeholder="Enter a provider name" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Provider Name</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Enter a provider name"
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )}
       />
-      <FormField
+      <Controller
         name="designation"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Designation</FormLabel>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Designation</FieldLabel>
             <Select
+              name={field.name}
+              value={field.value ?? "__none__"}
               onValueChange={(value) => {
                 field.onChange(value === "__none__" ? "" : value);
                 setValue("otherDesignation", "", { shouldValidate: true });
               }}
-              value={field.value ?? "__none__"}
             >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a designation" />
-                </SelectTrigger>
-              </FormControl>
+              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+                <SelectValue placeholder="Select a designation" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">&#8203;</SelectItem>
                 {Object.entries(DesignationOptions).map(([key, value]) => (
@@ -60,51 +56,56 @@ export default function ProviderFields() {
                 ))}
               </SelectContent>
             </Select>
-            <FormMessage />
-          </FormItem>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )}
       />
       {watchDesignation === "Other" && (
-        <FormField
+        <Controller
           name="otherDesignation"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Other Designation</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Other Designation</FieldLabel>
+              <Input
+                {...field}
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
       )}
-      <FormField
+      <Controller
         name="invoiceNum"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Invoice Number</FormLabel>
-            <FormControl>
-              <Input
-                type="text"
-                inputMode="numeric"
-                placeholder="e.g., 123456789"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Invoice Number</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              type="text"
+              inputMode="numeric"
+              placeholder="e.g., 123456789"
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )}
       />
-      <FormField
+      <Controller
         name="hstNumber"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>HST Number</FormLabel>
-            <FormControl>
-              <Input placeholder="e.g., 123456789RT1234" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>HST Number</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="e.g., 123456789RT1234"
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )}
       />
     </div>

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useForm, DefaultValues } from "react-hook-form";
+import { useForm, DefaultValues, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ProfileSelector from "./ProfileSelector";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +24,6 @@ import {
   CardHeader,
   CardTitle,
 } from "./ui/card";
-import { Form } from "./ui/form";
 
 interface ProviderProfileManagerProps {
   profileType: "provider";
@@ -59,7 +58,9 @@ export default function ProfileManager(props: ProfileManagerProps) {
   } = props;
 
   const [profiles, setProfiles] = useState(initialProfiles);
-  const [selectedProfileName, setSelectedProfileName] = useState(() => {
+  const [selectedProfileName, setSelectedProfileName] = useState<
+    string | undefined
+  >(() => {
     if (
       initialSelectedProfileName &&
       initialProfiles[initialSelectedProfileName]
@@ -68,6 +69,8 @@ export default function ProfileManager(props: ProfileManagerProps) {
     }
     return Object.values(initialProfiles).find((p) => p.isDefault)?.profileName;
   });
+
+  console.log(selectedProfileName);
 
   const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -102,7 +105,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
     reset,
   ]);
 
-  async function selectProfile(selectedName?: string) {
+  const handleProfileSelect = async (selectedName?: string) => {
     setSelectedProfileName(selectedName);
     try {
       if (selectedName) {
@@ -116,11 +119,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
         error
       );
     }
-  }
-  const handleProfileSelect = useCallback(selectProfile, [
-    lastProfileNameStorage,
-    profileType,
-  ]);
+  };
 
   const handleSaveProfile = async (newProfile: Provider | Location) => {
     if (
@@ -137,7 +136,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
     const updatedProfiles = { ...profiles };
 
-    if (selectedProfileName !== newProfile.profileName) {
+    if (selectedProfileName && selectedProfileName !== newProfile.profileName) {
       delete updatedProfiles[selectedProfileName];
     }
 
@@ -219,55 +218,51 @@ export default function ProfileManager(props: ProfileManagerProps) {
 
   return (
     <Card>
-      <Form {...form}>
+      <CardHeader>
+        <CardTitle className="select-none">
+          {capitalizedProfileType} Profiles
+        </CardTitle>
+      </CardHeader>
+      <FormProvider {...form}>
         <form onSubmit={onSubmit}>
-          <CardHeader>
-            <CardTitle className="text-lg select-none">
-              {capitalizedProfileType} Profiles
-            </CardTitle>
-          </CardHeader>
           <CardContent>
-            <div className="lh:space-y-6">
-              {profileType === "provider" ? (
-                <ProfileSelector
-                  profileType={"provider"}
-                  profiles={profiles as ProfileMap<Provider>}
-                  selectedProfile={selectedProfileName}
-                  onSelectProfile={handleProfileSelect}
-                  label={capitalizedProfileType}
-                />
-              ) : (
-                <ProfileSelector
-                  profileType="location"
-                  profiles={profiles as ProfileMap<Location>}
-                  selectedProfile={selectedProfileName}
-                  onSelectProfile={handleProfileSelect}
-                  label={capitalizedProfileType}
-                />
-              )}
-              {children}
-            </div>
+            {profileType === "provider" ? (
+              <ProfileSelector
+                profileType={"provider"}
+                profiles={profiles as ProfileMap<Provider>}
+                selectedProfile={selectedProfileName}
+                onSelectProfile={handleProfileSelect}
+                label={capitalizedProfileType}
+              />
+            ) : (
+              <ProfileSelector
+                profileType="location"
+                profiles={profiles as ProfileMap<Location>}
+                selectedProfile={selectedProfileName}
+                onSelectProfile={handleProfileSelect}
+                label={capitalizedProfileType}
+              />
+            )}
+            {children}
           </CardContent>
           <CardFooter>
-            <div className="grid w-full grid-cols-2 gap-4">
-              <Button type="submit" disabled={formState.isSubmitting}>
-                {!selectedProfileName
-                  ? `Save New ${capitalizedProfileType}`
-                  : `Update ${capitalizedProfileType}`}
-              </Button>
-              <Button
-                variant="destructive"
-                type="button"
-                onClick={handleDeleteProfile}
-                disabled={!selectedProfileName || formState.isSubmitting}
-              >
-                Delete {capitalizedProfileType}
-              </Button>
-            </div>
+            <Button type="submit" disabled={formState.isSubmitting}>
+              {!selectedProfileName
+                ? `Save New ${capitalizedProfileType}`
+                : `Update ${capitalizedProfileType}`}
+            </Button>
+            <Button
+              variant="destructive"
+              type="button"
+              onClick={handleDeleteProfile}
+              disabled={!selectedProfileName || formState.isSubmitting}
+            >
+              Delete {capitalizedProfileType}
+            </Button>
             {statusMessage && <p>{statusMessage}</p>}
           </CardFooter>
         </form>
-      </Form>
+      </FormProvider>
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
@@ -281,8 +276,11 @@ export default function ProfileManager(props: ProfileManagerProps) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete}>
-              Continue
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className={buttonVariants({ variant: "destructive" })}
+            >
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

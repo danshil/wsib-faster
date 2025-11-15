@@ -1,3 +1,4 @@
+import { Controller } from "react-hook-form";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
 import { Input } from "./ui/input";
 import {
@@ -8,19 +9,13 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Checkbox } from "./ui/checkbox";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "./ui/form";
+import { Field, FieldError, FieldGroup, FieldLabel } from "./ui/field";
 
 interface ProfileSelectorProviderProps {
   profileType: "provider";
   profiles: ProfileMap<Provider>;
   selectedProfile?: string;
-  onSelectProfile: (profile: string) => void;
+  onSelectProfile: (profile?: string) => void;
   label: string;
 }
 
@@ -28,7 +23,7 @@ interface ProfileSelectorLocationProps {
   profileType: "location";
   profiles: ProfileMap<Location>;
   selectedProfile?: string;
-  onSelectProfile: (profile: string) => void;
+  onSelectProfile: (profile?: string) => void;
   label: string;
 }
 
@@ -39,20 +34,18 @@ export default function ProfileSelector({
   label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
   return (
-    <div className="lh:space-y-3">
-      <FormItem>
-        <FormLabel>Select {label}</FormLabel>
+    <div>
+      <Field>
+        <FieldLabel>Select {label}</FieldLabel>
         <Select
           onValueChange={(value) => {
-            onSelectProfile(value === "__new__" ? "" : value);
+            onSelectProfile(value === "__new__" ? undefined : value);
           }}
           value={selectedProfile ?? "__new__"}
         >
-          <FormControl>
-            <SelectTrigger>
-              <SelectValue placeholder={`Select a ${label.toLowerCase()}`} />
-            </SelectTrigger>
-          </FormControl>
+          <SelectTrigger>
+            <SelectValue placeholder={`Select a ${label.toLowerCase()}`} />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="__new__">Create New</SelectItem>
             {Object.values(profiles).map((profile) => (
@@ -62,34 +55,36 @@ export default function ProfileSelector({
             ))}
           </SelectContent>
         </Select>
-      </FormItem>
-      <FormField
+      </Field>
+      <Controller
         name="profileName"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Profile Name</FormLabel>
-            <FormControl>
-              <Input
-                placeholder={`Enter a unique name for this profile`}
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Profile Name</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder={`Enter a unique name for this profile`}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )}
       />
-      <FormField
+      <Controller
         name="isDefault"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Set as Default</FormLabel>
-            <FormControl>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldGroup data-slot="checkbox-group">
+              <FieldLabel htmlFor={field.name}>Set as default</FieldLabel>
               <Checkbox
                 checked={field.value}
                 onCheckedChange={field.onChange}
+                id={field.name}
+                aria-invalid={fieldState.invalid}
               />
-            </FormControl>
-          </FormItem>
+            </FieldGroup>
+          </Field>
         )}
       />
     </div>
