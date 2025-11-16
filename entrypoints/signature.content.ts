@@ -1,5 +1,4 @@
 import "typed-query-selector";
-import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { autoFill } from "@/utils/scripts";
 
 export default defineContentScript({

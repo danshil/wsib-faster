@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { capitalizeFirstLetter } from "./string-utils";
 
 describe("capitalizeFirstLetter", () => {
   it("capitalizes the first letter of a single word", () => {

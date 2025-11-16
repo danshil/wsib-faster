@@ -1,11 +1,7 @@
 import { useState, useEffect } from "react";
-import ProfileManager from "./ProfileManager";
-import ProviderFields from "./ProviderFields";
-import LocationFields from "./LocationFields";
 import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { storageConfig } from "@/assets/config";
-import errorCheck from "@/utils/errorCheck";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { Loader, ServerCrash } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
@@ -18,7 +14,7 @@ import {
   FieldDescription,
 } from "./ui/field";
 
-export default function OptionsPage() {
+export default function SelectionPage() {
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
 
   const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(

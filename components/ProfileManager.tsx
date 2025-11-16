@@ -1,9 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm, DefaultValues, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import ProfileSelector from "./ProfileSelector";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
-import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
 import {
   AlertDialog,
