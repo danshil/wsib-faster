@@ -15,12 +15,14 @@ export default function ProviderFields() {
   const watchDesignation = useWatch({ name: "designation" });
 
   return (
-    <div className="lh:space-y-3">
+    <>
       <Controller
         name="providerName"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Provider Name</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Provider Name
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -34,8 +36,10 @@ export default function ProviderFields() {
       <Controller
         name="designation"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Designation</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Designation
+            </FieldLabel>
             <Select
               name={field.name}
               value={field.value ?? "__none__"}
@@ -44,7 +48,11 @@ export default function ProviderFields() {
                 setValue("otherDesignation", "", { shouldValidate: true });
               }}
             >
-              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+              <SelectTrigger
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                className="w-full text-base"
+              >
                 <SelectValue placeholder="Select a designation" />
               </SelectTrigger>
               <SelectContent>
@@ -64,8 +72,10 @@ export default function ProviderFields() {
         <Controller
           name="otherDesignation"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Other Designation</FieldLabel>
+            <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+              <FieldLabel htmlFor={field.name} className="min-w-1/4">
+                Other Designation
+              </FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -79,8 +89,10 @@ export default function ProviderFields() {
       <Controller
         name="invoiceNum"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Invoice Number</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Invoice Number
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -96,8 +108,10 @@ export default function ProviderFields() {
       <Controller
         name="hstNumber"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>HST Number</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              HST Number
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -108,6 +122,6 @@ export default function ProviderFields() {
           </Field>
         )}
       />
-    </div>
+    </>
   );
 }

@@ -5,7 +5,6 @@ import ProfileSelector from "./ProfileSelector";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
 import { capitalizeFirstLetter } from "@/utils/string-utils";
 import { storageConfig } from "@/assets/config";
-import { Button, buttonVariants } from "./ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,13 +16,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
+import { FieldGroup, FieldTitle } from "./ui/field";
+import { Button, buttonVariants } from "./ui/button";
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+  ButtonGroup,
+  ButtonGroupSeparator,
+} from "@/components/ui/button-group";
 
 interface ProviderProfileManagerProps {
   profileType: "provider";
@@ -217,40 +215,51 @@ export default function ProfileManager(props: ProfileManagerProps) {
   const onSubmit = handleSubmit((data) => handleSaveProfile(data));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="select-none">
-          {capitalizedProfileType} Profiles
-        </CardTitle>
-      </CardHeader>
-      <FormProvider {...form}>
-        <form onSubmit={onSubmit}>
-          <CardContent>
-            {profileType === "provider" ? (
-              <ProfileSelector
-                profileType={"provider"}
-                profiles={profiles as ProfileMap<Provider>}
-                selectedProfile={selectedProfileName}
-                onSelectProfile={handleProfileSelect}
-                label={capitalizedProfileType}
-              />
-            ) : (
-              <ProfileSelector
-                profileType="location"
-                profiles={profiles as ProfileMap<Location>}
-                selectedProfile={selectedProfileName}
-                onSelectProfile={handleProfileSelect}
-                label={capitalizedProfileType}
-              />
-            )}
-            {children}
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" disabled={formState.isSubmitting}>
+    <FormProvider {...form}>
+      <form onSubmit={onSubmit}>
+        <FieldGroup className="gap-1">
+          <FieldTitle className="text-base">
+            {capitalizedProfileType + " Profiles"}
+          </FieldTitle>
+
+          {profileType === "provider" ? (
+            <ProfileSelector
+              profileType={"provider"}
+              profiles={profiles as ProfileMap<Provider>}
+              selectedProfile={selectedProfileName}
+              onSelectProfile={handleProfileSelect}
+              label={capitalizedProfileType}
+            />
+          ) : (
+            <ProfileSelector
+              profileType="location"
+              profiles={profiles as ProfileMap<Location>}
+              selectedProfile={selectedProfileName}
+              onSelectProfile={handleProfileSelect}
+              label={capitalizedProfileType}
+            />
+          )}
+          {children}
+          <ButtonGroup className="mx-auto w-full max-w-md">
+            <Button
+              type="submit"
+              disabled={formState.isSubmitting}
+              className="grow"
+            >
               {!selectedProfileName
                 ? `Save New ${capitalizedProfileType}`
                 : `Update ${capitalizedProfileType}`}
             </Button>
+            <ButtonGroupSeparator />
+            <Button
+              type="button"
+              onClick={() => reset()}
+              className={buttonVariants({ variant: "secondary" })}
+              disabled={formState.isSubmitting}
+            >
+              Reset {capitalizedProfileType}
+            </Button>
+            <ButtonGroupSeparator />
             <Button
               variant="destructive"
               type="button"
@@ -259,10 +268,10 @@ export default function ProfileManager(props: ProfileManagerProps) {
             >
               Delete {capitalizedProfileType}
             </Button>
-            {statusMessage && <p>{statusMessage}</p>}
-          </CardFooter>
-        </form>
-      </FormProvider>
+          </ButtonGroup>
+          {statusMessage && <p>{statusMessage}</p>}
+        </FieldGroup>
+      </form>
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
@@ -285,6 +294,6 @@ export default function ProfileManager(props: ProfileManagerProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </FormProvider>
   );
 }

@@ -28,22 +28,31 @@ interface ProfileSelectorLocationProps {
 }
 
 export default function ProfileSelector({
+  profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
   label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
   return (
-    <div>
-      <Field>
-        <FieldLabel>Select {label}</FieldLabel>
+    <>
+      <Field orientation={"horizontal"}>
+        <FieldLabel
+          htmlFor={profileType + "ProfileSelector"}
+          className="min-w-1/4"
+        >
+          Select {label}
+        </FieldLabel>
         <Select
           onValueChange={(value) => {
             onSelectProfile(value === "__new__" ? undefined : value);
           }}
           value={selectedProfile ?? "__new__"}
         >
-          <SelectTrigger>
+          <SelectTrigger
+            id={profileType + "ProfileSelector"}
+            className="w-full text-base"
+          >
             <SelectValue placeholder={`Select a ${label.toLowerCase()}`} />
           </SelectTrigger>
           <SelectContent>
@@ -59,11 +68,16 @@ export default function ProfileSelector({
       <Controller
         name="profileName"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Profile Name</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel
+              htmlFor={profileType + field.name}
+              className="min-w-1/4"
+            >
+              Profile Name
+            </FieldLabel>
             <Input
               {...field}
-              id={field.name}
+              id={profileType + field.name}
               aria-invalid={fieldState.invalid}
               placeholder={`Enter a unique name for this profile`}
             />
@@ -75,18 +89,25 @@ export default function ProfileSelector({
         name="isDefault"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldGroup data-slot="checkbox-group">
-              <FieldLabel htmlFor={field.name}>Set as default</FieldLabel>
+            <FieldGroup data-slot="checkbox-group" className="flex-row">
+              <FieldLabel
+                htmlFor={profileType + field.name}
+                className="min-w-1/4"
+              >
+                Set as default
+              </FieldLabel>
               <Checkbox
+                className="ml-2"
                 checked={field.value}
                 onCheckedChange={field.onChange}
-                id={field.name}
+                id={profileType + field.name}
                 aria-invalid={fieldState.invalid}
               />
             </FieldGroup>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
-    </div>
+    </>
   );
 }

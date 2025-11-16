@@ -16,12 +16,14 @@ export default function LocationFields() {
   const watchCountry = useWatch({ name: "country" });
 
   return (
-    <div className="lh:space-y-3">
+    <>
       <Controller
         name="streetAddress"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Street Address</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Street Address
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -34,8 +36,10 @@ export default function LocationFields() {
       <Controller
         name="city"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>City</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              City
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -48,8 +52,8 @@ export default function LocationFields() {
       <Controller
         name="postalCode"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
               {watchCountry === "USA" ? "Zip Code" : "Postal Code"}
             </FieldLabel>
             <Input
@@ -64,8 +68,10 @@ export default function LocationFields() {
       <Controller
         name="country"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Country</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="max-w-1/4">
+              Country
+            </FieldLabel>
             <Combobox
               options={[
                 { value: "__none__", label: "(None)" },
@@ -82,6 +88,7 @@ export default function LocationFields() {
               placeholder="Select a country"
               searchPlaceholder="Search countries..."
               emptyText="No country found."
+              className="grow text-base"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
@@ -91,8 +98,10 @@ export default function LocationFields() {
         <Controller
           name="province"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Province</FieldLabel>
+            <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+              <FieldLabel htmlFor={field.name} className="min-w-1/4">
+                Province
+              </FieldLabel>
               <Select
                 name={field.name}
                 value={field.value ?? "__none__"}
@@ -103,6 +112,7 @@ export default function LocationFields() {
                 <SelectTrigger
                   id={field.name}
                   aria-invalid={fieldState.invalid}
+                  className="w-full text-base"
                 >
                   <SelectValue placeholder="Select a province" />
                 </SelectTrigger>
@@ -124,8 +134,10 @@ export default function LocationFields() {
         <Controller
           name="province"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>State</FieldLabel>
+            <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+              <FieldLabel htmlFor={field.name} className="max-w-1/4">
+                State
+              </FieldLabel>
               <Combobox
                 options={[
                   { value: "__none__", label: "(None)" },
@@ -141,6 +153,7 @@ export default function LocationFields() {
                 placeholder="Select a state"
                 searchPlaceholder="Search states..."
                 emptyText="No state found."
+                className="grow text-base"
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -150,8 +163,10 @@ export default function LocationFields() {
       <Controller
         name="phoneNumber"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Phone Number</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Phone Number
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -165,8 +180,10 @@ export default function LocationFields() {
       <Controller
         name="faxNumber"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Fax Number</FieldLabel>
+          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
+              Fax Number
+            </FieldLabel>
             <Input
               {...field}
               id={field.name}
@@ -177,6 +194,6 @@ export default function LocationFields() {
           </Field>
         )}
       />
-    </div>
+    </>
   );
 }

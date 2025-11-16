@@ -8,17 +8,15 @@ import { storageConfig } from "@/assets/config";
 import errorCheck from "@/utils/errorCheck";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { Loader, ServerCrash } from "lucide-react";
-import {
-  Item,
-  ItemTitle,
-  ItemDescription,
-  ItemContent,
-  ItemActions,
-} from "@/components/ui/item";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
 import { ErrorBoundary } from "react-error-boundary";
-import { FieldGroup, FieldSeparator } from "./ui/field";
+import {
+  FieldSeparator,
+  FieldSet,
+  FieldLegend,
+  FieldDescription,
+} from "./ui/field";
 
 export default function OptionsPage() {
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
@@ -83,20 +81,11 @@ export default function OptionsPage() {
   } else if (isLoading === LoadState.Loaded) {
     return (
       <ErrorBoundary FallbackComponent={ErrorFallback}>
-        <Item>
-          <ItemContent>
-            <ItemTitle className="text-lg select-none">
-              Profile Select
-            </ItemTitle>
-            <ItemDescription className="select-none">
-              Manage your provider and location profiles for quick form filling.
-            </ItemDescription>
-          </ItemContent>
-          <ItemActions>
-            <ModeToggle />
-          </ItemActions>
-        </Item>
-        <FieldGroup>
+        <FieldSet className="mx-auto my-1.5 max-w-lg gap-2 px-1 select-none">
+          <FieldLegend className="text-lg">Profile Select</FieldLegend>
+          <FieldDescription>
+            Manage your provider and location profiles for quick form filling.
+          </FieldDescription>
           <ProfileManager
             profileType="provider"
             schema={ProviderSchema}
@@ -117,7 +106,10 @@ export default function OptionsPage() {
           >
             <LocationFields />
           </ProfileManager>
-        </FieldGroup>
+        </FieldSet>
+        <div className="absolute top-1 right-1">
+          <ModeToggle />
+        </div>
       </ErrorBoundary>
     );
   } else {
@@ -139,8 +131,7 @@ function ErrorFallback({ error }: { error?: Error }) {
           <AlertDescription className="select-none">
             <p>An error occurred{error && `: ${error.message}`}</p>
             <p>
-              Please let me know about this error by creating a GitHub issue:
-              {" 🔗"}
+              Please let me know about this error by creating a GitHub issue: 🔗
               <a
                 href={issueUrl}
                 target="_blank"
