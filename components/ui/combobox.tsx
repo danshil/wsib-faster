@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover";
 
 interface ComboboxProps {
+  name: string;
   options: { label: string; value: string }[];
   value?: string;
   onChange: (value: string) => void;
@@ -30,6 +31,7 @@ interface ComboboxProps {
 }
 
 export function Combobox({
+  name,
   options,
   value,
   onChange,
@@ -46,6 +48,8 @@ export function Combobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          name={name}
+          aria-label={name}
           variant="outline"
           role="combobox"
           aria-expanded={open}

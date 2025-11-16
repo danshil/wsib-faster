@@ -44,6 +44,7 @@ export default function ProfileSelector({
           Select {label}
         </FieldLabel>
         <Select
+          name={profileType + "ProfileSelector"}
           onValueChange={(value) => {
             onSelectProfile(value === "__new__" ? undefined : value);
           }}
@@ -97,11 +98,11 @@ export default function ProfileSelector({
                 Set as default
               </FieldLabel>
               <Checkbox
-                className="ml-2"
+                name={profileType + field.name}
                 checked={field.value}
                 onCheckedChange={field.onChange}
-                id={profileType + field.name}
                 aria-invalid={fieldState.invalid}
+                className="ml-2"
               />
             </FieldGroup>
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

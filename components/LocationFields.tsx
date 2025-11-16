@@ -73,6 +73,7 @@ export default function LocationFields() {
               Country
             </FieldLabel>
             <Combobox
+              name={field.name}
               options={[
                 { value: "__none__", label: "(None)" },
                 ...Object.entries(CountryData).map(([code, name]) => ({
@@ -139,6 +140,7 @@ export default function LocationFields() {
                 State
               </FieldLabel>
               <Combobox
+                name={field.name}
                 options={[
                   { value: "__none__", label: "(None)" },
                   ...Object.entries(StateData).map(([code, name]) => ({
