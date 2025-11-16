@@ -68,8 +68,6 @@ export default function ProfileManager(props: ProfileManagerProps) {
     return Object.values(initialProfiles).find((p) => p.isDefault)?.profileName;
   });
 
-  console.log(selectedProfileName);
-
   const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -103,7 +101,7 @@ export default function ProfileManager(props: ProfileManagerProps) {
     reset,
   ]);
 
-  const handleProfileSelect = async (selectedName?: string) => {
+  const selectProfile = async (selectedName?: string) => {
     setSelectedProfileName(selectedName);
     try {
       if (selectedName) {
@@ -118,6 +116,11 @@ export default function ProfileManager(props: ProfileManagerProps) {
       );
     }
   };
+
+  const handleProfileSelect = useCallback(selectProfile, [
+    profileType,
+    lastProfileNameStorage,
+  ]);
 
   const handleSaveProfile = async (newProfile: Provider | Location) => {
     if (
