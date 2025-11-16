@@ -9,7 +9,7 @@ import eslintConfigPrettier from "eslint-config-prettier/flat";
 /** @type {import('eslint').Linter.Config[]} */
 export default defineConfig([
   {
-    ignores: [".output/", ".wxt/", "**/*.test.*"],
+    ignores: [".output/", ".wxt/", "**/*.test.*", "components/ui/**/*.tsx"],
   },
   {
     files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
