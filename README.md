@@ -1,6 +1,6 @@
 # wsib-faster
 
-A browser extensions to accelerate field completion on the [Telus WSIB portal](https://sso.telushealth.com).
+A browser extensions to accelerate field completion on the [Telus WSIB portal](https://www.wsib.ca/en/online-services-health-care-providers).
 
 ## 🛠️
 
@@ -22,8 +22,8 @@ Important Notes:
 
 - This extension does not store, log, or transmit any patient personal health information (PHI).
 - The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
-- The extension does not make any external network requests (no data leaves the browser).
-- Provider defaults (e.g., physician information) may be stored, but these are not considered PHI under PHIPA.
+- The extension does not make any external network requests and no data in the extension leaves the browser.
+- Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
 
 ### Legal Notice
 
