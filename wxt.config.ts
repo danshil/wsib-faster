@@ -7,7 +7,7 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: (configEnv) => ({
     name: "WSIB Faster",
-    permissions: ["sidePanel", "storage", "tabs"],
+    permissions: ["sidePanel", "storage", "tabs", "downloads"],
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission),
     content_security_policy: {
       extension_pages:
