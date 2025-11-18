@@ -154,7 +154,7 @@ export function DataManagement() {
   };
 
   return (
-    <Card className="w-1/3 select-none">
+    <Card className="select-none">
       <CardHeader>
         <CardTitle>Data Management</CardTitle>
         <CardDescription>
