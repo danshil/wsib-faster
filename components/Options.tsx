@@ -10,12 +10,12 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <ThemeProvider>
-        <div className="m-10 flex max-h-screen gap-2">
+        <div className="m-10 flex max-h-screen gap-10">
           <div className="max-w-1/3 min-w-[500px]">
             <DataManagement />
           </div>
-          <div >
-            <Readme />
+          <div>
+            <ReadMe />
           </div>
         </div>
       </ThemeProvider>

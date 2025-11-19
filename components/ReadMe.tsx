@@ -2,7 +2,7 @@ import Markdown from "react-markdown";
 import readmeContent from "../README.md?raw";
 import type { Components } from "react-markdown";
 
-export default function Readme() {
+export default function ReadMe() {
   const TypographyH1: Components["h1"] = ({ node, ...rest }) => {
     return (
       <h1
@@ -15,7 +15,7 @@ export default function Readme() {
   const TypographyH2: Components["h2"] = ({ node, ...rest }) => {
     return (
       <h2
-        className="scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0"
+        className="scroll-m-20 border-b pb-3 text-3xl font-semibold tracking-tight first:mt-0"
         {...rest}
       />
     );
@@ -32,7 +32,10 @@ export default function Readme() {
 
   const TypographyP: Components["p"] = ({ node, ...rest }) => {
     return (
-      <p className="mb-4 text-lg/7 [&:not(:first-child)]:mt-6" {...rest} />
+      <p
+        className="mt-3 mb-5 indent-4 text-lg/7 has-[em]:text-center"
+        {...rest}
+      />
     );
   };
 
@@ -45,11 +48,24 @@ export default function Readme() {
   };
 
   const TypographyA: Components["a"] = ({ node, ...rest }) => {
-    return <a className="bg-accent accent-foreground underline" {...rest} />;
+    return (
+      <a
+        className="bg-accent accent-foreground inline-block rounded-md indent-0 underline"
+        target="_blank"
+        rel="noopener noreferrer"
+        {...rest}
+      />
+    );
   };
 
   const TypographyImg: Components["img"] = ({ node, ...rest }) => {
-    return <img className="" {...rest} />;
+    return <img {...rest} />;
+  };
+
+  const TypographyEm: Components["em"] = ({ node, ...rest }) => {
+    return (
+      <em className="text-muted-foreground text-xl not-italic" {...rest} />
+    );
   };
 
   return (
@@ -63,6 +79,7 @@ export default function Readme() {
         li: TypographyListItem,
         a: TypographyA,
         img: TypographyImg,
+        em: TypographyEm,
       }}
     >
       {readmeContent}
