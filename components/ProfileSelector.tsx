@@ -16,7 +16,6 @@ interface ProfileSelectorProviderProps {
   profiles: ProfileMap<Provider>;
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
-  label: string;
 }
 
 interface ProfileSelectorLocationProps {
@@ -24,7 +23,6 @@ interface ProfileSelectorLocationProps {
   profiles: ProfileMap<Location>;
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
-  label: string;
 }
 
 export default function ProfileSelector({
@@ -32,8 +30,9 @@ export default function ProfileSelector({
   profiles,
   selectedProfile,
   onSelectProfile,
-  label,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
+  const label = capitalizeFirstLetter(profileType);
+
   return (
     <>
       <Field orientation={"horizontal"}>

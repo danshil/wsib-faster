@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useForm, DefaultValues, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Provider, Location, ProfileMap } from "@/assets/types";
@@ -21,29 +21,32 @@ import {
   ButtonGroupSeparator,
 } from "@/components/ui/button-group";
 
-interface ProviderProfileManagerProps {
+interface ProfileManagerProps<T> {
+  initialProfiles: ProfileMap<T>;
+  initialSelectedProfileName?: string;
+  defaultProfile: DefaultValues<T>;
+  children: React.ReactNode;
+}
+
+interface ProviderProfileManagerProps extends ProfileManagerProps<Provider> {
   profileType: "provider";
-  initialProfiles: ProfileMap<Provider>;
-  initialSelectedProfileName?: string;
-  defaultProfile: DefaultValues<Provider>;
   schema: typeof ProviderSchema;
-  children: React.ReactNode;
 }
 
-interface LocationProfileManagerProps {
+interface LocationProfileManagerProps extends ProfileManagerProps<Location> {
   profileType: "location";
-  initialProfiles: ProfileMap<Location>;
-  initialSelectedProfileName?: string;
-  defaultProfile: DefaultValues<Location>;
   schema: typeof LocationSchema;
-  children: React.ReactNode;
 }
 
-type ProfileManagerProps =
-  | ProviderProfileManagerProps
-  | LocationProfileManagerProps;
-
-export default function ProfileManager(props: ProfileManagerProps) {
+export default function ProfileManager(
+  props: LocationProfileManagerProps
+): React.ReactElement;
+export default function ProfileManager(
+  props: ProviderProfileManagerProps
+): React.ReactElement;
+export default function ProfileManager(
+  props: ProviderProfileManagerProps | LocationProfileManagerProps
+) {
   const {
     profileType,
     initialProfiles,
@@ -229,7 +232,6 @@ export default function ProfileManager(props: ProfileManagerProps) {
               profiles={profiles as ProfileMap<Provider>}
               selectedProfile={selectedProfileName}
               onSelectProfile={handleProfileSelect}
-              label={capitalizedProfileType}
             />
           ) : (
             <ProfileSelector
@@ -237,7 +239,6 @@ export default function ProfileManager(props: ProfileManagerProps) {
               profiles={profiles as ProfileMap<Location>}
               selectedProfile={selectedProfileName}
               onSelectProfile={handleProfileSelect}
-              label={capitalizedProfileType}
             />
           )}
           {children}
