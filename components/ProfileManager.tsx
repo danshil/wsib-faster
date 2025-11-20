@@ -102,6 +102,23 @@ export default function ProfileManager(
     reset,
   ]);
 
+  useEffect(() => {
+    const handleStorageChange = (
+      newProfiles: ProfileMap<Provider | Location>
+    ) => {
+      const profilesToSet = newProfiles || {};
+      setProfiles(profilesToSet as typeof profiles);
+
+      if (selectedProfileName && !profilesToSet[selectedProfileName]) {
+        selectProfile(undefined);
+      }
+    };
+
+    const unwatch = profilesStorage.watch(handleStorageChange);
+
+    return () => unwatch();
+  }, [profilesStorage, selectedProfileName]);
+
   const selectProfile = async (selectedName?: string) => {
     setSelectedProfileName(selectedName);
     try {
