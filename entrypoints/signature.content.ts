@@ -1,5 +1,4 @@
 import "typed-query-selector";
-import { autoFill } from "@/utils/scripts";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
@@ -24,7 +23,7 @@ function capitalizeName() {
     ?.textContent?.trim();
 
   if (firstName && lastName) {
-    return `${capitalizeFirstLetter(firstName)} ${capitalizeFirstLetter(lastName)}`;
+    return `${toCapitlize(firstName)} ${toCapitlize(lastName)}`;
   }
   return "";
 }

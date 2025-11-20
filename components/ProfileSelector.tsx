@@ -31,7 +31,7 @@ export default function ProfileSelector({
   selectedProfile,
   onSelectProfile,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
-  const label = capitalizeFirstLetter(profileType);
+  const label = toCapitlize(profileType);
 
   return (
     <>

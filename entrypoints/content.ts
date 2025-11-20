@@ -5,7 +5,6 @@ import {
   radioButtonFields,
   dateFields,
 } from "@/assets/config";
-import { autoFill } from "@/utils/scripts";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],

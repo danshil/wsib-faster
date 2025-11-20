@@ -89,7 +89,7 @@ export function DataManagement() {
 
       const onDownloadChanged = (delta: Browser.downloads.DownloadDelta) => {
         if (delta.id === downloadId && delta.state?.current === "complete") {
-          toast.success(`${type.toUpperCase()} data exported successfully`);
+          toast.success(`${toCapitlize(type)} data exported successfully`);
           browser.downloads.onChanged.removeListener(onDownloadChanged);
         }
       };
@@ -132,7 +132,7 @@ export function DataManagement() {
     try {
       const { type, snapshot } = importData;
       await storage.restoreSnapshot("local", snapshot);
-      toast.success(`${type.toUpperCase()} data imported successfully`);
+      toast.success(`${toCapitlize(type)} data imported successfully`);
     } catch (error) {
       console.error("Import process failed:", error);
       toast.error("An error occurred during the import process.");

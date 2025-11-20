@@ -72,7 +72,7 @@ export default function ProfileManager(
   const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const capitalizedProfileType = capitalizeFirstLetter(profileType);
+  const capitalizedProfileType = toCapitlize(profileType);
 
   const profilesStorage: WxtStorageItem<
     ProfileMap<Provider | Location>,
@@ -102,23 +102,6 @@ export default function ProfileManager(
     reset,
   ]);
 
-  useEffect(() => {
-    const handleStorageChange = (
-      newProfiles: ProfileMap<Provider | Location>
-    ) => {
-      const profilesToSet = newProfiles || {};
-      setProfiles(profilesToSet as typeof profiles);
-
-      if (selectedProfileName && !profilesToSet[selectedProfileName]) {
-        selectProfile(undefined);
-      }
-    };
-
-    const unwatch = profilesStorage.watch(handleStorageChange);
-
-    return () => unwatch();
-  }, [profilesStorage, selectedProfileName]);
-
   const selectProfile = async (selectedName?: string) => {
     setSelectedProfileName(selectedName);
     try {
@@ -134,6 +117,23 @@ export default function ProfileManager(
       );
     }
   };
+
+  useEffect(() => {
+    const handleStorageChange = (
+      newProfiles: ProfileMap<Provider | Location>
+    ) => {
+      const profilesToSet = newProfiles || {};
+      setProfiles(profilesToSet as typeof profiles);
+
+      if (selectedProfileName && !profilesToSet[selectedProfileName]) {
+        selectProfile(undefined);
+      }
+    };
+
+    const unwatch = profilesStorage.watch(handleStorageChange);
+
+    return () => unwatch();
+  }, [profilesStorage, selectedProfileName, selectProfile]);
 
   const handleProfileSelect = useCallback(selectProfile, [
     profileType,

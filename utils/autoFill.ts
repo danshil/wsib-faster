@@ -1,4 +1,4 @@
-export function autoFill(
+export default function autoFill(
   nodeName: string,
   replacementValue: string,
   overwrite: boolean = true

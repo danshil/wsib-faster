@@ -1,4 +1,3 @@
-import { autoFill } from "@/utils/scripts";
 import { storageConfig } from "@/assets/config";
 
 export default defineContentScript({
