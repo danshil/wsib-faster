@@ -20,6 +20,8 @@ import {
   ButtonGroup,
   ButtonGroupSeparator,
 } from "@/components/ui/button-group";
+import { Toaster } from "./ui/sonner";
+import { toast } from "sonner";
 
 interface ProfileManagerProps<T> {
   initialProfiles: ProfileMap<T>;
@@ -69,7 +71,6 @@ export default function ProfileManager(
     return Object.values(initialProfiles).find((p) => p.isDefault)?.profileName;
   });
 
-  const [statusMessage, setStatusMessage] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const capitalizedProfileType = toCapitlize(profileType);
@@ -92,9 +93,9 @@ export default function ProfileManager(
 
   const { handleSubmit, reset, formState } = form;
 
-  function updateFormOnProfileChange() {
+  const updateFormOnProfileChange = () => {
     reset(selectedProfileName ? profiles[selectedProfileName] : defaultProfile);
-  }
+  };
   useEffect(updateFormOnProfileChange, [
     selectedProfileName,
     profiles,
@@ -145,13 +146,11 @@ export default function ProfileManager(
       selectedProfileName !== newProfile.profileName &&
       profiles[newProfile.profileName]
     ) {
-      setStatusMessage(
+      toast.warning(
         `A profile with the name "${newProfile.profileName}" already exists.`
       );
       return;
     }
-
-    setStatusMessage("Saving...");
 
     const updatedProfiles = { ...profiles };
 
@@ -181,22 +180,21 @@ export default function ProfileManager(
 
     try {
       await profilesStorage.setValue(sortedProfiles);
-      setStatusMessage(
-        `${capitalizedProfileType} "${newProfile.profileName}" saved successfully!`
+      toast.success(
+        `${capitalizedProfileType} "${newProfile.profileName}" saved`
       );
     } catch (error) {
       console.error(`Error saving ${profileType}:`, error);
-      setStatusMessage(`Failed to save ${profileType} profile.`);
+      toast.error(`Failed to save ${profileType} profile.`);
     } finally {
       setProfiles(sortedProfiles);
       handleProfileSelect(newProfile.profileName);
-      setTimeout(() => setStatusMessage(""), 3000);
     }
   };
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName || !profiles[selectedProfileName]) {
-      setStatusMessage(`Please select a ${profileType} to delete.`);
+      toast.info(`Please select a ${profileType} to delete.`);
       return;
     }
     setIsDeleteDialogOpen(true);
@@ -205,24 +203,25 @@ export default function ProfileManager(
   const handleConfirmDelete = useCallback(async () => {
     if (!selectedProfileName || !profiles[selectedProfileName]) return;
 
-    setStatusMessage("Deleting...");
-
     const deletedName = profiles[selectedProfileName].profileName;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { [selectedProfileName]: _, ...remainingProfiles } = profiles;
+    let defaultProfile;
 
     try {
       await profilesStorage.setValue(remainingProfiles);
-      setStatusMessage(
-        `${capitalizedProfileType} "${deletedName}" deleted successfully!`
+      defaultProfile = Object.values(remainingProfiles).find(
+        (p) => p.isDefault
+      )?.profileName;
+      toast.success(
+        `${capitalizedProfileType} "${deletedName}" deleted successfully`
       );
     } catch (error) {
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
-      setStatusMessage(`Failed to delete ${capitalizedProfileType} profile.`);
+      toast.error(`Failed to delete ${capitalizedProfileType} profile.`);
     } finally {
       setProfiles(remainingProfiles);
-      handleProfileSelect();
-      setTimeout(() => setStatusMessage(""), 3000);
+      handleProfileSelect(defaultProfile);
       setIsDeleteDialogOpen(false);
     }
   }, [
@@ -288,9 +287,9 @@ export default function ProfileManager(
               Delete {capitalizedProfileType}
             </Button>
           </ButtonGroup>
-          {statusMessage && <p>{statusMessage}</p>}
         </FieldGroup>
       </form>
+      <Toaster position="top-center" />
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}

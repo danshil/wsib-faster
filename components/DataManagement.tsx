@@ -220,7 +220,7 @@ export function DataManagement() {
         </Card>
       </CardContent>
 
-      <Toaster />
+      <Toaster position="top-center" />
 
       <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <AlertDialogContent className="select-none">
