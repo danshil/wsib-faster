@@ -225,60 +225,62 @@ export default function ProfileManager(
   );
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={onSubmit}>
-        <FieldGroup className="gap-1">
-          <FieldTitle className="text-base">
-            {capitalizedProfileType + " Profiles"}
-          </FieldTitle>
+    <>
+      <FormProvider {...form}>
+        <form onSubmit={onSubmit}>
+          <FieldGroup className="gap-1">
+            <FieldTitle className="text-base">
+              {capitalizedProfileType + " Profiles"}
+            </FieldTitle>
 
-          {profileType === "provider" ? (
-            <ProfileSelector
-              profileType={"provider"}
-              profiles={profiles as Provider[]}
-              selectedProfile={selectedProfileName}
-              onSelectProfile={handleProfileSelect}
-            />
-          ) : (
-            <ProfileSelector
-              profileType="location"
-              profiles={profiles as Location[]}
-              selectedProfile={selectedProfileName}
-              onSelectProfile={handleProfileSelect}
-            />
-          )}
-          {children}
-          <ButtonGroup className="mx-auto w-full max-w-md">
-            <Button
-              type="submit"
-              disabled={formState.isSubmitting}
-              className="grow"
-            >
-              {!selectedProfileName
-                ? `Save New ${capitalizedProfileType}`
-                : `Update ${capitalizedProfileType}`}
-            </Button>
-            <ButtonGroupSeparator />
-            <Button
-              type="button"
-              onClick={() => reset()}
-              className={buttonVariants({ variant: "secondary" })}
-              disabled={formState.isSubmitting}
-            >
-              Reset {capitalizedProfileType}
-            </Button>
-            <ButtonGroupSeparator />
-            <Button
-              variant="destructive"
-              type="button"
-              onClick={handleDeleteProfile}
-              disabled={!selectedProfileName || formState.isSubmitting}
-            >
-              Delete {capitalizedProfileType}
-            </Button>
-          </ButtonGroup>
-        </FieldGroup>
-      </form>
+            {profileType === "provider" ? (
+              <ProfileSelector
+                profileType={"provider"}
+                profiles={profiles as Provider[]}
+                selectedProfile={selectedProfileName}
+                onSelectProfile={handleProfileSelect}
+              />
+            ) : (
+              <ProfileSelector
+                profileType="location"
+                profiles={profiles as Location[]}
+                selectedProfile={selectedProfileName}
+                onSelectProfile={handleProfileSelect}
+              />
+            )}
+            {children}
+            <ButtonGroup className="mx-auto w-full max-w-md">
+              <Button
+                type="submit"
+                disabled={formState.isSubmitting}
+                className="grow"
+              >
+                {!selectedProfileName
+                  ? `Save New ${capitalizedProfileType}`
+                  : `Update ${capitalizedProfileType}`}
+              </Button>
+              <ButtonGroupSeparator />
+              <Button
+                type="button"
+                onClick={() => reset()}
+                className={buttonVariants({ variant: "secondary" })}
+                disabled={formState.isSubmitting}
+              >
+                Reset {capitalizedProfileType}
+              </Button>
+              <ButtonGroupSeparator />
+              <Button
+                variant="destructive"
+                type="button"
+                onClick={handleDeleteProfile}
+                disabled={!selectedProfileName || formState.isSubmitting}
+              >
+                Delete {capitalizedProfileType}
+              </Button>
+            </ButtonGroup>
+          </FieldGroup>
+        </form>
+      </FormProvider>
       <Toaster position="top-center" />
       <AlertDialog
         open={isDeleteDialogOpen}
@@ -302,6 +304,6 @@ export default function ProfileManager(
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </FormProvider>
+    </>
   );
 }
