@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useForm, DefaultValues, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Provider, Location, ProfileMap } from "@/assets/types";
+import type { Provider, Location } from "@/assets/types";
 import { storageConfig } from "@/assets/config";
 import {
   AlertDialog,
@@ -22,9 +22,10 @@ import {
 } from "@/components/ui/button-group";
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
+import ProfileSelector from "./ProfileSelector";
 
 interface ProfileManagerProps<T> {
-  initialProfiles: ProfileMap<T>;
+  initialProfiles: T[];
   initialSelectedProfileName?: string;
   defaultProfile: DefaultValues<T>;
   children: React.ReactNode;
@@ -64,23 +65,21 @@ export default function ProfileManager(
   >(() => {
     if (
       initialSelectedProfileName &&
-      initialProfiles[initialSelectedProfileName]
+      initialProfiles.find((p) => p.profileName === initialSelectedProfileName)
     ) {
       return initialSelectedProfileName;
     }
-    return Object.values(initialProfiles).find((p) => p.isDefault)?.profileName;
+    return initialProfiles.find((p) => p.isDefault)?.profileName;
   });
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const capitalizedProfileType = toCapitlize(profileType);
 
-  const profilesStorage: WxtStorageItem<
-    ProfileMap<Provider | Location>,
-    Record<string, unknown>
-  > = profileType === "provider"
-    ? storageConfig.savedProviders
-    : storageConfig.savedLocations;
+  const profilesStorage =
+    profileType === "provider"
+      ? storageConfig.savedProviders
+      : storageConfig.savedLocations;
   const lastProfileNameStorage =
     profileType === "provider"
       ? storageConfig.lastProviderName
@@ -94,7 +93,11 @@ export default function ProfileManager(
   const { handleSubmit, reset, formState } = form;
 
   const updateFormOnProfileChange = () => {
-    reset(selectedProfileName ? profiles[selectedProfileName] : defaultProfile);
+    reset(
+      selectedProfileName
+        ? profiles.find((p) => p.profileName === selectedProfileName)
+        : defaultProfile
+    );
   };
   useEffect(updateFormOnProfileChange, [
     selectedProfileName,
@@ -103,48 +106,47 @@ export default function ProfileManager(
     reset,
   ]);
 
-  const selectProfile = async (selectedName?: string) => {
-    setSelectedProfileName(selectedName);
-    try {
-      if (selectedName) {
-        await lastProfileNameStorage.setValue(selectedName);
-      } else {
-        await lastProfileNameStorage.removeValue();
+  const handleProfileSelect = useCallback(
+    async (selectedName?: string) => {
+      setSelectedProfileName(selectedName);
+      try {
+        if (selectedName) {
+          await lastProfileNameStorage.setValue(selectedName);
+        } else {
+          await lastProfileNameStorage.removeValue();
+        }
+      } catch (error) {
+        console.error(
+          `Error storing last used profile for ${profileType}:`,
+          error
+        );
       }
-    } catch (error) {
-      console.error(
-        `Error storing last used profile for ${profileType}:`,
-        error
-      );
-    }
-  };
+    },
+    [lastProfileNameStorage, profileType]
+  );
 
   useEffect(() => {
-    const handleStorageChange = (
-      newProfiles: ProfileMap<Provider | Location>
-    ) => {
-      const profilesToSet = newProfiles || {};
+    const onStorageChange = (newProfiles: Provider[] | Location[]) => {
+      const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet as typeof profiles);
 
-      if (selectedProfileName && !profilesToSet[selectedProfileName]) {
-        selectProfile(undefined);
+      if (
+        selectedProfileName &&
+        !profilesToSet.find((p) => p.profileName === selectedProfileName)
+      ) {
+        handleProfileSelect(undefined);
       }
     };
 
-    const unwatch = profilesStorage.watch(handleStorageChange);
+    const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, selectedProfileName, selectProfile]);
+  }, [profilesStorage, selectedProfileName, handleProfileSelect]);
 
-  const handleProfileSelect = useCallback(selectProfile, [
-    profileType,
-    lastProfileNameStorage,
-  ]);
-
-  const handleSaveProfile = async (newProfile: Provider | Location) => {
+  async function handleSaveProfile(newProfile: Provider | Location) {
     if (
       selectedProfileName !== newProfile.profileName &&
-      profiles[newProfile.profileName]
+      profiles.find((p) => p.profileName === newProfile.profileName)
     ) {
       toast.warning(
         `A profile with the name "${newProfile.profileName}" already exists.`
@@ -152,34 +154,26 @@ export default function ProfileManager(
       return;
     }
 
-    const updatedProfiles = { ...profiles };
-
-    if (selectedProfileName && selectedProfileName !== newProfile.profileName) {
-      delete updatedProfiles[selectedProfileName];
-    }
+    const updatedProfiles = selectedProfileName
+      ? profiles.filter((p) => p.profileName !== selectedProfileName)
+      : [...profiles];
 
     if (newProfile.isDefault) {
-      for (const profileName in updatedProfiles) {
-        updatedProfiles[profileName].isDefault = false;
-      }
+      updatedProfiles.forEach((p) => (p.isDefault = false));
     }
 
-    updatedProfiles[newProfile.profileName] = newProfile;
+    updatedProfiles.push(newProfile);
 
-    const sortedProfileKeys = Object.keys(updatedProfiles).sort((a, b) =>
-      a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
-    );
-
-    const sortedProfiles = sortedProfileKeys.reduce(
-      (acc, key) => {
-        acc[key] = updatedProfiles[key];
-        return acc;
-      },
-      {} as typeof updatedProfiles
+    updatedProfiles.sort((a, b) =>
+      a.profileName.localeCompare(b.profileName, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      })
     );
 
     try {
-      await profilesStorage.setValue(sortedProfiles);
+      await profilesStorage.setValue(updatedProfiles);
+      setProfiles(updatedProfiles);
       toast.success(
         `${capitalizedProfileType} "${newProfile.profileName}" saved`
       );
@@ -187,52 +181,48 @@ export default function ProfileManager(
       console.error(`Error saving ${profileType}:`, error);
       toast.error(`Failed to save ${profileType} profile.`);
     } finally {
-      setProfiles(sortedProfiles);
       handleProfileSelect(newProfile.profileName);
     }
-  };
+  }
 
   const handleDeleteProfile = () => {
-    if (!selectedProfileName || !profiles[selectedProfileName]) {
+    if (!selectedProfileName) {
       toast.info(`Please select a ${profileType} to delete.`);
       return;
     }
     setIsDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = useCallback(async () => {
-    if (!selectedProfileName || !profiles[selectedProfileName]) return;
+  const handleConfirmDelete = async () => {
+    if (!selectedProfileName) return;
 
-    const deletedName = profiles[selectedProfileName].profileName;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { [selectedProfileName]: _, ...remainingProfiles } = profiles;
-    let defaultProfile;
+    const profileToDelete = profiles.find(
+      (p) => p.profileName === selectedProfileName
+    );
+    if (!profileToDelete) return;
+
+    const remainingProfiles = profiles.filter(
+      (p) => p.profileName !== selectedProfileName
+    );
 
     try {
       await profilesStorage.setValue(remainingProfiles);
-      defaultProfile = Object.values(remainingProfiles).find(
-        (p) => p.isDefault
-      )?.profileName;
+      setProfiles(remainingProfiles);
       toast.success(
-        `${capitalizedProfileType} "${deletedName}" deleted successfully`
+        `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`
       );
     } catch (error) {
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
       toast.error(`Failed to delete ${capitalizedProfileType} profile.`);
     } finally {
-      setProfiles(remainingProfiles);
-      handleProfileSelect(defaultProfile);
+      handleProfileSelect();
       setIsDeleteDialogOpen(false);
     }
-  }, [
-    selectedProfileName,
-    profiles,
-    profilesStorage,
-    capitalizedProfileType,
-    handleProfileSelect,
-  ]);
+  };
 
-  const onSubmit = handleSubmit((data) => handleSaveProfile(data));
+  const onSubmit = handleSubmit((data: Provider | Location) =>
+    handleSaveProfile(data)
+  );
 
   return (
     <FormProvider {...form}>
@@ -245,14 +235,14 @@ export default function ProfileManager(
           {profileType === "provider" ? (
             <ProfileSelector
               profileType={"provider"}
-              profiles={profiles as ProfileMap<Provider>}
+              profiles={profiles as Provider[]}
               selectedProfile={selectedProfileName}
               onSelectProfile={handleProfileSelect}
             />
           ) : (
             <ProfileSelector
               profileType="location"
-              profiles={profiles as ProfileMap<Location>}
+              profiles={profiles as Location[]}
               selectedProfile={selectedProfileName}
               onSelectProfile={handleProfileSelect}
             />
@@ -298,7 +288,7 @@ export default function ProfileManager(
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              {`You are about to permanently delete the ${selectedProfileName && profiles[selectedProfileName]?.profileName} profile.`}
+              {`You are about to permanently delete the ${selectedProfileName} profile.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ProfileMap, Provider, Location, LoadState } from "@/assets/types";
+import { Provider, Location, LoadState } from "@/assets/types";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { storageConfig } from "@/assets/config";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
@@ -13,16 +13,15 @@ import {
   FieldLegend,
   FieldDescription,
 } from "./ui/field";
+import ProfileManager from "./ProfileManager";
+import ProviderFields from "./ProviderFields";
+import LocationFields from "./LocationFields";
 
 export default function SelectionPage() {
   const [isLoading, setIsLoading] = useState<LoadState>(LoadState.Loading);
 
-  const [savedProviders, setSavedProviders] = useState<ProfileMap<Provider>>(
-    {}
-  );
-  const [savedLocations, setSavedLocations] = useState<ProfileMap<Location>>(
-    {}
-  );
+  const [savedProviders, setSavedProviders] = useState<Provider[]>([]);
+  const [savedLocations, setSavedLocations] = useState<Location[]>([]);
   const [lastProviderName, setLastProviderName] = useState<string>();
   const [lastLocationName, setLastLocationName] = useState<string>();
 

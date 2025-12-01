@@ -61,44 +61,54 @@ export const dateFields = [
 // };
 
 export const storageConfig = {
-  savedProviders: storage.defineItem<ProfileMap<Provider>>(
-    "local:savedProviders",
-    {
-      fallback: {},
-      version: 2,
-      migrations: {
-        2: (
-          oldProviders: ProfileMap<Omit<Provider, "type">>
-        ): ProfileMap<Provider> => {
-          return Object.fromEntries(
-            Object.entries(oldProviders).map(([key, value]) => [
-              key,
-              { ...value, type: "provider" },
-            ])
-          );
-        },
+  savedProviders: storage.defineItem<Provider[]>("local:savedProviders", {
+    fallback: [],
+    version: 3,
+    migrations: {
+      2: (
+        oldProviders: ProfileMap<Omit<Provider, "type">>
+      ): ProfileMap<Provider> => {
+        return Object.fromEntries(
+          Object.entries(oldProviders).map(([key, value]) => [
+            key,
+            { ...value, type: "provider" },
+          ])
+        );
       },
-    }
-  ),
-  savedLocations: storage.defineItem<ProfileMap<Location>>(
-    "local:savedLocations",
-    {
-      fallback: {},
-      version: 2,
-      migrations: {
-        2: (
-          oldLocations: ProfileMap<Omit<Location, "type">>
-        ): ProfileMap<Location> => {
-          return Object.fromEntries(
-            Object.entries(oldLocations).map(([key, value]) => [
-              key,
-              { ...value, type: "location" },
-            ])
-          );
-        },
+      3: (oldProviders: ProfileMap<Provider>): Provider[] => {
+        return Object.values(oldProviders).sort((a, b) =>
+          a.profileName.localeCompare(b.profileName, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          })
+        );
       },
-    }
-  ),
+    },
+  }),
+  savedLocations: storage.defineItem<Location[]>("local:savedLocations", {
+    fallback: [],
+    version: 3,
+    migrations: {
+      2: (
+        oldLocations: ProfileMap<Omit<Location, "type">>
+      ): ProfileMap<Location> => {
+        return Object.fromEntries(
+          Object.entries(oldLocations).map(([key, value]) => [
+            key,
+            { ...value, type: "location" },
+          ])
+        );
+      },
+      3: (oldProviders: ProfileMap<Location>): Location[] => {
+        return Object.values(oldProviders).sort((a, b) =>
+          a.profileName.localeCompare(b.profileName, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          })
+        );
+      },
+    },
+  }),
   lastProviderName: storage.defineItem<string | undefined>(
     "session:lastProviderName",
     {

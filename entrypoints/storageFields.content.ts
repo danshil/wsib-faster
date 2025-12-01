@@ -19,23 +19,25 @@ export default defineContentScript({
 
 async function fillFieldsFromStorage() {
   try {
-    const [loadedProviders, loadedLocations, lastProviderId, lastLocationId] =
-      await Promise.all([
-        storageConfig.savedProviders.getValue(),
-        storageConfig.savedLocations.getValue(),
-        storageConfig.lastProviderName.getValue(),
-        storageConfig.lastLocationName.getValue(),
-      ]);
+    const [
+      loadedProviders,
+      loadedLocations,
+      lastProviderName,
+      lastLocationName,
+    ] = await Promise.all([
+      storageConfig.savedProviders.getValue(),
+      storageConfig.savedLocations.getValue(),
+      storageConfig.lastProviderName.getValue(),
+      storageConfig.lastLocationName.getValue(),
+    ]);
 
-    const activeProvider =
-      lastProviderId && isProfileMap(loadedProviders)
-        ? loadedProviders[lastProviderId]
-        : Object.values(loadedProviders).find((provider) => provider.isDefault);
+    const activeProvider = lastProviderName
+      ? loadedProviders.find((p) => p.profileName === lastProviderName)
+      : loadedProviders.find((provider) => provider.isDefault);
 
-    const activeLocation =
-      lastLocationId && isProfileMap(loadedLocations)
-        ? loadedLocations[lastLocationId]
-        : Object.values(loadedLocations).find((location) => location.isDefault);
+    const activeLocation = lastLocationName
+      ? loadedLocations.find((l) => l.profileName === lastLocationName)
+      : loadedLocations.find((location) => location.isDefault);
 
     if (!activeProvider || !activeLocation) {
       return;

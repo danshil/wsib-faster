@@ -1,5 +1,5 @@
 import { Controller } from "react-hook-form";
-import type { Provider, Location, ProfileMap } from "@/assets/types";
+import type { Provider, Location } from "@/assets/types";
 import { Input } from "./ui/input";
 import {
   Select,
@@ -13,14 +13,14 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "./ui/field";
 
 interface ProfileSelectorProviderProps {
   profileType: "provider";
-  profiles: ProfileMap<Provider>;
+  profiles: Provider[];
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
 }
 
 interface ProfileSelectorLocationProps {
   profileType: "location";
-  profiles: ProfileMap<Location>;
+  profiles: Location[];
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
 }
@@ -57,7 +57,7 @@ export default function ProfileSelector({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="__new__">Create New</SelectItem>
-            {Object.values(profiles).map((profile) => (
+            {profiles.map((profile) => (
               <SelectItem key={profile.profileName} value={profile.profileName}>
                 {profile.profileName}
               </SelectItem>
