@@ -23,13 +23,15 @@ export default function ProviderFields() {
             <FieldLabel htmlFor={field.name} className="min-w-1/4">
               Provider Name
             </FieldLabel>
-            <Input
-              {...field}
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Enter a provider name"
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            <div className="w-full flex-col">
+              <Input
+                {...field}
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                placeholder="Enter a provider name"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </div>
           </Field>
         )}
       />
@@ -40,31 +42,33 @@ export default function ProviderFields() {
             <FieldLabel htmlFor={field.name} className="min-w-1/4">
               Designation
             </FieldLabel>
-            <Select
-              name={field.name}
-              value={field.value ?? "__none__"}
-              onValueChange={(value) => {
-                field.onChange(value === "__none__" ? "" : value);
-                setValue("otherDesignation", "", { shouldValidate: true });
-              }}
-            >
-              <SelectTrigger
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                className="w-full text-base"
+            <div className="w-full flex-col">
+              <Select
+                name={field.name}
+                value={field.value ?? "__none__"}
+                onValueChange={(value) => {
+                  field.onChange(value === "__none__" ? "" : value);
+                  setValue("otherDesignation", "", { shouldValidate: true });
+                }}
               >
-                <SelectValue placeholder="Select a designation" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__none__">&#8203;</SelectItem>
-                {Object.entries(DesignationOptions).map(([key, value]) => (
-                  <SelectItem key={key} value={key}>
-                    {value}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                <SelectTrigger
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  className="w-full text-base"
+                >
+                  <SelectValue placeholder="Select a designation" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">&#8203;</SelectItem>
+                  {Object.entries(DesignationOptions).map(([key, value]) => (
+                    <SelectItem key={key} value={key}>
+                      {value}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </div>
           </Field>
         )}
       />
@@ -76,12 +80,16 @@ export default function ProviderFields() {
               <FieldLabel htmlFor={field.name} className="min-w-1/4">
                 Other Designation
               </FieldLabel>
-              <Input
-                {...field}
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              <div className="w-full flex-col">
+                <Input
+                  {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </div>
             </Field>
           )}
         />
@@ -93,15 +101,17 @@ export default function ProviderFields() {
             <FieldLabel htmlFor={field.name} className="min-w-1/4">
               Invoice Number
             </FieldLabel>
-            <Input
-              {...field}
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              type="text"
-              inputMode="numeric"
-              placeholder="e.g., 123456789"
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            <div className="w-full flex-col">
+              <Input
+                {...field}
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="text"
+                inputMode="numeric"
+                placeholder="e.g., 123456789"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </div>{" "}
           </Field>
         )}
       />
@@ -112,13 +122,15 @@ export default function ProviderFields() {
             <FieldLabel htmlFor={field.name} className="min-w-1/4">
               HST Number
             </FieldLabel>
-            <Input
-              {...field}
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="e.g., 123456789RT1234"
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            <div className="w-full flex-col">
+              <Input
+                {...field}
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                placeholder="e.g., 123456789RT1234"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </div>{" "}
           </Field>
         )}
       />

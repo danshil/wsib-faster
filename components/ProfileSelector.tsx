@@ -75,13 +75,15 @@ export default function ProfileSelector({
             >
               Profile Name
             </FieldLabel>
-            <Input
-              {...field}
-              id={profileType + field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder={`Enter a unique name for this profile`}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            <div className="w-full flex-col">
+              <Input
+                {...field}
+                id={profileType + field.name}
+                aria-invalid={fieldState.invalid}
+                placeholder={`Enter a unique name for this profile`}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </div>
           </Field>
         )}
       />
