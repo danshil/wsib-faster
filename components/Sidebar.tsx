@@ -3,8 +3,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/assets/tailwind.css";
-import { ThemeProvider } from "@/components/ui/theme-provider";
 import { ErrorBoundary } from "react-error-boundary";
+import ThemeProvider from "@/components/ui/theme-provider";
+import SelectionPage from "./SelectionPage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
