@@ -38,7 +38,7 @@ type ExportData = {
   exportDate: string;
 };
 
-export function DataManagement() {
+export default function DataManagement() {
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showImportConfirmDialog, setShowImportConfirmDialog] = useState(false);
   const [importData, setImportData] = useState<ExportData>();
