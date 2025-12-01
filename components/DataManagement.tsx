@@ -42,8 +42,8 @@ export default function DataManagement() {
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showImportConfirmDialog, setShowImportConfirmDialog] = useState(false);
   const [importData, setImportData] = useState<ExportData>();
-
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
   async function handleExportData(type: Data) {
     try {
       let snapshot;
@@ -154,71 +154,73 @@ export default function DataManagement() {
   };
 
   return (
-    <Card className="select-none">
-      <CardHeader>
-        <CardTitle>Data Management</CardTitle>
-        <CardDescription>
-          Export, import, or delete your profiles
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Card className="dark:bg-muted bg-muted">
-          <CardHeader>
-            <CardTitle>Export Profiles</CardTitle>
-            <CardDescription>
-              Download a backup of all your provider and location profiles as a
-              JSON file.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-1">
-            <Button onClick={() => handleExportData(Data.Providers)}>
-              <ContactRound /> Export Providers
-            </Button>
-            <Button onClick={() => handleExportData(Data.Locations)}>
-              <Hospital /> Export Locations
-            </Button>
-            <Button onClick={() => handleExportData(Data.Snapshot)}>
-              <Download /> Export All
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Import Profiles</CardTitle>
-            <CardDescription>
-              Restore profiles from a previously exported backup file.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <input
-              className="hidden"
-              id="input-file"
-              type="file"
-              accept=".json"
-              ref={fileInputRef}
-              onChange={handleImportData}
-            />
-            <Button onClick={() => fileInputRef.current?.click()}>
-              <Upload /> Import from File
-            </Button>
-          </CardContent>
-        </Card>
-        <Card className="bg-red-300 dark:bg-red-950">
-          <CardHeader>
-            <CardTitle>Delete All Data</CardTitle>
-            <CardDescription>This action cannot be undone.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="destructive"
-              onClick={() => setShowClearDialog(true)}
-            >
-              <Shredder />
-              Clear All Data
-            </Button>
-          </CardContent>
-        </Card>
-      </CardContent>
+    <>
+      <Card className="select-none">
+        <CardHeader>
+          <CardTitle>Data Management</CardTitle>
+          <CardDescription>
+            Export, import, or delete your profiles
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Card className="dark:bg-muted bg-muted">
+            <CardHeader>
+              <CardTitle>Export Profiles</CardTitle>
+              <CardDescription>
+                Download a backup of all your provider and location profiles as
+                a JSON file.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex gap-1">
+              <Button onClick={() => handleExportData(Data.Providers)}>
+                <ContactRound /> Export Providers
+              </Button>
+              <Button onClick={() => handleExportData(Data.Locations)}>
+                <Hospital /> Export Locations
+              </Button>
+              <Button onClick={() => handleExportData(Data.Snapshot)}>
+                <Download /> Export All
+              </Button>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Import Profiles</CardTitle>
+              <CardDescription>
+                Restore profiles from a previously exported backup file.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <input
+                className="hidden"
+                id="input-file"
+                type="file"
+                accept=".json"
+                ref={fileInputRef}
+                onChange={handleImportData}
+              />
+              <Button onClick={() => fileInputRef.current?.click()}>
+                <Upload /> Import from File
+              </Button>
+            </CardContent>
+          </Card>
+          <Card className="bg-red-300 dark:bg-red-950">
+            <CardHeader>
+              <CardTitle>Delete All Data</CardTitle>
+              <CardDescription>This action cannot be undone.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="destructive"
+                onClick={() => setShowClearDialog(true)}
+              >
+                <Shredder />
+                Clear All Data
+              </Button>
+            </CardContent>
+          </Card>
+        </CardContent>
+      </Card>
 
       <Toaster position="top-center" />
 
@@ -260,6 +262,6 @@ export default function DataManagement() {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </>
   );
 }
