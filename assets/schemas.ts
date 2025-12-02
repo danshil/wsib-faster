@@ -13,8 +13,13 @@ import {
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
-export const BaseProfileSchema = z.object({
-  profileName: z.string().min(1, { message: "This field is required" }),
+const BaseProfileSchema = z.object({
+  profileName: z
+    .string()
+    .min(1, { message: "This field is required" })
+    .refine((val) => val !== "__new__", {
+      message: `"__new__" is a reserved label. Choose another.`,
+    }),
   isDefault: z.boolean(),
 });
 
