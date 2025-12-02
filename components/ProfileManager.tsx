@@ -92,38 +92,15 @@ export default function ProfileManager(
 
   const { handleSubmit, reset, formState } = form;
 
-  const updateFormOnProfileChange = () => {
+  // This does not work as intended - it should select the most recent profile after updated name and reset the profile - I suspect I will need to implement useEffect here but am attempting to do so elegantly
+  const handleProfileSelect = (selectedProfileName?: string) => {
+    setSelectedProfileName(() => selectedProfileName || "__new__");
     reset(
       selectedProfileName
         ? profiles.find((p) => p.profileName === selectedProfileName)
         : defaultProfile
     );
   };
-  useEffect(updateFormOnProfileChange, [
-    selectedProfileName,
-    profiles,
-    defaultProfile,
-    reset,
-  ]);
-
-  const handleProfileSelect = useCallback(
-    async (selectedName?: string) => {
-      setSelectedProfileName(selectedName);
-      try {
-        if (selectedName) {
-          await lastProfileNameStorage.setValue(selectedName);
-        } else {
-          await lastProfileNameStorage.removeValue();
-        }
-      } catch (error) {
-        console.error(
-          `Error storing last used profile for ${profileType}:`,
-          error
-        );
-      }
-    },
-    [lastProfileNameStorage, profileType]
-  );
 
   useEffect(() => {
     const onStorageChange = (newProfiles: Provider[] | Location[]) => {
@@ -134,14 +111,14 @@ export default function ProfileManager(
         selectedProfileName &&
         !profilesToSet.find((p) => p.profileName === selectedProfileName)
       ) {
-        handleProfileSelect(undefined);
+        lastProfileNameStorage.removeValue();
       }
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, selectedProfileName, handleProfileSelect]);
+  }, [profilesStorage, selectedProfileName]);
 
   async function handleSaveProfile(newProfile: Provider | Location) {
     if (
@@ -150,6 +127,19 @@ export default function ProfileManager(
     ) {
       toast.warning(
         `A profile with the name "${newProfile.profileName}" already exists.`
+      );
+      return;
+    }
+
+    if (newProfile.profileName === "__new__") {
+      toast.warning(
+        <>
+          For programming reasons,{" "}
+          <code className="bg-muted relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold">
+            __new__
+          </code>{" "}
+          is a reserved profile name. Choose another name.
+        </>
       );
       return;
     }
@@ -172,16 +162,18 @@ export default function ProfileManager(
     );
 
     try {
-      await profilesStorage.setValue(updatedProfiles);
+      await Promise.all([
+        profilesStorage.setValue(updatedProfiles),
+        lastProfileNameStorage.setValue(newProfile.profileName),
+      ]);
       setProfiles(updatedProfiles);
+      handleProfileSelect(newProfile.profileName);
       toast.success(
         `${capitalizedProfileType} "${newProfile.profileName}" saved`
       );
     } catch (error) {
       console.error(`Error saving ${profileType}:`, error);
       toast.error(`Failed to save ${profileType} profile.`);
-    } finally {
-      handleProfileSelect(newProfile.profileName);
     }
   }
 
@@ -206,8 +198,12 @@ export default function ProfileManager(
     );
 
     try {
-      await profilesStorage.setValue(remainingProfiles);
+      await Promise.all([
+        profilesStorage.setValue(remainingProfiles),
+        lastProfileNameStorage.removeValue(),
+      ]);
       setProfiles(remainingProfiles);
+      handleProfileSelect();
       toast.success(
         `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`
       );
@@ -215,7 +211,6 @@ export default function ProfileManager(
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
       toast.error(`Failed to delete ${capitalizedProfileType} profile.`);
     } finally {
-      handleProfileSelect();
       setIsDeleteDialogOpen(false);
     }
   };
@@ -255,7 +250,7 @@ export default function ProfileManager(
                 disabled={formState.isSubmitting}
                 className="grow"
               >
-                {!selectedProfileName
+                {!selectedProfileName || selectedProfileName === "__new__"
                   ? `Save New ${capitalizedProfileType}`
                   : `Update ${capitalizedProfileType}`}
               </Button>
@@ -281,7 +276,7 @@ export default function ProfileManager(
           </FieldGroup>
         </form>
       </FormProvider>
-      <Toaster position="top-center" />
+      <Toaster position="bottom-center" />
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
