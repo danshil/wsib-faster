@@ -75,7 +75,7 @@ export default function LocationFields() {
         name="country"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-            <FieldLabel htmlFor={field.name} className="max-w-1/4">
+            <FieldLabel htmlFor={field.name} className="min-w-1/4">
               Country
             </FieldLabel>
             <div className="w-full flex-col">
@@ -148,7 +148,7 @@ export default function LocationFields() {
           name="province"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-              <FieldLabel htmlFor={field.name} className="max-w-1/4">
+              <FieldLabel htmlFor={field.name} className="min-w-1/4">
                 State
               </FieldLabel>
               <div className="w-full flex-col">
