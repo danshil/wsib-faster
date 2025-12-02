@@ -1,4 +1,4 @@
-export default function toCapitlize(inputString: string) {
+export default function toCapitalize(inputString: string) {
   const words = inputString.split(/([\s-])/);
   const capitalizedWords = words.map((word, index) => {
     if (index === 0 || words[index - 1].match(/[\s-]/)) {

@@ -43,7 +43,7 @@ export default function DataManagement() {
   const [showImportConfirmDialog, setShowImportConfirmDialog] = useState(false);
   const [importData, setImportData] = useState<ExportData>();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   async function handleExportData(type: Data) {
     try {
       let snapshot;
@@ -89,7 +89,7 @@ export default function DataManagement() {
 
       const onDownloadChanged = (delta: Browser.downloads.DownloadDelta) => {
         if (delta.id === downloadId && delta.state?.current === "complete") {
-          toast.success(`${toCapitlize(type)} data exported successfully`);
+          toast.success(`${toCapitalize(type)} data exported successfully`);
           browser.downloads.onChanged.removeListener(onDownloadChanged);
         }
       };
@@ -132,7 +132,7 @@ export default function DataManagement() {
     try {
       const { type, snapshot } = importData;
       await storage.restoreSnapshot("local", snapshot);
-      toast.success(`${toCapitlize(type)} data imported successfully`);
+      toast.success(`${toCapitalize(type)} data imported successfully`);
     } catch (error) {
       console.error("Import process failed:", error);
       toast.error("An error occurred during the import process.");

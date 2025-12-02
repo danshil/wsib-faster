@@ -25,13 +25,19 @@ interface ProfileSelectorLocationProps {
   onSelectProfile: (profile?: string) => void;
 }
 
+export default function ProfileSelector(
+  props: ProfileSelectorProviderProps
+): React.ReactElement;
+export default function ProfileSelector(
+  props: ProfileSelectorLocationProps
+): React.ReactElement;
 export default function ProfileSelector({
   profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
 }: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
-  const label = toCapitlize(profileType);
+  const label = toCapitalize(profileType);
 
   return (
     <>
@@ -73,7 +79,7 @@ export default function ProfileSelector({
               htmlFor={profileType + field.name}
               className="min-w-1/4"
             >
-              Profile Name
+              Profile Label
             </FieldLabel>
             <div className="w-full flex-col">
               <Input
@@ -96,7 +102,7 @@ export default function ProfileSelector({
                 htmlFor={profileType + field.name}
                 className="min-w-1/4"
               >
-                Set as default
+                Set as Default
               </FieldLabel>
               <Checkbox
                 name={profileType + field.name}

@@ -23,7 +23,7 @@ function capitalizeName() {
     ?.textContent?.trim();
 
   if (firstName && lastName) {
-    return `${toCapitlize(firstName)} ${toCapitlize(lastName)}`;
+    return `${toCapitalize(firstName)} ${toCapitalize(lastName)}`;
   }
   return "";
 }
