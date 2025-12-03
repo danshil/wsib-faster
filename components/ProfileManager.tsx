@@ -93,7 +93,11 @@ export default function ProfileManager(
   const { handleSubmit, reset, formState } = form;
 
   const handleProfileSelect = (newProfileName?: string) => {
-    setSelectedProfileName(newProfileName || "__new__");
+    if (newProfileName === "" || newProfileName === selectedProfileName) {
+      return;
+    }
+
+    setSelectedProfileName(newProfileName);
     reset(
       newProfileName
         ? profiles.find((p) => p.profileName === newProfileName)
@@ -106,85 +110,23 @@ export default function ProfileManager(
       const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet);
 
-      if (
-        selectedProfileName &&
-        !profilesToSet.find((p) => p.profileName === selectedProfileName)
-      ) {
-        lastProfileNameStorage.removeValue();
-      }
+      setSelectedProfileName((currentSelectedProfileName) => {
+        if (
+          currentSelectedProfileName &&
+          !profilesToSet.find(
+            (p) => p.profileName === currentSelectedProfileName
+          )
+        ) {
+          return "__new__";
+        }
+        return currentSelectedProfileName;
+      });
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, selectedProfileName]);
-
-  // const handleSaveProfile = async (
-  //   newProfile: (typeof initialProfiles)[number]
-  // ) => {
-  //   if (
-  //     selectedProfileName !== newProfile.profileName &&
-  //     profiles.find((p) => p.profileName === newProfile.profileName)
-  //   ) {
-  //     toast.warning(
-  //       `A profile with the name "${newProfile.profileName}" already exists.`
-  //     );
-  //     return;
-  //   }
-
-  //   if (newProfile.profileName === "__new__") {
-  //     toast.warning(
-  //       <>
-  //         For programming reasons,{" "}
-  //         <code className="bg-muted relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold">
-  //           __new__
-  //         </code>{" "}
-  //         is a reserved profile name. Choose another name.
-  //       </>
-  //     );
-  //     return;
-  //   }
-
-  //   const updatedProfiles = selectedProfileName
-  //     ? profiles.filter((p) => p.profileName !== selectedProfileName)
-  //     : [...profiles];
-
-  //   if (newProfile.isDefault) {
-  //     updatedProfiles.forEach((p) => (p.isDefault = false));
-  //   }
-
-  //   updatedProfiles.push(newProfile);
-
-  //   updatedProfiles.sort((a, b) =>
-  //     a.profileName.localeCompare(b.profileName, undefined, {
-  //       numeric: true,
-  //       sensitivity: "base",
-  //     })
-  //   );
-
-  //   console.log(updatedProfiles, newProfile.profileName, newProfile);
-
-  //   console.log(profiles, selectedProfileName);
-
-  //   setProfiles(updatedProfiles);
-  //   setSelectedProfileName(newProfile.profileName);
-  //   reset(newProfile);
-
-  //   console.log(profiles, selectedProfileName);
-
-  //   try {
-  //     await Promise.all([
-  //       profilesStorage.setValue(updatedProfiles),
-  //       lastProfileNameStorage.setValue(newProfile.profileName),
-  //     ]);
-  //     toast.success(
-  //       `${capitalizedProfileType} "${newProfile.profileName}" saved`
-  //     );
-  //   } catch (error) {
-  //     console.error(`Error saving ${profileType}:`, error);
-  //     toast.error(`Failed to save ${profileType} profile.`);
-  //   }
-  // };
+  }, [profilesStorage, lastProfileNameStorage]);
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
@@ -207,7 +149,7 @@ export default function ProfileManager(
     );
 
     const backupProfile = remainingProfiles.find((p) => p.isDefault);
-    setSelectedProfileName(backupProfile?.profileName || "__new__");
+    setSelectedProfileName(backupProfile?.profileName);
     setProfiles(remainingProfiles);
     reset(backupProfile || defaultProfile);
 
