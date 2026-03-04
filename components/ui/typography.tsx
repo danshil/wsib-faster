@@ -1,5 +1,3 @@
-/* eslint-disable react/prop-types */ 
-
 import type { Components } from "react-markdown";
 
 const H1: Components["h1"] = ({ node, ...rest }) => {
