@@ -3,9 +3,10 @@ import { Provider, Location, LoadState } from "@/assets/types";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { storageConfig } from "@/assets/config";
 import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
-import { Loader } from "lucide-react";
+import { Loader, Settings } from "lucide-react";
 import { Alert, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
+import { Button } from "@/components/ui/button";
 import { ErrorBoundary } from "react-error-boundary";
 import {
   FieldSeparator,
@@ -101,6 +102,17 @@ export default function SelectionPage() {
             <LocationFields />
           </ProfileManager>
         </FieldSet>
+        <a
+          href="./options.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute top-1 right-12"
+        >
+          <Button variant="outline" size="sm">
+            <Settings />
+            <span className="sr-only">Settings</span>
+          </Button>
+        </a>
         <div className="absolute top-1 right-1">
           <ModeToggle />
         </div>
