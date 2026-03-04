@@ -16,11 +16,6 @@ export default defineConfig([
   {
     files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
     languageOptions: { globals: { ...globals.browser } },
-    settings: {
-      react: {
-        version: "detect",
-      },
-    },
     rules: {
       "@typescript-eslint/no-unused-vars": [
         "error",
