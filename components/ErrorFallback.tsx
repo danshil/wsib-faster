@@ -1,8 +1,9 @@
 import { ServerCrash } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
-export default function ErrorFallback({ error }: { error?: Error }) {
-  const issueUrl = constructGithubIssueUrl(error);
+export default function ErrorFallback({ error }: { error: unknown }) {
+  const checkedError = errorCheck(error);
+  const issueUrl = constructGithubIssueUrl(checkedError);
 
   return (
     <div className="flex h-screen items-center justify-center">
@@ -13,7 +14,9 @@ export default function ErrorFallback({ error }: { error?: Error }) {
             Error Loading Profiles
           </AlertTitle>
           <AlertDescription className="select-none">
-            <p>An error occurred{error && `: ${error.message}`}</p>
+            <p>
+              An error occurred{checkedError && `: ${checkedError.message}`}
+            </p>
             <p>
               Please let me know about this error by creating a GitHub issue: 🔗
               <a
@@ -33,7 +36,7 @@ export default function ErrorFallback({ error }: { error?: Error }) {
   );
 }
 
-function constructGithubIssueUrl(error?: Error) {
+function constructGithubIssueUrl(error: Error) {
   const GITHUB_REPO_URL = "https://github.com/danshil/wsib-faster/";
   const issueTitle = `UI Error: Error Loading Profiles`;
 

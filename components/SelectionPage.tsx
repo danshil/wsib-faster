@@ -25,7 +25,7 @@ export default function SelectionPage() {
   const [lastProviderName, setLastProviderName] = useState<string>();
   const [lastLocationName, setLastLocationName] = useState<string>();
 
-  const [error, setError] = useState<Error>();
+  const [error, setError] = useState<unknown>();
 
   useEffect(() => {
     /**
@@ -53,9 +53,8 @@ export default function SelectionPage() {
         setIsLoading(LoadState.Loaded);
       } catch (e) {
         setIsLoading(LoadState.Error);
-        const errorToStore = errorCheck(e);
-        setError(errorToStore);
-        console.error("Error loading profiles: ", errorToStore);
+        setError(e);
+        console.error("Error loading profiles: ", e);
       }
     };
 
