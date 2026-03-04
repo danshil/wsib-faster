@@ -65,8 +65,6 @@ export default function DataManagement() {
           throw new Error("Invalid export type");
       }
 
-      console.log(snapshot);
-
       const exportDate = new Date().toISOString();
 
       const exportData: ExportData = {
@@ -88,9 +86,13 @@ export default function DataManagement() {
       URL.revokeObjectURL(url);
 
       const onDownloadChanged = (delta: Browser.downloads.DownloadDelta) => {
-        if (delta.id === downloadId && delta.state?.current === "complete") {
-          toast.success(`${toCapitalize(type)} data exported successfully`);
-          browser.downloads.onChanged.removeListener(onDownloadChanged);
+        if (delta.id === downloadId && delta.state) {
+          if (delta.state.current === "complete") {
+            toast.success(`${toCapitalize(type)} data exported successfully`);
+            browser.downloads.onChanged.removeListener(onDownloadChanged);
+          } else if (delta.state.current === "interrupted") {
+            browser.downloads.onChanged.removeListener(onDownloadChanged);
+          }
         }
       };
       browser.downloads.onChanged.addListener(onDownloadChanged);
