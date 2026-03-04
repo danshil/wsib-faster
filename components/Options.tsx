@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <ThemeProvider>
         <div className="m-10 flex max-h-screen gap-10">
-          <div className="max-w-1/3 min-w-[500px]">
+          <div className="max-w-1/3 min-w-125">
             <DataManagement />
           </div>
           <div>
