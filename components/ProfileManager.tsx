@@ -93,11 +93,8 @@ export default function ProfileManager(
   const { handleSubmit, reset, formState } = form;
 
   const handleProfileSelect = (newProfileName?: string) => {
-    if (newProfileName === "" || newProfileName === selectedProfileName) {
-      return;
-    }
-
     setSelectedProfileName(newProfileName);
+    lastProfileNameStorage.setValue(newProfileName);
     reset(
       newProfileName
         ? profiles.find((p) => p.profileName === newProfileName)
@@ -110,23 +107,26 @@ export default function ProfileManager(
       const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet);
 
-      setSelectedProfileName((currentSelectedProfileName) => {
-        if (
-          currentSelectedProfileName &&
-          !profilesToSet.find(
-            (p) => p.profileName === currentSelectedProfileName
-          )
-        ) {
-          return "__new__";
-        }
-        return currentSelectedProfileName;
-      });
+      if (
+        selectedProfileName &&
+        !profilesToSet.find((p) => p.profileName === selectedProfileName)
+      ) {
+        lastProfileNameStorage.removeValue();
+        setSelectedProfileName(undefined);
+        reset(defaultProfile);
+      }
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, lastProfileNameStorage]);
+  }, [
+    profilesStorage,
+    selectedProfileName,
+    lastProfileNameStorage,
+    defaultProfile,
+    reset,
+  ]);
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
@@ -237,7 +237,7 @@ export default function ProfileManager(
                 disabled={formState.isSubmitting}
                 className="grow"
               >
-                {!selectedProfileName || selectedProfileName === "__new__"
+                {!selectedProfileName
                   ? `Save New ${capitalizedProfileType}`
                   : `Update ${capitalizedProfileType}`}
               </Button>

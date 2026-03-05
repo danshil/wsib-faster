@@ -57,14 +57,12 @@ async function fillFieldsFromStorage() {
         "standardDesignation",
         activeProvider.designation &&
           `standardDesignation_${activeProvider.designation}`,
-        false,
       ],
       ["providerSignature", activeProvider?.providerName],
       [
         "designation",
         activeProvider.designation &&
           `designation_${activeProvider.designation}`,
-        false,
       ],
       ["providerStreet", activeLocation?.streetAddress],
       ["providerCity", activeLocation?.city],
