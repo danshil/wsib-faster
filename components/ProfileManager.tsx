@@ -27,7 +27,6 @@ import ProfileSelector from "./ProfileSelector";
 interface ProfileManagerProps<T> {
   initialProfiles: T[];
   initialSelectedProfileName?: string;
-  defaultProfile: DefaultValues<T>;
   children: React.ReactNode;
 }
 
@@ -54,7 +53,6 @@ export default function ProfileManager(
     profileType,
     initialProfiles,
     initialSelectedProfileName,
-    defaultProfile,
     schema,
     children,
   } = props;
@@ -85,9 +83,9 @@ export default function ProfileManager(
       ? storageConfig.lastProviderName
       : storageConfig.lastLocationName;
 
-  const form = useForm<(typeof initialProfiles)[number]>({
+  const form = useForm<(typeof profiles)[number]>({
     resolver: zodResolver(schema),
-    defaultValues: defaultProfile,
+    defaultValues: profiles.find((p) => p.profileName === selectedProfileName),
   });
 
   const { handleSubmit, reset, formState } = form;
@@ -95,11 +93,7 @@ export default function ProfileManager(
   const handleProfileSelect = (newProfileName?: string) => {
     setSelectedProfileName(newProfileName);
     lastProfileNameStorage.setValue(newProfileName);
-    reset(
-      newProfileName
-        ? profiles.find((p) => p.profileName === newProfileName)
-        : defaultProfile
-    );
+    reset(profiles.find((p) => p.profileName === newProfileName));
   };
 
   useEffect(() => {
@@ -113,20 +107,14 @@ export default function ProfileManager(
       ) {
         lastProfileNameStorage.removeValue();
         setSelectedProfileName(undefined);
-        reset(defaultProfile);
+        reset();
       }
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [
-    profilesStorage,
-    selectedProfileName,
-    lastProfileNameStorage,
-    defaultProfile,
-    reset,
-  ]);
+  }, [profilesStorage, selectedProfileName, lastProfileNameStorage, reset]);
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
@@ -151,7 +139,7 @@ export default function ProfileManager(
     const backupProfile = remainingProfiles.find((p) => p.isDefault);
     setSelectedProfileName(backupProfile?.profileName);
     setProfiles(remainingProfiles);
-    reset(backupProfile || defaultProfile);
+    reset(backupProfile);
 
     try {
       await Promise.all([

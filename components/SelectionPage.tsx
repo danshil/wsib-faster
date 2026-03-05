@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Provider, Location, LoadState } from "@/assets/types";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { storageConfig } from "@/assets/config";
-import { defaultProvider, defaultLocation } from "@/assets/defaultProfiles";
 import { Loader, Settings } from "lucide-react";
 import { Alert, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";
@@ -86,7 +85,6 @@ export default function SelectionPage() {
             schema={ProviderSchema}
             initialProfiles={savedProviders}
             initialSelectedProfileName={lastProviderName}
-            defaultProfile={defaultProvider}
           >
             <ProviderFields />
           </ProfileManager>
@@ -97,7 +95,6 @@ export default function SelectionPage() {
             schema={LocationSchema}
             initialProfiles={savedLocations}
             initialSelectedProfileName={lastLocationName}
-            defaultProfile={defaultLocation}
           >
             <LocationFields />
           </ProfileManager>
