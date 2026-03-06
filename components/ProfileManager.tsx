@@ -137,15 +137,16 @@ export default function ProfileManager(
     );
 
     const backupProfile = remainingProfiles.find((p) => p.isDefault);
-    setSelectedProfileName(backupProfile?.profileName);
-    setProfiles(remainingProfiles);
-    reset(backupProfile);
 
     try {
       await Promise.all([
         profilesStorage.setValue(remainingProfiles),
         lastProfileNameStorage.removeValue(),
       ]);
+      setSelectedProfileName(backupProfile?.profileName);
+      setProfiles(remainingProfiles);
+      reset(backupProfile);
+
       toast.success(
         `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`
       );
@@ -185,15 +186,15 @@ export default function ProfileManager(
       })
     );
 
-    setProfiles(updatedProfiles);
-    setSelectedProfileName(newProfile.profileName);
-    reset(newProfile);
-
     try {
       await Promise.all([
         profilesStorage.setValue(updatedProfiles),
         lastProfileNameStorage.setValue(newProfile.profileName),
       ]);
+      setProfiles(updatedProfiles);
+      setSelectedProfileName(newProfile.profileName);
+      reset(newProfile);
+
       toast.success(
         `${capitalizedProfileType} "${newProfile.profileName}" saved`
       );
