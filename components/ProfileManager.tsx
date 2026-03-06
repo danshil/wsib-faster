@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useForm, DefaultValues, FormProvider } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Provider, Location } from "@/assets/types";
 import { storageConfig } from "@/assets/config";

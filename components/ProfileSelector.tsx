@@ -11,32 +11,32 @@ import {
 import { Checkbox } from "./ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "./ui/field";
 
-interface ProfileSelectorProviderProps {
-  profileType: "provider";
-  profiles: Provider[];
+interface ProfileSelectorProps<T> {
+  profiles: T[];
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
 }
 
-interface ProfileSelectorLocationProps {
+interface ProviderProfileSelectorProps extends ProfileSelectorProps<Provider> {
+  profileType: "provider";
+}
+
+interface LocationProfileSelectorProps extends ProfileSelectorProps<Location> {
   profileType: "location";
-  profiles: Location[];
-  selectedProfile?: string;
-  onSelectProfile: (profile?: string) => void;
 }
 
 export default function ProfileSelector(
-  props: ProfileSelectorProviderProps
+  props: ProviderProfileSelectorProps
 ): React.ReactElement;
 export default function ProfileSelector(
-  props: ProfileSelectorLocationProps
+  props: LocationProfileSelectorProps
 ): React.ReactElement;
 export default function ProfileSelector({
   profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
-}: ProfileSelectorProviderProps | ProfileSelectorLocationProps) {
+}: ProviderProfileSelectorProps | LocationProfileSelectorProps) {
   const label = toCapitalize(profileType);
 
   return (
