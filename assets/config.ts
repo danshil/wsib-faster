@@ -121,4 +121,7 @@ export const storageConfig = {
       fallback: undefined,
     }
   ),
+  features: storage.defineItem<Record<string, boolean>>("local:features", {
+    fallback: {},
+  }),
 };
