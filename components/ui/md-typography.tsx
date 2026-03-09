@@ -65,7 +65,7 @@ const H1: Components["h1"] = ({ node, ...rest }) => {
     );
 	};
 	
-const typography: Components = {
+const mdTypography: Components = {
 	h1: H1,
 	h2: H2,
 	h3: H3,
@@ -77,4 +77,4 @@ const typography: Components = {
 	em: Em,
 }
 
-export default typography;
+export default mdTypography;
