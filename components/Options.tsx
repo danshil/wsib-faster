@@ -7,18 +7,21 @@ import { ErrorBoundary } from "react-error-boundary";
 import ThemeProvider from "@/components/ui/theme-provider";
 import DataManagement from "./DataManagement";
 import ReadMe from "./ReadMe";
+import { Card } from "./ui/card";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <ThemeProvider>
-        <div className="m-10 flex max-h-screen gap-10">
-          <div className="max-w-1/3 min-w-125">
-            <DataManagement />
-          </div>
-          <div>
+        <div className="p-10 select-none">
+          <h1 className="text-balances text-centre mb-3 scroll-m-20 text-4xl font-extrabold tracking-tight">
+            Options
+          </h1>
+          <DataManagement />
+          <Features />
+          <Card className="p-6">
             <ReadMe />
-          </div>
+          </Card>
         </div>
       </ThemeProvider>
     </ErrorBoundary>

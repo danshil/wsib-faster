@@ -9,13 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   ContactRound,
   Hospital,
@@ -112,11 +106,21 @@ export default function DataManagement() {
       const data = JSON.parse(await file.text());
 
       if (!data.type || !data.snapshot) {
-        throw new Error("Invalid backup file: missing required fields.");
+        throw Error("Invalid backup file: missing required fields.");
       }
 
       setImportData(data);
-      setShowImportConfirmDialog(true);
+
+      const [savedProviders, savedLocations] = await storage.getItems([
+        "local:savedProviders",
+        "local:savedLocations",
+      ]);
+
+      if (savedProviders.value || savedLocations.value) {
+        setShowImportConfirmDialog(true);
+      } else {
+        proceedWithImport();
+      }
     } catch (error) {
       console.error("Import failed:", error);
       toast.error(
@@ -129,9 +133,8 @@ export default function DataManagement() {
   };
 
   const proceedWithImport = async () => {
-    if (!importData) return;
-
     try {
+      if (!importData) throw Error("No data to import");
       const { type, snapshot } = importData;
       await storage.restoreSnapshot("local", snapshot);
       toast.success(`${toCapitalize(type)} data imported successfully`);
@@ -156,73 +159,85 @@ export default function DataManagement() {
   };
 
   return (
-    <>
-      <Card className="select-none">
+    <Card className="my-4">
+      <CardHeader>
+        <h2 className="scroll-m-20 border-b pb-1 text-3xl font-semibold tracking-tight">
+          Data Management
+        </h2>
+        <p className="text-lg/7 has-[em]:text-center">
+          Manage your provider and location profiles for quick form filling.
+        </p>
+      </CardHeader>
+
+      <CardContent>
         <CardHeader>
-          <CardTitle>Data Management</CardTitle>
-          <CardDescription>
-            Export, import, or delete your profiles
-          </CardDescription>
+          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+            Export Profiles
+          </h3>
+          <p className="mb-3 text-lg/7 has-[em]:text-center">
+            Download a backup of all your provider and location profiles as a
+            JSON file.
+          </p>
+        </CardHeader>
+        <CardContent className="mb-5">
+          <Button
+            className="mx-1"
+            onClick={() => handleExportData(Data.Providers)}
+          >
+            <ContactRound /> Export Providers
+          </Button>
+          <Button
+            className="mx-1"
+            onClick={() => handleExportData(Data.Locations)}
+          >
+            <Hospital /> Export Locations
+          </Button>
+          <Button
+            className="mx-1"
+            onClick={() => handleExportData(Data.Snapshot)}
+          >
+            <Download /> Export All
+          </Button>
+        </CardContent>
+        <CardHeader>
+          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+            Import Profiles
+          </h3>
+          <p className="mb-3 text-lg/7 has-[em]:text-center">
+            Restore profiles from a previously exported backup file.
+          </p>
+        </CardHeader>
+        <CardContent className="mb-5">
+          <input
+            className="hidden"
+            id="input-file"
+            type="file"
+            accept=".json"
+            ref={fileInputRef}
+            onChange={handleImportData}
+          />
+          <Button onClick={() => fileInputRef.current?.click()}>
+            <Upload /> Import from File
+          </Button>
+        </CardContent>
+        <CardHeader>
+          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+            Delete All Data
+          </h3>
+          <p className="mb-3 text-lg/7 has-[em]:text-center">
+            This action cannot be undone.
+          </p>
         </CardHeader>
         <CardContent>
-          <Card className="dark:bg-muted bg-muted">
-            <CardHeader>
-              <CardTitle>Export Profiles</CardTitle>
-              <CardDescription>
-                Download a backup of all your provider and location profiles as
-                a JSON file.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex gap-1">
-              <Button onClick={() => handleExportData(Data.Providers)}>
-                <ContactRound /> Export Providers
-              </Button>
-              <Button onClick={() => handleExportData(Data.Locations)}>
-                <Hospital /> Export Locations
-              </Button>
-              <Button onClick={() => handleExportData(Data.Snapshot)}>
-                <Download /> Export All
-              </Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Import Profiles</CardTitle>
-              <CardDescription>
-                Restore profiles from a previously exported backup file.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <input
-                className="hidden"
-                id="input-file"
-                type="file"
-                accept=".json"
-                ref={fileInputRef}
-                onChange={handleImportData}
-              />
-              <Button onClick={() => fileInputRef.current?.click()}>
-                <Upload /> Import from File
-              </Button>
-            </CardContent>
-          </Card>
-          <Card className="bg-red-300 dark:bg-red-950">
-            <CardHeader>
-              <CardTitle>Delete All Data</CardTitle>
-              <CardDescription>This action cannot be undone.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button
-                variant="destructive"
-                onClick={() => setShowClearDialog(true)}
-              >
-                <Shredder />
-                Clear All Data
-              </Button>
-            </CardContent>
-          </Card>
+          <Button
+            variant="destructive"
+            onClick={() => setShowClearDialog(true)}
+          >
+            <Shredder />
+            Clear All Data
+          </Button>
         </CardContent>
-      </Card>
+      </CardContent>
 
       <Toaster position="top-center" />
 
@@ -264,6 +279,6 @@ export default function DataManagement() {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </Card>
   );
 }
