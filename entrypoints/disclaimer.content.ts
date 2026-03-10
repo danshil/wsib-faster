@@ -1,21 +1,27 @@
+import { storageConfig } from "@/assets/config";
+
 export default defineContentScript({
   matches: ["https://providerportal.telushealth.com/*"],
   allFrames: true,
-  main(ctx) {
-    console.log(import.meta.env.DEV && "💊 disclaimer.content.ts loaded");
+  async main(ctx) {
+    const settings = await storageConfig.settings.getValue();
 
-    const disclaimerUrlPattern = new MatchPattern(
-      "*://*.telushealth.com/disclaimer*"
-    );
+    if (settings.autoClickDisclaimer) {
+      console.log(import.meta.env.DEV && "💊 disclaimer.content.ts loaded");
 
-    if (disclaimerUrlPattern.includes(location.href)) {
-      findAndClickDisclaimerButton();
-    } else {
-      ctx.addEventListener(window, "wxt:locationchange", ({ newUrl }) => {
-        if (disclaimerUrlPattern.includes(newUrl.href)) {
-          findAndClickDisclaimerButton();
-        }
-      });
+      const disclaimerUrlPattern = new MatchPattern(
+        "*://*.telushealth.com/disclaimer*"
+      );
+
+      if (disclaimerUrlPattern.includes(location.href)) {
+        findAndClickDisclaimerButton();
+      } else {
+        ctx.addEventListener(window, "wxt:locationchange", ({ newUrl }) => {
+          if (disclaimerUrlPattern.includes(newUrl.href)) {
+            findAndClickDisclaimerButton();
+          }
+        });
+      }
     }
   },
 });

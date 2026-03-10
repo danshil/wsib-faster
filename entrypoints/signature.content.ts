@@ -1,11 +1,16 @@
 import "typed-query-selector";
+import { storageConfig } from "@/assets/config";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
   include: import.meta.env.DEV ? ["chrome", "firefox", "safari"] : [],
-  main() {
-    autoFill("dataElements(workerSigned)", capitalizeName(), false);
+  async main() {
+    const settings = await storageConfig.settings.getValue();
+
+    if (settings.autoSign) {
+      autoFill("dataElements(workerSigned)", capitalizeName(), false);
+    }
   },
 });
 

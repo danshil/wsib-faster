@@ -3,16 +3,19 @@ import { storageConfig } from "@/assets/config";
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
-  main() {
-    if (
-      document.querySelector(`[name="dataElements(invoiceNum)"`) ||
-      document.querySelector(`[name="dataElements(providerSignature)"`)
-    ) {
-      fillFieldsFromStorage();
-      storageConfig.lastProviderName.watch(fillFieldsFromStorage);
-      storageConfig.lastLocationName.watch(fillFieldsFromStorage);
-      storageConfig.savedProviders.watch(fillFieldsFromStorage);
-      storageConfig.savedLocations.watch(fillFieldsFromStorage);
+  async main() {
+    const settings = await storageConfig.settings.getValue();
+    if (settings.fillProviderLocation) {
+      if (
+        document.querySelector(`[name="dataElements(invoiceNum)"`) ||
+        document.querySelector(`[name="dataElements(providerSignature)"`)
+      ) {
+        fillFieldsFromStorage();
+        storageConfig.lastProviderName.watch(fillFieldsFromStorage);
+        storageConfig.lastLocationName.watch(fillFieldsFromStorage);
+        storageConfig.savedProviders.watch(fillFieldsFromStorage);
+        storageConfig.savedLocations.watch(fillFieldsFromStorage);
+      }
     }
   },
 });
