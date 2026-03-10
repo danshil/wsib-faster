@@ -1,7 +1,20 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Switch, SwitchLabel } from "@/components/ui/switch";
+import { useEffect, useState } from "react";
+import { featureList, storageConfig } from "@/assets/config";
 
 export default function Features() {
+  const [settings, setSettings] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    storageConfig.settings.getValue().then(setSettings);
+  }, []);
+
+  const toggleFeature = (id: string, enabled: boolean) => {
+    const newFeatures = { ...settings, [id]: enabled };
+    setSettings(newFeatures);
+    storageConfig.settings.setValue(newFeatures);
+  };
 
   return (
     <Card className="my-4">
@@ -13,11 +26,16 @@ export default function Features() {
           Enable or disable features
         </p>
       </CardHeader>
-      <CardContent>
-        <SelectionField
-          id="disclaimer"
-          featureText="Auto-click disclaimer (if you've clicked it in the past)"
-        />
+      <CardContent className="grid gap-4">
+        {featureList.map((feature) => (
+          <SelectionField
+            key={feature.id}
+            id={feature.id}
+            featureText={feature.label}
+            checked={settings[feature.id] ?? true}
+            onCheckedChange={(enabled) => toggleFeature(feature.id, enabled)}
+          />
+        ))}
       </CardContent>
     </Card>
   );
@@ -26,13 +44,17 @@ export default function Features() {
 function SelectionField({
   id,
   featureText,
+  checked,
+  onCheckedChange,
 }: {
   id: string;
   featureText: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
 }) {
   return (
     <div className="flex items-center space-x-2">
-      <Switch id={id} />
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
       <SwitchLabel htmlFor={id}>{featureText}</SwitchLabel>
     </div>
   );

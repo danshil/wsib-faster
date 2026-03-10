@@ -4,30 +4,40 @@ import {
   countrySelectionFields,
   radioButtonFields,
   dateFields,
+  storageConfig,
 } from "@/assets/config";
 
 export default defineContentScript({
   matches: ["https://*.telushealth.com/*"],
   allFrames: true,
-  main() {
+  async main() {
     console.log(
       import.meta.env.DEV
         ? "💊 WSIB faster is in development"
         : "💊 WSIB faster is running"
     );
 
-    storeTheCreateOrEditView();
-    selectTheCreateButton();
-    sensibleDefaultFieldValues.forEach((value) => autoFill(...value, false));
-    countrySelectionFields.forEach(changeCountrySelections);
-    radioButtonFields.forEach(clickRadioButton);
-    clickDiscussedRTWRadioButtons();
-    expandWorkingArea();
-    doubleNavigation("#footerUp", "#footerDown");
-    doubleNavigation("body > form > div > table:nth-child(3)");
-    dateFields.forEach(adjustDateField);
-    addTitleForShortcutsToAccessKeys();
-    fixBackButton();
+    const settings = await storageConfig.settings.getValue();
+
+    if (settings.expandWorkingArea) expandWorkingArea();
+    if (settings.doubleNavigation) {
+      doubleNavigation("#footerUp", "#footerDown");
+      doubleNavigation("body > form > div > table:nth-child(3)");
+    }
+    if (settings.autoClickRadioButtons)
+      radioButtonFields.forEach(clickRadioButton);
+    if (settings.discussedRTW) clickDiscussedRTWRadioButtons();
+    if (settings.countrySelection)
+      countrySelectionFields.forEach(changeCountrySelections);
+    if (settings.dateSelection) dateFields.forEach(adjustDateField);
+    if (settings.autoFillValues)
+      sensibleDefaultFieldValues.forEach((value) => autoFill(...value, false));
+    if (settings.fixBackButton) fixBackButton();
+    if (settings.shortcutsTitle) addTitleForShortcutsToAccessKeys();
+    if (settings.fixCreateForm) {
+      storeTheCreateOrEditView();
+      selectTheCreateButton();
+    }
   },
 });
 
@@ -119,6 +129,7 @@ function clickDiscussedRTWRadioButtons() {
   if (
     radioButtonDiscussYes &&
     radioButtonDiscussNo &&
+    !radioButtonDiscussYes.checked &&
     !radioButtonDiscussNo.checked &&
     !radioButtonDiscussYes.disabled &&
     !radioButtonDiscussNo.disabled
@@ -217,7 +228,7 @@ function addTitleForShortcutsToAccessKeys() {
   }
 }
 
-// --- Session Storage Functions ---
+// --- Fix Create a new Form functionality in eProvider Reporting ---
 
 /**
  * Stores a value in session storage when the user selects the "create" option.

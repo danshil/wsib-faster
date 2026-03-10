@@ -60,6 +60,62 @@ export const dateFields = [
 //   resetButton: "r",
 // };
 
+export const featureList = [
+  {
+    id: "expandWorkingArea",
+    label: "Expand the form entry working area size to take up more screen space",
+  },
+  {
+    id: "autoClickDisclaimer",
+    label: "Auto-click disclaimer if you've clicked it in the past",
+  },
+  {
+    id: "autoFillValues",
+    label: "Auto-fill sensible default values for claim number, form type, country and province",
+  },
+  {
+    id: "dateSelection",
+    label: "Add 'TODAY' button to date fields to allow for faster correct date selection",
+  },
+  {
+    id: "countrySelection",
+    label: "Move Canada and USA to the top of country selection lists",
+  },
+  {
+    id: "autoClickRadioButtons",
+    label: "Auto-click 'No' for functional abilities if not checked",
+  },
+  {
+    id: "discussedRTW",
+    label: "Auto-select 'Yes' for 'Discussed Return to Work'",
+  },
+  {
+    id: "doubleNavigation",
+    label: "Add navigation buttons to top of page for easier navigation",
+  },
+  {
+    id: "shortcutsTitle",
+    label: "Show keyboard shortcuts when hovering over tooltips",
+  },
+  {
+    id: "fixBackButton",
+    label:
+      "Fix the 'Back' button behavior on the 'What would you like to do?' eProvider Reporting page",
+  },
+  {
+    id: "autoSign",
+    label: "Auto-fill signature based on worker name",
+  },
+  {
+    id: "fillProviderLocation",
+    label: "Auto-fill Provider and Location details from storage",
+  },
+  {
+    id: "fixCreateForm",
+    label: "Fix Create a new Form functionality in eProvider Reporting",
+  },
+];
+
 export const storageConfig = {
   savedProviders: storage.defineItem<Provider[]>("local:savedProviders", {
     fallback: [],
@@ -121,7 +177,9 @@ export const storageConfig = {
       fallback: undefined,
     }
   ),
-  features: storage.defineItem<Record<string, boolean>>("local:features", {
-    fallback: {},
+  settings: storage.defineItem<Record<string, boolean>>("local:settings", {
+    fallback: Object.fromEntries(
+      featureList.map((feature) => [feature.id, true])
+    ),
   }),
 };
