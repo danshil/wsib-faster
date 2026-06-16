@@ -181,7 +181,27 @@ function adjustDateField(dateField: string) {
       style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
     });
 
+    const yesterdayButton = Object.assign(document.createElement("button"), {
+      textContent: "YESTERDAY",
+      type: "button",
+      tabIndex: dateFieldElement.tabIndex,
+      className: "button button-hover",
+      style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
+    });
+
+    dateFieldElement.insertAdjacentElement("afterend", yesterdayButton);
     dateFieldElement.insertAdjacentElement("afterend", todayButton);
+
+    yesterdayButton.addEventListener("click", () => {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      dateFieldElement.value = yesterday.toLocaleDateString("en-us", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
+    });
 
     todayButton.addEventListener("click", () => {
       const today = new Date().toLocaleDateString("en-us", {
@@ -222,7 +242,7 @@ function addTitleForShortcutsToAccessKeys() {
     accessKeyElement.forEach((element) => {
       const key = element.getAttribute("accesskey");
       if (key) {
-        element.title = `Alt|⌥ + ${key.toUpperCase()}`; // Need to confirm that hte option key is the appropriate equivalent character shortcut key on a Mac, alternative could be ⌘
+        element.title = `Alt + ${key.toUpperCase()}`;
       }
     });
   }
