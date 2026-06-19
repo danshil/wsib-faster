@@ -159,17 +159,17 @@ function changeCountrySelections(selectionId: string) {
 
 /**
  * Adjusts a date field by adding a "TODAY" button and setting the placeholder.
- * @param dateField - The ID of the date field.
+ * @param dateFieldID - The ID of the date field.
  */
-function adjustDateField(dateField: string) {
+function adjustDateField(dateFieldID: string) {
   const dateFieldElement = document.getElementById(
-    dateField
+    dateFieldID
   ) as HTMLInputElement | null;
 
   if (dateFieldElement && !dateFieldElement.disabled) {
     dateFieldElement.placeholder = "MM/DD/YYYY";
 
-    if (dateField === "dateOfBirth") {
+    if (dateFieldID === "dateOfBirth") {
       return;
     }
 
@@ -181,28 +181,6 @@ function adjustDateField(dateField: string) {
       style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
     });
 
-    const yesterdayButton = Object.assign(document.createElement("button"), {
-      textContent: "YESTERDAY",
-      type: "button",
-      tabIndex: dateFieldElement.tabIndex,
-      className: "button button-hover",
-      style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
-    });
-
-    dateFieldElement.insertAdjacentElement("afterend", yesterdayButton);
-    dateFieldElement.insertAdjacentElement("afterend", todayButton);
-
-    yesterdayButton.addEventListener("click", () => {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      dateFieldElement.value = yesterday.toLocaleDateString("en-us", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-      dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
-    });
-
     todayButton.addEventListener("click", () => {
       const today = new Date().toLocaleDateString("en-us", {
         year: "numeric",
@@ -212,6 +190,55 @@ function adjustDateField(dateField: string) {
       dateFieldElement.value = today;
       dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
     });
+
+    let nextDayButton;
+
+    if (
+      dateFieldID === "RTWResumeDutiesStartDate" ||
+      dateFieldID === "RTWModifiedDutiesStartDate" ||
+      dateFieldID === "nextAppointmentDT"
+    ) {
+      nextDayButton = Object.assign(document.createElement("button"), {
+        textContent: "TOMORROW",
+        type: "button",
+        tabIndex: dateFieldElement.tabIndex,
+        className: "button button-hover",
+        style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
+      });
+
+      nextDayButton.addEventListener("click", () => {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateFieldElement.value = tomorrow.toLocaleDateString("en-us", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+        dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
+      });
+    } else {
+      nextDayButton = Object.assign(document.createElement("button"), {
+        textContent: "YESTERDAY",
+        type: "button",
+        tabIndex: dateFieldElement.tabIndex,
+        className: "button button-hover",
+        style: "margin-left: 2px; height: 20px; transform: translateY(-1px);",
+      });
+
+      nextDayButton.addEventListener("click", () => {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        dateFieldElement.value = yesterday.toLocaleDateString("en-us", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+        dateFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
+      });
+    }
+
+    dateFieldElement.insertAdjacentElement("afterend", nextDayButton);
+    dateFieldElement.insertAdjacentElement("afterend", todayButton);
   }
 }
 
