@@ -18,6 +18,7 @@ export default defineContentScript({
     );
 
     const settings = await storageConfig.settings.getValue();
+    console.log("Settings:", JSON.stringify(settings));
 
     if (settings.expandWorkingArea) expandWorkingArea();
     if (settings.doubleNavigation) {
@@ -37,6 +38,10 @@ export default defineContentScript({
     if (settings.fixCreateForm) {
       storeTheCreateOrEditView();
       selectTheCreateButton();
+    }
+    if (settings.selectAction) {
+      selectUserAction();
+      selectServiceLocation();
     }
   },
 });
@@ -272,6 +277,33 @@ function addTitleForShortcutsToAccessKeys() {
         element.title = `Alt + ${key.toUpperCase()}`;
       }
     });
+  }
+}
+
+function selectUserAction() {
+  const userAction = document.querySelector<HTMLSelectElement>("#userAction");
+  if (userAction && !userAction.disabled && !userAction.value) {
+    userAction.value = "create";
+    userAction.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+function selectServiceLocation() {
+  const workLocation = document.querySelector(
+    'select[name="GET_WORK_LOCATION"]'
+  );
+  if (
+    workLocation &&
+    !workLocation.disabled &&
+    (!workLocation.value || workLocation.value === "0")
+  ) {
+    const workLocation = import.meta.env.WXT_WORK_LOCATION;
+    const hasWorkLocation =
+      workLocation.querySelector(`option[value="${workLocation}"]`);
+    if (hasWorkLocation) {
+      workLocation.value = import.meta.env.WXT_WORK_LOCATION;
+      workLocation.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   }
 }
 

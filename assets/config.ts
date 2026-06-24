@@ -49,7 +49,8 @@ export const dateFields = [
 export const featureList = [
   {
     id: "expandWorkingArea",
-    label: "Expand the form entry working area size to take up more screen space",
+    label:
+      "Expand the form entry working area size to take up more screen space",
   },
   {
     id: "autoClickDisclaimer",
@@ -57,11 +58,13 @@ export const featureList = [
   },
   {
     id: "autoFillValues",
-    label: "Auto-fill sensible default values for claim number, form type, country and province",
+    label:
+      "Auto-fill sensible default values for claim number, form type, country and province",
   },
   {
     id: "dateSelection",
-    label: "Add 'TODAY' button to date fields to allow for faster correct date selection",
+    label:
+      "Add 'TODAY' button to date fields to allow for faster correct date selection",
   },
   {
     id: "countrySelection",
@@ -99,6 +102,11 @@ export const featureList = [
   {
     id: "fixCreateForm",
     label: "Fix Create a new Form functionality in eProvider Reporting",
+  },
+  {
+    id: "selectAction",
+    label:
+      "Automate selecting create a new form (the most common action), and if editing a form selects a location",
   },
 ];
 
