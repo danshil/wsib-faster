@@ -18,7 +18,6 @@ export default defineContentScript({
     );
 
     const settings = await storageConfig.settings.getValue();
-    console.log("Settings:", JSON.stringify(settings));
 
     if (settings.expandWorkingArea) expandWorkingArea();
     if (settings.doubleNavigation) {
@@ -297,11 +296,12 @@ function selectServiceLocation() {
     !workLocation.disabled &&
     (!workLocation.value || workLocation.value === "0")
   ) {
-    const workLocation = import.meta.env.WXT_WORK_LOCATION;
-    const hasWorkLocation =
-      workLocation.querySelector(`option[value="${workLocation}"]`);
+    const workLocationValue = import.meta.env.WXT_WORK_LOCATION;
+    const hasWorkLocation = workLocation.querySelector(
+      `option[value="${workLocationValue}"]`
+    );
     if (hasWorkLocation) {
-      workLocation.value = import.meta.env.WXT_WORK_LOCATION;
+      workLocation.value = workLocationValue;
       workLocation.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
