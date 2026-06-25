@@ -1,3 +1,5 @@
+/// <reference types="google.maps" />
+
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 
 /**
@@ -51,18 +53,13 @@ async function initAddressAutocomplete(apiKey: string) {
   );
   addressText?.insertAdjacentElement("beforebegin", widget);
 
-  widget.addEventListener(
-    "gmp-select",
-    async ({
-      placePrediction,
-    }: google.maps.places.PlacePredictionSelectEvent) => {
-      const place = placePrediction.toPlace();
-      await place.fetchFields({
-        fields: ["addressComponents"],
-      });
-      applyAddressToForm(place.addressComponents ?? [], streetField);
-    }
-  );
+  widget.addEventListener("gmp-select", async ({ placePrediction }) => {
+    const place = placePrediction.toPlace();
+    await place.fetchFields({
+      fields: ["addressComponents"],
+    });
+    applyAddressToForm(place.addressComponents ?? [], streetField);
+  });
 }
 
 function applyAddressToForm(
