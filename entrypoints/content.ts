@@ -200,7 +200,8 @@ function adjustDateField(dateFieldID: string) {
     if (
       dateFieldID === "RTWResumeDutiesStartDate" ||
       dateFieldID === "RTWModifiedDutiesStartDate" ||
-      dateFieldID === "nextAppointmentDT"
+      dateFieldID === "nextAppointmentDT" ||
+      dateFieldID === "refAppointmentDate"
     ) {
       nextDayButton = Object.assign(document.createElement("button"), {
         textContent: "TOMORROW",
