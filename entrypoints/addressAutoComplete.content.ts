@@ -45,12 +45,13 @@ async function initAddressAutocomplete(apiKey: string) {
 
   const widget = new PlaceAutocompleteElement({
     includedRegionCodes: ["ca"],
+    locationBias: { lat: 43.7315, lng: -79.7624 },
   });
   widget.id = "wsib-faster-place-autocomplete";
 
-  const addressText = document.querySelector(
-    "#body > div:nth-child(8) > div > table > tbody > tr > td:nth-child(2) > form > table > tbody > tr:nth-child(4)"
-  );
+  widget.tabIndex = streetField.tabIndex;
+
+  const addressText = streetField.closest("tr")?.previousElementSibling;
   addressText?.insertAdjacentElement("beforebegin", widget);
 
   widget.addEventListener("gmp-select", async ({ placePrediction }) => {
@@ -74,21 +75,17 @@ function applyAddressToForm(
 
   const streetNumber = get("street_number");
   const route = get("route");
-  const street = [streetNumber, route].filter(Boolean).join(" ");
+  const subpremise = get("subpremise");
+  const street = [
+    [streetNumber, route].filter(Boolean).join(" "),
+    subpremise && `#${subpremise}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const city = get("locality") || get("postal_town") || get("sublocality");
   const postalCode = get("postal_code");
   const countryShort = get("country", true); // e.g. "CA"
   const provinceShort = get("administrative_area_level_1", true); // e.g. "ON"
-
-  console.log(
-    streetNumber,
-    route,
-    street,
-    city,
-    postalCode,
-    countryShort,
-    provinceShort
-  );
 
   fillTextField(streetField, street);
 
@@ -103,14 +100,14 @@ function applyAddressToForm(
   const countrySelect = document.querySelector("select#countrySelectId");
   const provinceSelect = document.querySelector("select#provinceSelectId");
 
-  const countryCode = countryShort === "US" ? "USA" : "CAN";
-  if (countrySelect) {
+  const countryCode = countryShort === "CA" && "CAN";
+  if (countrySelect && countryCode) {
     setSelectValue(countrySelect, countryCode);
     countrySelect.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   setTimeout(() => {
-    if (provinceSelect) {
+    if (provinceSelect && countryCode) {
       setSelectValue(provinceSelect, provinceShort || "ON");
       provinceSelect.dispatchEvent(new Event("change", { bubbles: true }));
     }
