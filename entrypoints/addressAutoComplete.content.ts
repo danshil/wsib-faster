@@ -22,50 +22,98 @@ export default defineContentScript({
       return;
     }
 
-    initAddressAutocomplete(apiKey).catch((error) => {
-      console.error(
-        "💊 WSIB faster: address autocomplete failed to load",
-        error
+    setOptions({ key: apiKey });
+    const { PlaceAutocompleteElement } = await importLibrary("places");
+
+    // Different TELUS form pages name their address fields differently --
+    // some have a single unprefixed address block, others have separate
+    // worker/employer blocks. Each config below is tried independently and
+    // silently no-ops if its street field isn't present on the current
+    // page, so the same script handles all of these form variants.
+    for (const config of ADDRESS_FIELD_CONFIGS) {
+      initAddressAutocomplete(PlaceAutocompleteElement, config).catch(
+        (error) => {
+          console.error(
+            `💊 WSIB faster: address autocomplete failed to load for "${config.key}"`,
+            error
+          );
+        }
       );
-    });
+    }
   },
 });
 
-async function initAddressAutocomplete(apiKey: string) {
+interface AddressFieldConfig {
+  /** Used only to make widget ids unique and for error messages. */
+  key: string;
+  streetSelector: string;
+  citySelector: string;
+  postalCodeSelector: string;
+  countrySelectId: string;
+  provinceSelectId: string;
+}
+
+const ADDRESS_FIELD_CONFIGS: AddressFieldConfig[] = [
+  {
+    key: "patient",
+    streetSelector: 'input[name="dataElements(street)"]',
+    citySelector: 'input[name="dataElements(city)"]',
+    postalCodeSelector: 'input[name="dataElements(postalCode)"]',
+    countrySelectId: "countrySelectId",
+    provinceSelectId: "provinceSelectId",
+  },
+  {
+    key: "worker",
+    streetSelector: 'input[name="dataElements(workerStreet)"]',
+    citySelector: 'input[name="dataElements(workerCity)"]',
+    postalCodeSelector: 'input[name="dataElements(workerPostalCode)"]',
+    countrySelectId: "workerCountrySelectId",
+    provinceSelectId: "workerProvinceSelectId",
+  },
+  {
+    key: "employer",
+    streetSelector: 'input[name="dataElements(employerStreet)"]',
+    citySelector: 'input[name="dataElements(employerCity)"]',
+    postalCodeSelector: 'input[name="dataElements(employerPostalCode)"]',
+    countrySelectId: "employerCountrySelectId",
+    provinceSelectId: "employerProvinceSelectId",
+  },
+];
+
+async function initAddressAutocomplete(
+  PlaceAutocompleteElement: typeof google.maps.places.PlaceAutocompleteElement,
+  config: AddressFieldConfig
+) {
   const streetField = document.querySelector<HTMLInputElement>(
-    'input[name="dataElements(street)"]'
+    config.streetSelector
   );
   if (!streetField || streetField.disabled) return;
   if (streetField.dataset.wsibAutocompleteAttached) return;
   streetField.dataset.wsibAutocompleteAttached = "true";
 
-  setOptions({ key: apiKey });
-
-  const { PlaceAutocompleteElement } = await importLibrary("places");
-
   const widget = new PlaceAutocompleteElement({
     includedRegionCodes: ["ca"],
-    locationBias: { lat: 43.7315, lng: -79.7624 },
+    locationBias: { lat: 43.7315, lng: -79.7624 }, // Brampton, ON
   });
-  widget.id = "wsib-faster-place-autocomplete";
-
+  widget.id = `wsib-faster-place-autocomplete-${config.key}`;
   widget.tabIndex = streetField.tabIndex;
 
-  const addressText = streetField.closest("tr")?.previousElementSibling;
-  addressText?.insertAdjacentElement("beforebegin", widget);
+  const addressLabelRow = streetField.closest("tr")?.previousElementSibling;
+  addressLabelRow?.insertAdjacentElement("beforebegin", widget);
 
   widget.addEventListener("gmp-select", async ({ placePrediction }) => {
     const place = placePrediction.toPlace();
     await place.fetchFields({
       fields: ["addressComponents"],
     });
-    applyAddressToForm(place.addressComponents ?? [], streetField);
+    applyAddressToForm(place.addressComponents ?? [], streetField, config);
   });
 }
 
 function applyAddressToForm(
   components: google.maps.places.AddressComponent[],
-  streetField: HTMLInputElement
+  streetField: HTMLInputElement,
+  config: AddressFieldConfig
 ) {
   const get = (type: string, useShort = false) => {
     const match = components.find((c) => c.types.includes(type));
@@ -89,16 +137,22 @@ function applyAddressToForm(
 
   fillTextField(streetField, street);
 
-  const cityField = document.querySelector('input[name="dataElements(city)"]');
+  const cityField = document.querySelector<HTMLInputElement>(
+    config.citySelector
+  );
   if (cityField) fillTextField(cityField, city);
 
-  const postalCodeField = document.querySelector(
-    'input[name="dataElements(postalCode)"]'
+  const postalCodeField = document.querySelector<HTMLInputElement>(
+    config.postalCodeSelector
   );
   if (postalCodeField) fillTextField(postalCodeField, postalCode);
 
-  const countrySelect = document.querySelector("select#countrySelectId");
-  const provinceSelect = document.querySelector("select#provinceSelectId");
+  const countrySelect = document.querySelector<HTMLSelectElement>(
+    `select#${config.countrySelectId}`
+  );
+  const provinceSelect = document.querySelector<HTMLSelectElement>(
+    `select#${config.provinceSelectId}`
+  );
 
   const countryCode = countryShort === "CA" && "CAN";
   if (countrySelect && countryCode) {
