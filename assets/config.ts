@@ -112,7 +112,11 @@ export const featureList = [
     id: "notifyIfInvalidCharacters",
     label:
       "Adds validity checks while typing to alert if the invalid characters <, >, and & are being inputted.",
-  },
+  }, {
+    id: "fixTextboxes",
+    label:
+    "Fix textbox sizing and functionality so that it is more intuitive."
+  }
 ];
 
 export const storageConfig = {

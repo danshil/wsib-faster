@@ -19,6 +19,8 @@ export default defineContentScript({
 
     const settings = await storageConfig.settings.getValue();
 
+    if (settings.fixTextboxes) fixTextboxes();
+
     if (settings.expandWorkingArea) expandWorkingArea();
     if (settings.doubleNavigation) {
       doubleNavigation("#footerUp", "#footerDown");
@@ -326,6 +328,40 @@ function notifyIfInvalidCharacters() {
       area.reportValidity();
     })
   );
+}
+
+function fixTextboxes() {
+  const understandingDesc = document.querySelector(
+    "textarea[name='dataElements(understandingDesc)']"
+  );
+  if (understandingDesc) {
+    understandingDesc.maxLength = 121;
+    understandingDesc.rows = 2;
+    understandingDesc.style.resize = "none";
+  }
+  const occupation = document.querySelector(
+    "input[name='dataElements(occupation)']"
+  );
+  if (occupation) {
+    occupation.size = 20;
+  }
+  const diagnosis = document.querySelector(
+    "textarea[name='dataElements(diagnosis)']"
+  );
+  if (diagnosis) {
+    diagnosis.maxLength = 56;
+    diagnosis.cols = 64;
+    diagnosis.rows = 1;
+    diagnosis.style.resize = "none";
+  }
+  const treatmentPlan = document.querySelector(
+    "textarea[name='dataElements(treatmentPlanDetails)']"
+  );
+  if (treatmentPlan) {
+    treatmentPlan.maxLength = 91;
+    treatmentPlan.rows = 1;
+    treatmentPlan.style.resize = "none";
+  }
 }
 
 // --- Fix Create a new Form functionality in eProvider Reporting ---
