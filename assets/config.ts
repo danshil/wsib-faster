@@ -108,6 +108,11 @@ export const featureList = [
     label:
       "Automate selecting create a new form (the most common action), and if editing a form selects a location",
   },
+  {
+    id: "notifyIfInvalidCharacters",
+    label:
+      "Adds validity checks while typing to alert if the invalid characters <, >, and & are being inputted.",
+  },
 ];
 
 export const storageConfig = {

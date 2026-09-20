@@ -24,6 +24,7 @@ export default defineContentScript({
       doubleNavigation("#footerUp", "#footerDown");
       doubleNavigation("body > form > div > table:nth-child(3)");
     }
+    if (settings.notifyIfInvalidCharacters) notifyIfInvalidCharacters();
     if (settings.autoClickRadioButtons)
       radioButtonFields.forEach(clickRadioButton);
     if (settings.discussedRTW) clickDiscussedRTWRadioButtons();
@@ -306,6 +307,25 @@ function selectServiceLocation() {
       workLocation.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
+}
+
+function notifyIfInvalidCharacters() {
+  const textareas = document.querySelectorAll(
+    'textarea, input[type="text"], input:not([type])'
+  );
+
+  textareas.forEach((area) =>
+    area.addEventListener("input", () => {
+      if (/[<>&]/.test(area.value)) {
+        area.setCustomValidity("Characters <, >, and & are not allowed.");
+        area.style.backgroundColor = "pink";
+      } else {
+        area.setCustomValidity("");
+        area.style.backgroundColor = "white";
+      }
+      area.reportValidity();
+    })
+  );
 }
 
 // --- Fix Create a new Form functionality in eProvider Reporting ---
