@@ -1,5 +1,5 @@
 import { useFormContext, useWatch, Controller } from "react-hook-form";
-import { Provider, DesignationOptions } from "@/assets/types";
+import { type Provider, DesignationOptions } from "@/assets/types";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import {

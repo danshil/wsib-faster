@@ -2,11 +2,11 @@ import { z } from "zod";
 import {
   CountryData,
   DesignationOptions,
-  DesignationKey,
-  CountryKey,
+  type DesignationKey,
+  type CountryKey,
   ProvinceData,
   SubnationalRegion,
-  SubnationalRegionKey,
+  type SubnationalRegionKey,
   StateData,
 } from "./types";
 

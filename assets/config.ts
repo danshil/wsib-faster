@@ -1,4 +1,4 @@
-import { ProfileMap, Provider, Location } from "@/assets/types";
+import type { ProfileMap, Provider, Location } from "@/assets/types";
 
 export const sensibleDefaultFieldValues: [string, string][] = [
   ["claimNumber", "NOCLAIM"],

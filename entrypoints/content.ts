@@ -82,19 +82,24 @@ function doubleNavigation(selector: string, newSelector?: string) {
   if (!lowerNavigation) return;
 
   const parent = lowerNavigation?.parentElement;
-  if (parent) {
-    const currentIndex = Array.from(parent.children).indexOf(lowerNavigation);
-    const upperNavigation = lowerNavigation.cloneNode(
-      true
-    ) as typeof lowerNavigation;
-    if (newSelector) {
-      upperNavigation.setAttribute("id", newSelector);
+
+  if (!parent) return;
+
+  const upperNavigation = lowerNavigation.cloneNode(
+    true
+  ) as typeof lowerNavigation;
+
+  if (newSelector) {
+    upperNavigation.setAttribute("id", newSelector);
+  }
+
+  if (selector === "#footerUp") {
+    const prevSibling = lowerNavigation.previousElementSibling;
+    if (prevSibling) {
+      parent.insertBefore(upperNavigation, prevSibling);
     }
-    if (selector === "#footerUp") {
-      parent.insertBefore(upperNavigation, parent.children[currentIndex - 1]);
-    } else if (selector === "body > form > div > table:nth-child(3)") {
-      parent.insertBefore(upperNavigation, parent.firstChild);
-    }
+  } else if (selector === "body > form > div > table:nth-child(3)") {
+    parent.insertBefore(upperNavigation, parent.firstChild);
   }
 }
 
@@ -153,15 +158,17 @@ function changeCountrySelections(selectionId: string) {
   const countrySelect = document.getElementById(
     selectionId
   ) as HTMLSelectElement | null;
-  if (countrySelect && !countrySelect.disabled) {
-    const usaOption = countrySelect.querySelector('option[value="USA"]');
-    const canadaOption = countrySelect.querySelector('option[value="CAN"]');
-    if (usaOption && canadaOption) {
-      const firstOption = countrySelect?.options[0];
-      countrySelect.insertBefore(usaOption, firstOption.nextSibling);
-      countrySelect.insertBefore(canadaOption, usaOption);
-    }
-  }
+
+  if (!countrySelect || countrySelect.disabled) return;
+
+  const usaOption = countrySelect.querySelector('option[value="USA"]');
+  const canadaOption = countrySelect.querySelector('option[value="CAN"]');
+  const firstOption = countrySelect?.options[0];
+
+  if (!usaOption || !canadaOption || !firstOption) return;
+
+  countrySelect.insertBefore(usaOption, firstOption.nextSibling);
+  countrySelect.insertBefore(canadaOption, usaOption);
 }
 
 /**

@@ -116,7 +116,7 @@ export default function DataManagement() {
         "local:savedLocations",
       ]);
 
-      if (savedProviders.value || savedLocations.value) {
+      if (savedProviders?.value || savedLocations?.value) {
         setShowImportConfirmDialog(true);
       } else {
         proceedWithImport();

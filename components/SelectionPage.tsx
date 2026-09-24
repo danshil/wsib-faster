@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Provider, Location, LoadState } from "@/assets/types";
+import { type Provider, type Location, LoadState } from "@/assets/types";
 import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { storageConfig } from "@/assets/config";
 import { Loader, Settings } from "lucide-react";
