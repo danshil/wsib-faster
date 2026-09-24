@@ -1,10 +1,6 @@
 import { useFormContext, useWatch, Controller } from "react-hook-form";
-import {
-  type Location,
-  ProvinceData,
-  StateData,
-  CountryData,
-} from "@/assets/types";
+import type { Location } from "@/assets/schemas";
+import { ProvinceData, StateData, CountryData } from "@/assets/types";
 import { Combobox } from "./ui/combobox";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";

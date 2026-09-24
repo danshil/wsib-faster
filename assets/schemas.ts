@@ -99,3 +99,6 @@ export const LocationSchema = z
       }
     }
   });
+
+export type Location = z.infer<typeof LocationSchema>;
+export type Provider = z.infer<typeof ProviderSchema>;

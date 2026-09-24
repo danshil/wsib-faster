@@ -1,5 +1,5 @@
 import { Controller } from "react-hook-form";
-import type { Provider, Location } from "@/assets/types";
+import type { Provider, Location } from "@/assets/schemas";
 import { Input } from "./ui/input";
 import {
   Select,

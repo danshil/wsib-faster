@@ -1,4 +1,4 @@
-import type { Location, Provider } from "./types";
+import type { Location, Provider } from "@/assets/schemas";
 import type { DefaultValues } from "react-hook-form";
 
 export const defaultProvider: DefaultValues<Provider> = {
