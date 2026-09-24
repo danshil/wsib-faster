@@ -2,11 +2,11 @@ import { z } from "zod";
 import {
   CountryData,
   DesignationOptions,
-  DesignationKey,
-  CountryKey,
+  type DesignationKey,
+  type CountryKey,
   ProvinceData,
   SubnationalRegion,
-  SubnationalRegionKey,
+  type SubnationalRegionKey,
   StateData,
 } from "./types";
 
@@ -99,3 +99,6 @@ export const LocationSchema = z
       }
     }
   });
+
+export type Location = z.infer<typeof LocationSchema>;
+export type Provider = z.infer<typeof ProviderSchema>;

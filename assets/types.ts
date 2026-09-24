@@ -1,8 +1,3 @@
-import { z } from "zod";
-import { LocationSchema, ProviderSchema } from "./schemas";
-
-export type Location = z.infer<typeof LocationSchema>;
-export type Provider = z.infer<typeof ProviderSchema>;
 export type ProfileMap<T> = Record<string, T>;
 
 export const DesignationOptions = {
