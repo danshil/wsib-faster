@@ -51,7 +51,7 @@ is also why the AI instruction files got confused about where things come
 from. Recommendation: set `imports: false` in `wxt.config.ts` and add explicit
 imports, for example `import { storage } from "wxt/utils/storage"`.
 
-## 2. Dependencies
+## 2. Dependencies (done on this branch)
 
 Already removed on this branch: `next-themes` (it was imported but never
 mounted, so toasts ignored your dark-mode toggle), `@radix-ui/react-progress`
@@ -98,12 +98,18 @@ Optional next step: bundle Roboto with `@fontsource/roboto` (about 40 kB for
 two weights). Without it the panel falls back to Helvetica/Arial, which is
 close and also matches the Arial in the legacy iframe.
 
-## 4. A better structure
+## 4. A better structure (done on this branch)
 
 > **Update:** the fixture tests are now in place: anonymized pages are in
 > `test/fixtures/portal/` (rebuild them with `scripts/build-portal-fixtures.py`),
 > and the tests are in `test/`. On their first run they caught one error in this
 > review (see "Profile values overwrite portal pre-fills" in §5).
+>
+> **Update 2:** the restructure is done, without the `src/` folder (WXT's
+> default layout was kept): `entrypoints/content.ts` runs `features/*.ts`,
+> field names are in `portal/fields.ts`, and storage, schemas and backup logic
+> are in `shared/`. Page detectors (`pages.ts`) were not needed: each feature
+> checks for the elements it works on.
 
 The current shape is one `content.ts` file with 15 features, plus three more
 content scripts. Each script independently reads settings and runs in every
@@ -162,23 +168,32 @@ Fixed on this branch:
 | `npm test` broken                                   | `wxt/testing` moved to `wxt/testing/vitest-plugin` in WXT 0.21.                                                                                                                                                                                                   |
 | **Profile values could exceed the portal's limits** | Content scripts set `.value` directly, which **bypasses `maxlength`**. A 40-character provider name went into a 25-character field. The schema now enforces the portal's own limits (name 25, street 30, city 20, postal 11, phone/fax 15, other designation 50). |
 
-Not changed; these need your decision:
+Follow-up: decisions and what was done.
 
-| Issue                                              | Detail / suggestion                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⚠️ Auto-answering clinical questions               | `autoClickRadioButtons` ticks **"Able to"** for all 12 functional abilities (the label says "Auto-click 'No'"). `discussedRTW` answers "Yes". Both are clinical attestations on a legal form, and both default to **on**. I recommend defaulting them off and fixing the label. Better still, _highlight_ unanswered items instead of answering them.                                                                                   |
-| `selectServiceLocation` only works for you         | It uses `import.meta.env.WXT_WORK_LOCATION`, a value baked in at build time, so it does nothing in anyone else's build. Instead, remember the last `GET_WORK_LOCATION` the user picked in `storage`.                                                                                                                                                                                                                                    |
-| `fixBackButton` is dead                            | BACK now links to `providerportal.telushealth.com/wsib`; the site fixed it. Remove the feature.                                                                                                                                                                                                                                                                                                                                         |
-| `autoSign` toggle visible but script never shipped | `signature.content.ts` has `include: DEV ? [...] : []`, so production builds exclude it. It also relies on a brittle `nth-child` selector chain.                                                                                                                                                                                                                                                                                        |
-| Profile values overwrite portal pre-fills          | `storageFields` passes `overwrite` as `undefined`, which `autoFill`'s default parameter turns into `true`. So the chosen location replaces the address the portal pre-filled from the WSIB registration, and switching profiles mid-form re-fills. That is probably what you want, but it happens by accident: pass `true` explicitly. _(Corrected: an earlier version of this review said the opposite; the fixture tests caught it.)_ |
-| USA location without a state                       | Falls back to province `"ON"`.                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Date buttons                                       | They dispatch only `keyup`; also dispatch `change`. They use a nonexistent class `button-hover` (the portal's is `button_hover`). FAF `discussionDT` is not in `dateFields`.                                                                                                                                                                                                                                                            |
-| `notifyIfInvalidCharacters`                        | It forces `background: white` (hiding the disabled look) and calls `reportValidity()` on every keystroke, which pops a bubble. Check on `change` instead, or show inline text.                                                                                                                                                                                                                                                          |
-| `doubleNavigation`                                 | The cloned table duplicates element ids and `accesskey`s.                                                                                                                                                                                                                                                                                                                                                                               |
-| Import/export semantics                            | The dialog says "items with the same name will be overwritten". In fact the whole profile list is replaced, with no Zod validation of the file. "Export Providers" also includes `settings`. Clear-all wipes settings as well.                                                                                                                                                                                                          |
-| `.env` is not git-ignored                          | Only `*.local` is. `assets/defaultProfiles.ts` reads `WXT_*` personal values but is unused; delete it.                                                                                                                                                                                                                                                                                                                                  |
-| Stale docs                                         | `GEMINI.md` and `.github/copilot-instructions.md` mention `assets/options.tsx`, Radix Themes, and `dev:firefox`/`build:firefox` scripts, none of which exist. Wrong instructions make AI assistants worse. Replace both with one short `AGENTS.md`.                                                                                                                                                                                     |
-| Small things                                       | Meaningless `"use client"` directives; typos `text-balances text-centre` in `Options.tsx`; an invoice-number regex that requires exactly 9 digits while the portal allows up to 15.                                                                                                                                                                                                                                                     |
+| Issue                                            | Outcome                                                                                                                                                                                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Auto-answering functional abilities              | The answers are mandatory, so there is now a **"Select 'Able to' for all"** button instead of automatic ticking: the clinician still acts, in one click. "Discussed RTW = Yes" stays automatic (by design), with a clearer label.                                  |
+| `selectServiceLocation` only worked in one build | Fixed: the last service location picked is remembered in storage and chosen again. `WXT_WORK_LOCATION` is gone.                                                                                                                                                    |
+| `fixBackButton` was dead                         | Removed.                                                                                                                                                                                                                                                           |
+| `autoSign` was development-only                  | Now a **"Sign"** button beside the worker-signature field in every build, reading the name from the header labels instead of `nth-child` paths.                                                                                                                    |
+| Profile values overwrite portal pre-fills        | Intended. `autoFill` now requires `{ overwrite }` at every call so this is explicit.                                                                                                                                                                               |
+| USA location without a state                     | Fixed: only Canadian addresses fall back to "ON".                                                                                                                                                                                                                  |
+| Date buttons                                     | Fixed (own commit): fire `change` too, use `button_hover`, cover FAF `discussionDT` ("will be discussed on", so TODAY/TOMORROW).                                                                                                                                   |
+| `notifyIfInvalidCharacters`                      | Not changed yet: waiting for a decision.                                                                                                                                                                                                                           |
+| `doubleNavigation` duplicates ids                | By design: both copies must behave the same for the portal's scripts.                                                                                                                                                                                              |
+| Import/export semantics                          | Fixed: import adds profiles and replaces same-named ones, validates each with Zod, reads old backup formats, and merges settings. Exports contain only what was chosen. (WXT's `restoreSnapshot` replaces whole keys, so the merge is done in `shared/backup.ts`.) |
+| `.env` was not git-ignored                       | Fixed: `.env` and `.env.*` are ignored; the unused `defaultProfiles.ts` is deleted.                                                                                                                                                                                |
+| Stale agent docs                                 | Replaced by one `AGENTS.md`; the others point to it.                                                                                                                                                                                                               |
+| Small things                                     | `"use client"` and class typos removed. The invoice regex is waiting for a decision (see below).                                                                                                                                                                   |
+
+**Invoice number.** WSIB's provider payment request guide describes "Your
+Own Invoice No." as the provider's own reference number for reconciling
+payments, with no fixed length; the nine-digit number is the WSIB Provider ID
+(billing number). The portal accepts up to 15 characters. Requiring exactly
+nine digits may be mixing the two up; the rule is unchanged until you decide.
+Sources: [provider payment request guide](https://www.wsib.ca/sites/default/files/2024-09/3947a_202407_providerpaymentrequest_web.pdf),
+[billing instructions](https://www.wsib.ca/sites/default/files/2019-03/billinginstructions_1.pdf),
+[TELUS Health: WSIB provider IDs](https://go.telushealth.com/hubfs/wsib/WSIB_Provider_IDs.pdf).
 
 ## 6. Field lengths (the unfinished "fix textboxes" feature)
 

@@ -1,10 +1,10 @@
 # wsib-faster
 
-_A browser extensions to accelerate field completion on the [Telus WSIB portal](https://www.wsib.ca/en/online-services-health-care-providers)_
+_A browser extension to accelerate field completion on the [Telus WSIB portal](https://www.wsib.ca/en/online-services-health-care-providers)_
 
 ## 🙋‍♂️ Author
 
-This extension was created by [danshil](https://github.com/danshil/) as a UX project to learn web technologies and create a more pleasent data entry experience for providers who serve the people of Ontario, Canada.
+This extension was created by [danshil](https://github.com/danshil/) as a UX project to learn web technologies and create a more pleasant data entry experience for providers who serve the people of Ontario, Canada.
 
 It is not affiliated with Telus or WSIB. (If you work for either organization and want to learn more, please reach out.)
 
