@@ -9,7 +9,7 @@ export default defineConfig({
   imports: false,
   manifest: () => ({
     name: "WSIB Faster",
-    permissions: ["sidePanel", "storage", "tabs", "downloads"],
+    permissions: ["sidePanel", "storage", "tabs"],
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission),
   }),
   react: {

@@ -1,6 +1,12 @@
 import { storage } from "wxt/utils/storage";
-import { browser, type Browser } from "wxt/browser";
-import toCapitalize from "@/utils/toCapitalize";
+import { storageConfig } from "@/shared/storage";
+import {
+  createBackup,
+  mergeByName,
+  readBackup,
+  type BackupKind,
+  type ReadBackup,
+} from "@/shared/backup";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -23,79 +29,100 @@ import {
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 
-enum Data {
-  Providers = "providers",
-  Locations = "locations",
-  Snapshot = "snapshot",
+type Pending = {
+  read: ReadBackup;
+  summary: string;
+  /** Existing profiles the import would replace. */
+  replaced: number;
+  apply: () => Promise<void>;
+};
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-type ExportData = {
-  type: Data;
-  snapshot: Record<string, unknown>;
-  exportDate: string;
-};
+/** Saves a file with a plain download link: no extra permission needed. */
+function saveFile(name: string, contents: string) {
+  const url = URL.createObjectURL(
+    new Blob([contents], { type: "application/json" })
+  );
+  const link = Object.assign(document.createElement("a"), {
+    href: url,
+    download: name,
+  });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Works out what an import would change, without changing anything yet. */
+async function planImport(read: ReadBackup): Promise<Pending> {
+  const [providers, locations, settings] = await Promise.all([
+    storageConfig.savedProviders.getValue(),
+    storageConfig.savedLocations.getValue(),
+    storageConfig.settings.getValue(),
+  ]);
+  const p = read.providers && mergeByName(providers, read.providers);
+  const l = read.locations && mergeByName(locations, read.locations);
+
+  const parts = [
+    p && `${plural(p.added, "new provider")} (${p.replaced} replaced)`,
+    l && `${plural(l.added, "new location")} (${l.replaced} replaced)`,
+    read.settings && "feature settings",
+  ].filter(Boolean);
+
+  return {
+    read,
+    summary: parts.length ? parts.join(", ") : "nothing",
+    replaced: (p?.replaced ?? 0) + (l?.replaced ?? 0),
+    async apply() {
+      await Promise.all([
+        p && storageConfig.savedProviders.setValue(p.merged),
+        l && storageConfig.savedLocations.setValue(l.merged),
+        read.settings &&
+          storageConfig.settings.setValue({ ...settings, ...read.settings }),
+      ]);
+    },
+  };
+}
 
 export default function DataManagement() {
   const [showClearDialog, setShowClearDialog] = useState(false);
-  const [showImportConfirmDialog, setShowImportConfirmDialog] = useState(false);
-  const [importData, setImportData] = useState<ExportData>();
+  const [pending, setPending] = useState<Pending>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  async function handleExportData(type: Data) {
+  async function handleExportData(kind: BackupKind) {
     try {
-      let snapshot;
-      switch (type) {
-        case Data.Providers:
-          snapshot = await storage.snapshot("local", {
-            excludeKeys: ["legalContent", "savedLocations"],
-          });
-          break;
-        case Data.Locations:
-          snapshot = await storage.snapshot("local", {
-            excludeKeys: ["legalContent", "savedProviders"],
-          });
-          break;
-        case Data.Snapshot:
-          snapshot = await storage.snapshot("local");
-          break;
-        default:
-          throw new Error("Invalid export type");
-      }
-
-      const exportDate = new Date().toISOString();
-
-      const exportData: ExportData = {
-        type,
-        snapshot,
-        exportDate,
-      };
-
-      const dataStr = JSON.stringify(exportData);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-
-      const downloadId = await browser.downloads.download({
-        filename: `wsib-faster-backup-${type}-${exportDate.split("T")[0]}.json`,
-        saveAs: true,
-        url,
-      });
-
-      URL.revokeObjectURL(url);
-
-      const onDownloadChanged = (delta: Browser.downloads.DownloadDelta) => {
-        if (delta.id === downloadId && delta.state) {
-          if (delta.state.current === "complete") {
-            toast.success(`${toCapitalize(type)} data exported successfully`);
-            browser.downloads.onChanged.removeListener(onDownloadChanged);
-          } else if (delta.state.current === "interrupted") {
-            browser.downloads.onChanged.removeListener(onDownloadChanged);
-          }
-        }
-      };
-      browser.downloads.onChanged.addListener(onDownloadChanged);
+      const [providers, locations, settings] = await Promise.all([
+        storageConfig.savedProviders.getValue(),
+        storageConfig.savedLocations.getValue(),
+        storageConfig.settings.getValue(),
+      ]);
+      const backup = createBackup(kind, { providers, locations, settings });
+      const day = backup.exportDate.split("T")[0];
+      saveFile(
+        `wsib-faster-backup-${kind}-${day}.json`,
+        JSON.stringify(backup)
+      );
     } catch (error) {
       console.error("Export failed:", error);
-      toast.error(`Export failed`);
+      toast.error("Export failed");
+    }
+  }
+
+  async function finishImport(plan: Pending) {
+    try {
+      await plan.apply();
+      const { skipped } = plan.read;
+      toast.success(`Imported ${plan.summary}.`, {
+        description: skipped
+          ? `${plural(skipped, "profile")} in the file had invalid details and ${skipped === 1 ? "was" : "were"} skipped.`
+          : undefined,
+      });
+    } catch (error) {
+      console.error("Import failed:", error);
+      toast.error("An error occurred during the import.");
+    } finally {
+      setPending(undefined);
     }
   }
 
@@ -105,49 +132,22 @@ export default function DataManagement() {
     try {
       const file = event.target.files?.[0];
       if (!file) return;
-
-      const data = JSON.parse(await file.text());
-
-      if (!data.type || !data.snapshot) {
-        throw Error("Invalid backup file: missing required fields.");
-      }
-
-      setImportData(data);
-
-      const [savedProviders, savedLocations] = await storage.getItems([
-        "local:savedProviders",
-        "local:savedLocations",
-      ]);
-
-      if (savedProviders?.value || savedLocations?.value) {
-        setShowImportConfirmDialog(true);
-      } else {
-        // Pass the data directly: `importData` state is not updated until the
-        // next render, so reading it here would always be undefined.
-        await proceedWithImport(data);
-      }
+      const plan = await planImport(readBackup(JSON.parse(await file.text())));
+      // Ask first only when the import would replace something.
+      if (plan.replaced > 0) setPending(plan);
+      else await finishImport(plan);
     } catch (error) {
       console.error("Import failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to import data"
+        error instanceof SyntaxError
+          ? "This file is not a WSIB Faster backup."
+          : error instanceof Error
+            ? error.message
+            : "Failed to import data"
       );
     } finally {
-      // Reset file input to allow re-uploading the same file
+      // Reset the file input so the same file can be chosen again.
       event.target.value = "";
-    }
-  };
-
-  const proceedWithImport = async (data = importData) => {
-    try {
-      if (!data) throw Error("No data to import");
-      const { type, snapshot } = data;
-      await storage.restoreSnapshot("local", snapshot);
-      toast.success(`${toCapitalize(type)} data imported successfully`);
-    } catch (error) {
-      console.error("Import process failed:", error);
-      toast.error("An error occurred during the import process.");
-    } finally {
-      setShowImportConfirmDialog(false);
     }
   };
 
@@ -180,27 +180,24 @@ export default function DataManagement() {
             Export Profiles
           </h3>
           <p className="mb-3 text-lg/7 has-[em]:text-center">
-            Download a backup of all your provider and location profiles as a
-            JSON file.
+            Download your profiles as a JSON file. "Export All" also includes
+            your feature settings.
           </p>
         </CardHeader>
         <CardContent className="mb-5">
           <Button
             className="mx-1"
-            onClick={() => handleExportData(Data.Providers)}
+            onClick={() => handleExportData("providers")}
           >
             <ContactRound /> Export Providers
           </Button>
           <Button
             className="mx-1"
-            onClick={() => handleExportData(Data.Locations)}
+            onClick={() => handleExportData("locations")}
           >
             <Hospital /> Export Locations
           </Button>
-          <Button
-            className="mx-1"
-            onClick={() => handleExportData(Data.Snapshot)}
-          >
+          <Button className="mx-1" onClick={() => handleExportData("snapshot")}>
             <Download /> Export All
           </Button>
         </CardContent>
@@ -209,7 +206,8 @@ export default function DataManagement() {
             Import Profiles
           </h3>
           <p className="mb-3 text-lg/7 has-[em]:text-center">
-            Restore profiles from a previously exported backup file.
+            Add profiles from a backup file. A profile with the same name as one
+            you already have replaces it; your other profiles are kept.
           </p>
         </CardHeader>
         <CardContent className="mb-5">
@@ -266,20 +264,21 @@ export default function DataManagement() {
       </AlertDialog>
 
       <AlertDialog
-        open={showImportConfirmDialog}
-        onOpenChange={setShowImportConfirmDialog}
+        open={pending !== undefined}
+        onOpenChange={(open) => !open && setPending(undefined)}
       >
         <AlertDialogContent className="select-none">
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Import</AlertDialogTitle>
+            <AlertDialogTitle>
+              Replace profiles with the same name?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              You are about to import data. If any items in the backup file have
-              the same name as existing items, they will be overwritten. Do you
-              want to proceed?
+              This file has {pending?.summary}. Profiles in the file replace
+              your profiles with the same name. Your other profiles are kept.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogAction onClick={() => proceedWithImport()}>
-            Import and Overwrite
+          <AlertDialogAction onClick={() => pending && finishImport(pending)}>
+            Import
           </AlertDialogAction>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
         </AlertDialogContent>
