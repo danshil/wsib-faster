@@ -30,7 +30,7 @@ export default defineContentScript({
  * Finds and clicks the disclaimer button. It tries to find the button immediately,
  * and if not found, sets up a MutationObserver to wait for it to appear.
  */
-async function findAndClickDisclaimerButton() {
+export async function findAndClickDisclaimerButton() {
   const rootElement = document.getElementById("root") || document.body;
   if (!rootElement) return;
 

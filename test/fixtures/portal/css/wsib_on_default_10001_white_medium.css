@@ -1,0 +1,69 @@
+@charset "utf-8";
+
+body { background-color: rgb(255, 255, 255); color: black; font-family: Verdana, Tahoma, "Century Gothic", Arial, sans-serif; font-size: 12px; font-style: normal; margin: 0px; text-decoration: none; }
+
+input, select, textarea { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: black; font-style: normal; text-decoration: none; }
+
+table.defaulttable { padding: 0px; border-spacing: 0px; border: 0px; }
+
+table.texttable { padding: 0px; border-spacing: 0px; border: 0px rgb(191, 191, 191); background-color: rgb(191, 191, 191); }
+
+table.failtable { padding: 0px; border-spacing: 0px; border: 0px rgb(241, 242, 243); background-color: rgb(169, 194, 52); }
+
+table.imagetable { padding: 0px; border-spacing: 0px; border: 0px; }
+
+tr.lighttext { padding: 0px; border-spacing: 0px; border: 0px rgb(241, 242, 243); background-color: rgb(241, 242, 243); }
+
+tr.darktext { padding: 0px; border-spacing: 0px; border: 0px rgb(191, 191, 191); background-color: rgb(191, 191, 191); }
+
+tr.greentext { padding: 0px; border-spacing: 0px; border: 0px rgb(198, 202, 144); background-color: rgb(198, 202, 144); }
+
+td.lighttext { padding: 0px; border-spacing: 0px; border: 0px rgb(241, 242, 243); background-color: rgb(241, 242, 243); }
+
+td.darktext { padding: 0px; border-spacing: 0px; border: 0px rgb(191, 191, 191); background-color: rgb(191, 191, 191); }
+
+td.greentext { padding: 0px; border-spacing: 0px; border: 0px rgb(198, 202, 144); background-color: rgb(198, 202, 144); }
+
+.defaulttext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: black; font-style: normal; text-decoration: none; }
+
+.defaulttext_red_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: red; font-style: normal; text-decoration: none; }
+
+.defaulttext_no_color { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; font-style: normal; text-decoration: none; }
+
+.defaulttext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: black; font-style: normal; font-weight: bold; text-decoration: none; }
+
+.defaulttext_bold_blue { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: rgb(0, 102, 204); font-style: normal; font-weight: bold; text-decoration: none; }
+
+.defaulttext_bold_orange { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: rgb(169, 194, 52); font-style: normal; font-weight: bold; text-decoration: none; }
+
+.defaulttext_blue { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; font-style: normal; font-weight: normal; }
+
+.defaulttext_orange { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: rgb(169, 194, 52); font-style: normal; font-weight: normal; text-decoration: none; }
+
+.title_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 14px; color: black; font-style: normal; font-weight: bold; text-decoration: none; }
+
+.commenttext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: rgb(0, 0, 160); font-style: normal; font-weight: bold; text-decoration: none; }
+
+.defaulterrortext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; color: rgb(255, 0, 0); font-style: normal; text-decoration: none; }
+
+.msgtext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13pt; color: black; font-style: normal; font-weight: normal; }
+
+.msgtext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 20px; color: black; font-style: normal; font-weight: bold; text-decoration: none; }
+
+.smalltext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10px; color: black; font-style: normal; font-weight: normal; text-decoration: none; }
+
+.smalltext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10px; color: black; font-style: normal; font-weight: bold; text-decoration: none; }
+
+.smallerrortext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10px; color: rgb(255, 0, 0); font-style: normal; font-weight: normal; text-decoration: none; }
+
+.smallerrortext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10px; color: rgb(255, 0, 0); font-style: normal; font-weight: bold; text-decoration: none; }
+
+.smallertext { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 9px; color: black; font-style: normal; font-weight: normal; text-decoration: none; }
+
+.smallertext_bold { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 9px; color: black; font-style: normal; font-weight: bold; text-decoration: none; }
+
+button.tabButton { width: 106px; height: 29px; border-style: none; }
+
+.hideControls { visibility: hidden; }
+
+.showControls { visibility: visible; }

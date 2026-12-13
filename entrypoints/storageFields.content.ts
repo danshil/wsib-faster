@@ -20,7 +20,7 @@ export default defineContentScript({
   },
 });
 
-async function fillFieldsFromStorage() {
+export async function fillFieldsFromStorage() {
   try {
     const [
       loadedProviders,

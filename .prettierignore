@@ -30,3 +30,5 @@ web-ext.config.ts
 
 *.local
 /components/ui/
+# Captured portal pages: keep byte-for-byte
+test/fixtures/

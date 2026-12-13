@@ -53,7 +53,7 @@ export default defineContentScript({
 /**
  * Expands the working area of the page by removing height restrictions.
  */
-function expandWorkingArea() {
+export function expandWorkingArea() {
   const el =
     document.getElementById("footerUp")?.previousElementSibling
       ?.firstElementChild;
@@ -75,7 +75,7 @@ function expandWorkingArea() {
  * @param selector - The CSS selector for the navigation element to duplicate.
  * @param newSelector - The new ID for the duplicated navigation element.
  */
-function doubleNavigation(selector: string, newSelector?: string) {
+export function doubleNavigation(selector: string, newSelector?: string) {
   const lowerNavigation = selector.startsWith("#")
     ? document.getElementById(selector.substring(1))
     : document.querySelector(selector);
@@ -107,7 +107,7 @@ function doubleNavigation(selector: string, newSelector?: string) {
  * Clicks a radio button if it's not already checked.
  * @param abilityNodeSuffix - The suffix of the radio button's name attribute.
  */
-function clickRadioButton(abilityNodeSuffix: string) {
+export function clickRadioButton(abilityNodeSuffix: string) {
   const ableNode = `dataElements(ability${abilityNodeSuffix}AbleTo)`;
   const notAbleNode = `dataElements(ability${abilityNodeSuffix}UnableTo)`;
   const ableField = document.querySelector(
@@ -129,7 +129,7 @@ function clickRadioButton(abilityNodeSuffix: string) {
 /**
  * Clicks the "Yes" radio button for the "Discussed RTW" question if it's not already checked.
  */
-function clickDiscussedRTWRadioButtons() {
+export function clickDiscussedRTWRadioButtons() {
   const radioButtonDiscussYes = document.querySelector(
     'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
   );
@@ -154,7 +154,7 @@ function clickDiscussedRTWRadioButtons() {
  * Moves the "Canada" and "USA" options to the top of a select element.
  * @param selectionId - The ID of the select element.
  */
-function changeCountrySelections(selectionId: string) {
+export function changeCountrySelections(selectionId: string) {
   const countrySelect = document.getElementById(
     selectionId
   ) as HTMLSelectElement | null;
@@ -175,7 +175,7 @@ function changeCountrySelections(selectionId: string) {
  * Adjusts a date field by adding a "TODAY" button and setting the placeholder.
  * @param dateFieldID - The ID of the date field.
  */
-function adjustDateField(dateFieldID: string) {
+export function adjustDateField(dateFieldID: string) {
   const dateFieldElement = document.getElementById(
     dateFieldID
   ) as HTMLInputElement | null;
@@ -260,7 +260,7 @@ function adjustDateField(dateFieldID: string) {
 /**
  * Fixes the back button URL to point to the provider portal.
  */
-function fixBackButton() {
+export function fixBackButton() {
   const backButton = document.querySelector(
     'input[value="BACK"][type="button"]'
   );
@@ -277,7 +277,7 @@ function fixBackButton() {
 /**
  * Adds a title attribute to elements with an accesskey attribute to show the shortcut.
  */
-function addTitleForShortcutsToAccessKeys() {
+export function addTitleForShortcutsToAccessKeys() {
   const accessKeyElement =
     document.querySelectorAll<HTMLElement>("[accesskey]");
   if (accessKeyElement) {
@@ -290,7 +290,7 @@ function addTitleForShortcutsToAccessKeys() {
   }
 }
 
-function selectUserAction() {
+export function selectUserAction() {
   const userAction = document.querySelector<HTMLSelectElement>("#userAction");
   if (userAction && !userAction.disabled && !userAction.value) {
     userAction.value = "create";
@@ -298,7 +298,7 @@ function selectUserAction() {
   }
 }
 
-function selectServiceLocation() {
+export function selectServiceLocation() {
   const workLocation = document.querySelector(
     'select[name="GET_WORK_LOCATION"]'
   );
@@ -318,7 +318,7 @@ function selectServiceLocation() {
   }
 }
 
-function notifyIfInvalidCharacters() {
+export function notifyIfInvalidCharacters() {
   const textareas = document.querySelectorAll(
     'textarea, input[type="text"], input:not([type])'
   );
@@ -350,7 +350,7 @@ const textareaLimits: Record<
   treatmentPlanDetails: { maxLength: 91, rows: 1 },
 };
 
-function fixTextboxes() {
+export function fixTextboxes() {
   // 1. Text inputs: the portal sets `size` independently of `maxlength`
   //    (e.g. street is maxlength=30 but drawn 110 characters wide), so the box
   //    suggests far more room than it accepts. Size each box to its limit.
@@ -403,7 +403,7 @@ function addCharacterCounter(area: HTMLTextAreaElement, max: number) {
 /**
  * Stores a value in session storage when the user selects the "create" option.
  */
-async function storeTheCreateOrEditView() {
+export async function storeTheCreateOrEditView() {
   // The portal renamed PROFILE_ACTION to #userAction ("What would you like to
   // do?"); keep the old selector in case an older page still uses it.
   const profileSelect = document.querySelector<HTMLSelectElement>(
@@ -426,7 +426,7 @@ async function storeTheCreateOrEditView() {
 /**
  * Clicks the "Create View" button if the session storage item is set.
  */
-async function selectTheCreateButton() {
+export async function selectTheCreateButton() {
   const createViewButtonElement = document.querySelector(
     'input[name="createViewButton"][type="button"]'
   );
