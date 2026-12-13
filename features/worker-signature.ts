@@ -1,35 +1,52 @@
 import { defineFeature } from "./define";
 import autoFill from "@/utils/autoFill";
+import { byDataElement, dataElement } from "@/portal/fields";
 import toCapitalize from "@/utils/toCapitalize";
 
-export function capitalizeName() {
-  const lastName = document
-    .querySelector(
-      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
-    )
-    ?.textContent?.trim();
+/** The value beside a bold "Label:" cell in the page's claim header. */
+function headerValue(label: string) {
+  const cell = [
+    ...document.querySelectorAll<HTMLElement>("td.defaulttext_bold"),
+  ].find((td) => td.textContent?.trim() === label);
+  return cell?.nextElementSibling?.textContent?.trim() ?? "";
+}
 
-  const firstName = document
-    .querySelector(
-      "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(3) > td:nth-child(6)"
-    )
-    ?.textContent?.trim();
+/** The worker's name from the claim header, as "First Last". */
+export function workerName() {
+  const first = headerValue("First Name:");
+  const last = headerValue("Last Name:");
+  if (!first || !last) return "";
+  return `${toCapitalize(first)} ${toCapitalize(last)}`;
+}
 
-  if (firstName && lastName) {
-    return `${toCapitalize(firstName)} ${toCapitalize(lastName)}`;
-  }
-  return "";
+/**
+ * Adds a "Sign" button after "Enter worker name if signature provided".
+ * Signing stays a deliberate act: nothing is filled until it is clicked.
+ */
+export function addSignButton() {
+  const field = document.querySelector<HTMLInputElement>(
+    byDataElement("workerSigned")
+  );
+  if (!field || field.disabled || !workerName()) return;
+  if (document.getElementById("wsib-faster-sign")) return;
+
+  const button = Object.assign(document.createElement("button"), {
+    id: "wsib-faster-sign",
+    type: "button",
+    textContent: "Sign",
+    title: `Fill in "${workerName()}"`,
+    className: "button button_hover",
+    style: "width: auto; margin-left: 4px;",
+  });
+  button.addEventListener("click", () =>
+    autoFill(dataElement("workerSigned"), workerName(), { overwrite: true })
+  );
+  field.after(button);
 }
 
 export default defineFeature({
   id: "autoSign",
-  label: "Auto-fill the worker's signature from the worker's name",
-  // Development builds only, as before (see entrypoints/signature.content.ts history).
+  label: "Add a 'Sign' button that fills in the worker's name as the signature",
   defaultEnabled: true,
-  appliesTo: () => import.meta.env.DEV,
-  run() {
-    autoFill("dataElements(workerSigned)", capitalizeName(), {
-      overwrite: false,
-    });
-  },
+  run: addSignButton,
 });

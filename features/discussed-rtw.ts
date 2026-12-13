@@ -26,7 +26,8 @@ export function clickDiscussedRTWRadioButtons() {
 
 export default defineFeature({
   id: "discussedRTW",
-  label: "Auto-select 'Yes' for 'Discussed Return to Work'",
+  label:
+    "Auto-select 'Yes' for 'Have the worker and the employer discussed return to work?'",
   defaultEnabled: true,
   run: clickDiscussedRTWRadioButtons,
 });

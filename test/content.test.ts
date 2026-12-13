@@ -8,16 +8,23 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { adjustDateField } from "@/features/date-shortcuts";
 import { changeCountrySelections } from "@/features/country-order";
 import { clickDiscussedRTWRadioButtons } from "@/features/discussed-rtw";
-import { clickRadioButton } from "@/features/functional-abilities";
+import {
+  addAbleToAllButton,
+  selectAbleToForAll,
+} from "@/features/functional-abilities";
 import { doubleNavigation } from "@/features/double-navigation";
-import { fixBackButton } from "@/features/back-button";
+import { addSignButton, workerName } from "@/features/worker-signature";
+import { storageConfig } from "@/shared/storage";
 import { fixTextboxes } from "@/features/textboxes";
 import { notifyIfInvalidCharacters } from "@/features/invalid-characters";
 import {
   selectTheCreateButton,
   storeTheCreateOrEditView,
 } from "@/features/create-form";
-import { selectUserAction } from "@/features/select-action";
+import {
+  selectServiceLocation,
+  selectUserAction,
+} from "@/features/select-action";
 import { functionalAbilities } from "@/portal/fields";
 import { loadPage } from "./portal";
 
@@ -158,20 +165,42 @@ describe("changeCountrySelections", () => {
 });
 
 describe("functional abilities (Form 8, Treatment and RTW)", () => {
-  it("ticks 'Able to' when neither box is ticked", () => {
+  const ableToAll = () => $<HTMLButtonElement>("#wsib-faster-able-to-all");
+
+  it("adds a button and ticks nothing until it is clicked", () => {
     loadPage("form8TreatmentAndRtw");
-    functionalAbilities.forEach(clickRadioButton);
+    addAbleToAllButton();
+    addAbleToAllButton(); // running twice must not add a second button
+    expect(document.querySelectorAll("#wsib-faster-able-to-all")).toHaveLength(
+      1
+    );
+    for (const s of functionalAbilities) {
+      expect(field(`ability${s}AbleTo`).checked, s).toBe(false);
+    }
+  });
+
+  it("ticks 'Able to' for every ability, replacing 'Not able to'", () => {
+    loadPage("form8TreatmentAndRtw");
+    addAbleToAllButton();
+    field("abilityLiftUnableTo").checked = true;
+    const clicks = vi.fn();
+    field("abilityLiftUnableTo").addEventListener("click", clicks);
+
+    ableToAll().click();
+
     for (const s of functionalAbilities) {
       expect(field(`ability${s}AbleTo`).checked, s).toBe(true);
       expect(field(`ability${s}UnableTo`).checked, s).toBe(false);
     }
+    expect(clicks).toHaveBeenCalledOnce(); // unticked by a real click
   });
 
-  it("leaves an ability alone once the clinician has answered it", () => {
+  it("skips abilities the portal has disabled", () => {
     loadPage("form8TreatmentAndRtw");
-    field("abilityLiftUnableTo").checked = true;
-    clickRadioButton("Lift");
-    expect(field("abilityLiftAbleTo").checked).toBe(false);
+    field("abilityWalkAbleTo").disabled = true;
+    selectAbleToForAll();
+    expect(field("abilityWalkAbleTo").checked).toBe(false);
+    expect(field("abilityLiftAbleTo").checked).toBe(true);
   });
 
   it("answers 'Discussed RTW' with Yes only if unanswered", () => {
@@ -182,6 +211,37 @@ describe("functional abilities (Form 8, Treatment and RTW)", () => {
         'input[name="dataElements(rtwDiscuss)"][value="rtwDiscuss_yes"]'
       ).checked
     ).toBe(true);
+  });
+});
+
+describe("worker signature", () => {
+  function setHeaderName(first: string, last: string) {
+    const cells = [...document.querySelectorAll("td.defaulttext_bold")];
+    const valueOf = (label: string) =>
+      cells.find((c) => c.textContent?.trim() === label)!.nextElementSibling!;
+    valueOf("First Name:").textContent = first;
+    valueOf("Last Name:").textContent = last;
+  }
+
+  it("reads the worker's name from the claim header", () => {
+    loadPage("form8TreatmentAndRtw");
+    setHeaderName("JANE", "DOE");
+    expect(workerName()).toBe("Jane Doe");
+  });
+
+  it("adds a Sign button that fills the name only when clicked", () => {
+    loadPage("form8TreatmentAndRtw");
+    setHeaderName("JANE", "DOE");
+    addSignButton();
+    expect(field("workerSigned").value).toBe("");
+    $<HTMLButtonElement>("#wsib-faster-sign").click();
+    expect(field("workerSigned").value).toBe("Jane Doe");
+  });
+
+  it("adds no button when the header has no name", () => {
+    loadPage("form8TreatmentAndRtw");
+    addSignButton();
+    expect(document.getElementById("wsib-faster-sign")).toBeNull();
   });
 });
 
@@ -246,12 +306,40 @@ describe("create-a-new-form workflow", () => {
   });
 });
 
-describe("fixBackButton", () => {
-  it("is obsolete: BACK already points at the provider portal", () => {
+describe("service location", () => {
+  function loadWithTwoLocations() {
     loadPage("selectProfile");
-    const link = $<HTMLAnchorElement>('a:has(> input[value="BACK"])');
-    expect(link.href).toBe("https://providerportal.telushealth.com/wsib");
-    fixBackButton();
-    expect(link.href).toBe("https://providerportal.telushealth.com/wsib");
+    const select = $<HTMLSelectElement>('select[name="GET_WORK_LOCATION"]');
+    select.add(
+      Object.assign(document.createElement("option"), {
+        value: "1000002",
+        textContent: "2 SECOND ST",
+      })
+    );
+    return select;
+  }
+
+  it("chooses the location used last time", async () => {
+    await storageConfig.lastWorkLocation.setValue("1000002");
+    const select = loadWithTwoLocations();
+    await selectServiceLocation();
+    expect(select.value).toBe("1000002");
+  });
+
+  it("remembers the location the user picks", async () => {
+    const select = loadWithTwoLocations();
+    await selectServiceLocation();
+    select.value = "1000002";
+    select.dispatchEvent(new Event("change"));
+    await vi.waitFor(async () =>
+      expect(await storageConfig.lastWorkLocation.getValue()).toBe("1000002")
+    );
+  });
+
+  it("ignores a saved location the portal no longer offers", async () => {
+    await storageConfig.lastWorkLocation.setValue("9999999");
+    const select = loadWithTwoLocations();
+    await selectServiceLocation();
+    expect(select.value).toBe("1000001");
   });
 });

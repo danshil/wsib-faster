@@ -11,7 +11,6 @@ import functionalAbilities from "./functional-abilities";
 import discussedRtw from "./discussed-rtw";
 import doubleNavigation from "./double-navigation";
 import shortcutTitles from "./shortcut-titles";
-import backButton from "./back-button";
 import workerSignature from "./worker-signature";
 import providerLocation from "./provider-location";
 import createForm from "./create-form";
@@ -30,7 +29,6 @@ export const features = [
   countryOrder,
   dateShortcuts,
   defaultValues,
-  backButton,
   shortcutTitles,
   createForm,
   selectAction,
@@ -50,7 +48,6 @@ export const featuresForDisplay = [
   discussedRtw,
   doubleNavigation,
   shortcutTitles,
-  backButton,
   workerSignature,
   providerLocation,
   createForm,

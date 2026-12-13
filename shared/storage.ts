@@ -63,6 +63,13 @@ export const storageConfig = {
       fallback: undefined,
     }
   ),
+  /** The `GET_WORK_LOCATION` value the user last chose (a location id). */
+  lastWorkLocation: storage.defineItem<string | null>(
+    "local:lastWorkLocation",
+    {
+      fallback: null,
+    }
+  ),
   /**
    * Feature on/off switches by feature id. Missing ids use the feature's own
    * default (see `isEnabled` in features/define.ts), so new features don't

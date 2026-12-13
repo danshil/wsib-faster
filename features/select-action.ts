@@ -1,4 +1,5 @@
 import { defineFeature } from "./define";
+import { storageConfig } from "@/shared/storage";
 
 export function selectUserAction() {
   const userAction = document.querySelector<HTMLSelectElement>("#userAction");
@@ -8,33 +9,37 @@ export function selectUserAction() {
   }
 }
 
-export function selectServiceLocation() {
-  const workLocation = document.querySelector(
+/**
+ * Remembers the service location the user last chose and chooses it again
+ * next time, if the portal still offers it.
+ */
+export async function selectServiceLocation() {
+  const workLocation = document.querySelector<HTMLSelectElement>(
     'select[name="GET_WORK_LOCATION"]'
   );
-  if (
-    workLocation &&
-    !workLocation.disabled &&
-    (!workLocation.value || workLocation.value === "0")
-  ) {
-    const workLocationValue = import.meta.env.WXT_WORK_LOCATION;
-    const hasWorkLocation = workLocation.querySelector(
-      `option[value="${workLocationValue}"]`
-    );
-    if (hasWorkLocation) {
-      workLocation.value = workLocationValue;
-      workLocation.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+  if (!workLocation || workLocation.disabled) return;
+
+  const saved = await storageConfig.lastWorkLocation.getValue();
+  const offered = [...workLocation.options].some((o) => o.value === saved);
+  if (saved && offered && workLocation.value !== saved) {
+    workLocation.value = saved;
+    workLocation.dispatchEvent(new Event("change", { bubbles: true }));
   }
+
+  workLocation.addEventListener("change", () => {
+    if (workLocation.value && workLocation.value !== "0") {
+      storageConfig.lastWorkLocation.setValue(workLocation.value);
+    }
+  });
 }
 
 export default defineFeature({
   id: "selectAction",
   label:
-    "Automatically choose 'Create a new Form' (the most common action), and select the service location",
+    "Choose 'Create a new form' (the most common action), and the service location you used last time",
   defaultEnabled: true,
-  run() {
+  async run() {
     selectUserAction();
-    selectServiceLocation();
+    await selectServiceLocation();
   },
 });
