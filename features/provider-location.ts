@@ -1,5 +1,5 @@
 import { defineFeature } from "./define";
-import { storageConfig } from "@/shared/storage";
+import { loadActiveProfiles, watchProfiles } from "@/shared/active-profiles";
 import autoFill from "@/utils/autoFill";
 import { dataElement } from "@/portal/fields";
 import type { Location, Provider } from "@/shared/schemas";
@@ -52,29 +52,10 @@ export function profileFieldValues(
 
 export async function fillFieldsFromStorage() {
   try {
-    const [
-      loadedProviders,
-      loadedLocations,
-      lastProviderName,
-      lastLocationName,
-    ] = await Promise.all([
-      storageConfig.savedProviders.getValue(),
-      storageConfig.savedLocations.getValue(),
-      storageConfig.lastProviderName.getValue(),
-      storageConfig.lastLocationName.getValue(),
-    ]);
-
-    const activeProvider = lastProviderName
-      ? loadedProviders.find((p) => p.profileName === lastProviderName)
-      : loadedProviders.find((provider) => provider.isDefault);
-
-    const activeLocation = lastLocationName
-      ? loadedLocations.find((l) => l.profileName === lastLocationName)
-      : loadedLocations.find((location) => location.isDefault);
-
-    if (!activeProvider || !activeLocation) {
-      return;
-    }
+    const { provider: activeProvider, location: activeLocation } =
+      await loadActiveProfiles();
+    // Without both a provider and a location there is nothing sensible to fill.
+    if (!activeProvider || !activeLocation) return;
 
     // The chosen profile replaces whatever is in the form, including the
     // address the portal pre-fills from WSIB's records.
@@ -101,10 +82,7 @@ export default defineFeature({
       return;
     }
     fillFieldsFromStorage();
-    // Re-fill when another profile is chosen in the side panel.
-    storageConfig.lastProviderName.watch(fillFieldsFromStorage);
-    storageConfig.lastLocationName.watch(fillFieldsFromStorage);
-    storageConfig.savedProviders.watch(fillFieldsFromStorage);
-    storageConfig.savedLocations.watch(fillFieldsFromStorage);
+    // Re-fill when another profile is chosen (side panel or page picker).
+    watchProfiles(fillFieldsFromStorage);
   },
 });

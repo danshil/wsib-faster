@@ -2,7 +2,7 @@
  * Provider/location auto-fill (features/provider-location.ts) and the
  * profile schema's length limits, checked against the real portal fields.
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { storageConfig } from "@/shared/storage";
 import {
@@ -15,6 +15,7 @@ import {
   fillFieldsFromStorage,
   profileFieldValues,
 } from "@/features/provider-location";
+import { addProfilePicker } from "@/features/profile-picker";
 import { loadPage, parsePage, type PageName } from "./portal";
 
 // Fictional test profiles.
@@ -80,6 +81,79 @@ describe("Form 8, Health Professional page", () => {
     await fillWith(provider);
     await fillWith({ ...provider, invoiceNum: "987654321" });
     expect(field("invoiceNum").value).toBe("987654321");
+  });
+});
+
+describe("profile picker on the form page", () => {
+  const second: Location = {
+    ...location,
+    profileName: "Branch",
+    streetAddress: "2 Branch Ave",
+    isDefault: false,
+  };
+  const picker = () =>
+    document.getElementById("wsib-faster-profile-picker") as HTMLDivElement;
+  const selects = () => picker().querySelectorAll<HTMLSelectElement>("select");
+
+  beforeEach(async () => {
+    await storageConfig.savedProviders.setValue([provider]);
+    await storageConfig.savedLocations.setValue([location, second]);
+  });
+
+  it("lists the profiles with the ones in use selected", async () => {
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    const [p, l] = selects();
+    expect([...l!.options].map((o) => o.value)).toEqual([
+      "Test clinic",
+      "Branch",
+    ]);
+    expect(p!.value).toBe("Test provider");
+    expect(l!.value).toBe("Test clinic");
+    // Never submitted with the form.
+    expect(p!.name).toBe("");
+    expect(l!.name).toBe("");
+  });
+
+  it("choosing a location stores it, and the form refills from it", async () => {
+    loadPage("fafHealthProfessional");
+    await addProfilePicker();
+    const l = selects()[1]!;
+    l.value = "Branch";
+    l.dispatchEvent(new Event("change"));
+    await vi.waitFor(async () =>
+      expect(await storageConfig.lastLocationName.getValue()).toBe("Branch")
+    );
+    await fillFieldsFromStorage();
+    expect(field("providerStreet").value).toBe("2 Branch Ave");
+  });
+
+  it("follows a choice made in the side panel", async () => {
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    await storageConfig.lastLocationName.setValue("Branch");
+    await vi.waitFor(() => expect(selects()[1]!.value).toBe("Branch"));
+  });
+
+  it("only appears on pages with provider details, once", async () => {
+    loadPage("form8Clinical");
+    await addProfilePicker();
+    expect(picker()).toBeNull();
+
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    await addProfilePicker();
+    expect(
+      document.querySelectorAll("#wsib-faster-profile-picker")
+    ).toHaveLength(1);
+  });
+
+  it("stays hidden when no profiles are saved", async () => {
+    await storageConfig.savedProviders.setValue([]);
+    await storageConfig.savedLocations.setValue([]);
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    expect(picker().hidden).toBe(true);
   });
 });
 

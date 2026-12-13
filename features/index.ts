@@ -13,6 +13,7 @@ import doubleNavigation from "./double-navigation";
 import shortcutTitles from "./shortcut-titles";
 import workerSignature from "./worker-signature";
 import providerLocation from "./provider-location";
+import profilePicker from "./profile-picker";
 import createForm from "./create-form";
 import selectAction from "./select-action";
 import invalidCharacters from "./invalid-characters";
@@ -33,6 +34,7 @@ export const features = [
   createForm,
   selectAction,
   providerLocation,
+  profilePicker,
   disclaimer,
   workerSignature,
 ];
@@ -50,6 +52,7 @@ export const featuresForDisplay = [
   shortcutTitles,
   workerSignature,
   providerLocation,
+  profilePicker,
   createForm,
   selectAction,
   invalidCharacters,

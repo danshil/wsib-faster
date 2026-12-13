@@ -112,6 +112,17 @@ export default function ProfileManager<T extends Profile>({
     return () => unwatch();
   }, [profilesStorage, selectedProfileName, lastProfileNameStorage, reset]);
 
+  // Follow a profile chosen elsewhere (e.g. the picker on the portal page).
+  useEffect(() => {
+    return lastProfileNameStorage.watch((name) => {
+      if (!name || name === selectedProfileName) return;
+      const profile = findProfile(profiles, name);
+      if (!profile) return;
+      setSelectedProfileName(name);
+      reset(profile);
+    });
+  }, [lastProfileNameStorage, profiles, selectedProfileName, reset]);
+
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
       toast.info(`Please select a ${profileType} to delete.`);
