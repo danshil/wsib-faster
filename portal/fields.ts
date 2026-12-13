@@ -64,6 +64,7 @@ export const dateFieldIds = [
   "refAppointmentDate",
   "assessmentDate",
   "dateOfAccident",
+  "discussionDT", // FAF: "If no, will be discussed on"
 ];
 
 /** Date fields that look forward, so get TOMORROW instead of YESTERDAY. */
@@ -72,6 +73,7 @@ export const futureDateFieldIds = [
   "RTWModifiedDutiesStartDate",
   "nextAppointmentDT",
   "refAppointmentDate",
+  "discussionDT",
 ];
 
 /** Date fields that only get a placeholder, no shortcut buttons. */

@@ -100,8 +100,24 @@ describe("adjustDateField", () => {
     expect(today.textContent).toBe("TODAY");
     expect(yesterday.textContent).toBe("YESTERDAY");
 
+    expect(today.className).toBe("button button_hover");
+
+    const events: string[] = [];
+    date.addEventListener("keyup", () => events.push("keyup"));
+    date.addEventListener("change", () => events.push("change"));
     today.click();
     expect(date.value).toBe(mmddyyyy(new Date()));
+    expect(events).toEqual(["keyup", "change"]);
+  });
+
+  it("adds shortcuts to the FAF 'date discussed' field", () => {
+    loadPage("fafWorkerDetails");
+    adjustDateField("discussionDT");
+    const date = $<HTMLInputElement>("#discussionDT");
+    expect(date.nextElementSibling?.textContent).toBe("TODAY");
+    expect(date.nextElementSibling?.nextElementSibling?.textContent).toBe(
+      "TOMORROW"
+    );
   });
 
   it("offers TOMORROW (not YESTERDAY) for the next appointment", () => {

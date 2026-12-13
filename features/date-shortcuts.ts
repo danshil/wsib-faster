@@ -25,14 +25,17 @@ function dateButton(
     textContent: label,
     type: "button",
     tabIndex: field.tabIndex,
-    className: "button button-hover",
+    className: "button button_hover", // the portal's own button classes
     style: shortcutStyle,
   });
   button.addEventListener("click", () => {
     const date = new Date();
     date.setDate(date.getDate() + daysFromToday);
     field.value = formatDate(date);
-    field.dispatchEvent(new KeyboardEvent("keyup"));
+    // The portal reacts to typing (keyup) in some places and to change in
+    // others; send both so it treats the value as if the user typed it.
+    field.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
   });
   return button;
 }
