@@ -80,14 +80,34 @@ export default function SelectionPage() {
   } else if (isLoading === LoadState.Loaded) {
     return (
       <ErrorBoundary FallbackComponent={ErrorFallback}>
-        <FieldSet className="mx-auto my-1.5 max-w-lg gap-2 px-1 select-none">
-          <FieldLegend className="text-lg">Profile Select</FieldLegend>
+        {/* Mirrors the portal chrome: TELUS purple header, WSIB green rule. */}
+        <header className="sticky top-0 z-10 flex items-center gap-2 border-b-4 border-(--brand-wsib-green) bg-(--brand-purple) px-3 py-2 text-white">
+          <h1 className="grow text-base font-medium tracking-wide">
+            WSIB Faster
+          </h1>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="text-white hover:bg-white/15 hover:text-white"
+          >
+            <a href="./options.html" target="_blank" rel="noopener noreferrer">
+              <Settings />
+              <span className="sr-only">Settings</span>
+            </a>
+          </Button>
+          <ModeToggle />
+        </header>
+        <FieldSet className="mx-auto mt-3 mb-1.5 max-w-lg gap-2 px-2 select-none">
+          <FieldLegend className="sr-only">Profile Select</FieldLegend>
           <FieldDescription>
             Manage your provider and location profiles for quick form filling.
           </FieldDescription>
           <ProfileManager
             profileType="provider"
             schema={ProviderSchema}
+            profilesStorage={storageConfig.savedProviders}
+            lastProfileNameStorage={storageConfig.lastProviderName}
             initialProfiles={savedProviders}
             initialSelectedProfileName={lastProviderName}
           >
@@ -98,26 +118,14 @@ export default function SelectionPage() {
           <ProfileManager
             profileType="location"
             schema={LocationSchema}
+            profilesStorage={storageConfig.savedLocations}
+            lastProfileNameStorage={storageConfig.lastLocationName}
             initialProfiles={savedLocations}
             initialSelectedProfileName={lastLocationName}
           >
             <LocationFields />
           </ProfileManager>
         </FieldSet>
-        <a
-          href="./options.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute top-1 right-12"
-        >
-          <Button variant="outline" size="sm">
-            <Settings />
-            <span className="sr-only">Settings</span>
-          </Button>
-        </a>
-        <div className="absolute top-1 right-1">
-          <ModeToggle />
-        </div>
       </ErrorBoundary>
     );
   } else {

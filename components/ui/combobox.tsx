@@ -59,7 +59,7 @@ export function Combobox({
           <ChevronsUpDownIcon className="opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+      <PopoverContent className="w-(--radix-popover-trigger-width) p-0">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
@@ -69,6 +69,8 @@ export function Combobox({
                 <CommandItem
                   key={option.value}
                   value={option.value}
+                  // cmdk filters on `value` (a code like "DEU"); also match the label ("Germany").
+                  keywords={[option.label]}
                   onSelect={(currentValue) => {
                     onChange(currentValue === value ? "" : currentValue);
                     setOpen(false);

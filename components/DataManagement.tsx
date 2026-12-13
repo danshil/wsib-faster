@@ -119,7 +119,9 @@ export default function DataManagement() {
       if (savedProviders?.value || savedLocations?.value) {
         setShowImportConfirmDialog(true);
       } else {
-        proceedWithImport();
+        // Pass the data directly: `importData` state is not updated until the
+        // next render, so reading it here would always be undefined.
+        await proceedWithImport(data);
       }
     } catch (error) {
       console.error("Import failed:", error);
@@ -132,10 +134,10 @@ export default function DataManagement() {
     }
   };
 
-  const proceedWithImport = async () => {
+  const proceedWithImport = async (data = importData) => {
     try {
-      if (!importData) throw Error("No data to import");
-      const { type, snapshot } = importData;
+      if (!data) throw Error("No data to import");
+      const { type, snapshot } = data;
       await storage.restoreSnapshot("local", snapshot);
       toast.success(`${toCapitalize(type)} data imported successfully`);
     } catch (error) {
@@ -148,7 +150,7 @@ export default function DataManagement() {
 
   const handleClearAllData = async () => {
     try {
-      storage.clear("local");
+      await storage.clear("local");
       toast.success("All data has been cleared.");
     } catch (error) {
       console.error("Clear failed:", error);
@@ -273,7 +275,7 @@ export default function DataManagement() {
               want to proceed?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogAction onClick={proceedWithImport}>
+          <AlertDialogAction onClick={() => proceedWithImport()}>
             Import and Overwrite
           </AlertDialogAction>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

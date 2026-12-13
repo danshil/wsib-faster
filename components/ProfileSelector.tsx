@@ -1,5 +1,4 @@
 import { Controller } from "react-hook-form";
-import type { Provider, Location } from "@/assets/schemas";
 import { Input } from "./ui/input";
 import {
   Select,
@@ -11,32 +10,21 @@ import {
 import { Checkbox } from "./ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "./ui/field";
 
-interface ProfileSelectorProps<T> {
-  profiles: T[];
+interface ProfileSelectorProps {
+  /** Lower-case noun used for ids and labels, e.g. "provider". */
+  profileType: string;
+  /** Only the names are needed here, so accept anything that has one. */
+  profiles: { profileName: string }[];
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
 }
 
-interface ProviderProfileSelectorProps extends ProfileSelectorProps<Provider> {
-  profileType: "provider";
-}
-
-interface LocationProfileSelectorProps extends ProfileSelectorProps<Location> {
-  profileType: "location";
-}
-
-export default function ProfileSelector(
-  props: ProviderProfileSelectorProps
-): React.ReactElement;
-export default function ProfileSelector(
-  props: LocationProfileSelectorProps
-): React.ReactElement;
 export default function ProfileSelector({
   profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
-}: ProviderProfileSelectorProps | LocationProfileSelectorProps) {
+}: ProfileSelectorProps) {
   const label = toCapitalize(profileType);
 
   return (

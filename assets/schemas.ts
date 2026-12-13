@@ -13,6 +13,24 @@ import {
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
+/**
+ * Field limits taken from the portal's own `maxlength` attributes (the
+ * smaller of Form 8 and FAF). The content scripts set `.value` directly,
+ * which bypasses `maxlength`, so over-long values must be caught here.
+ */
+export const MaxLength = {
+  providerName: 25, // Form 8 professionalName / providerSignature
+  otherDesignation: 50, // FAF designationOther
+  streetAddress: 30, // Form 8 provStreet (FAF allows 45)
+  city: 20,
+  postalCode: 11,
+  phone: 15,
+} as const;
+
+const tooLong = (n: number) => ({
+  message: `Must be ${n} characters or fewer`,
+});
+
 const BaseProfileSchema = z.object({
   profileName: z
     .string()
@@ -27,11 +45,18 @@ const BaseProfileSchema = z.object({
 export const ProviderSchema = z.object({
   ...BaseProfileSchema.shape,
   type: z.literal("provider"),
-  providerName: z.string().trim(),
+  providerName: z
+    .string()
+    .trim()
+    .max(MaxLength.providerName, tooLong(MaxLength.providerName)),
   designation: z
     .enum(Object.keys(DesignationOptions) as DesignationKey[])
     .or(z.literal("")),
-  otherDesignation: z.string().optional(),
+  otherDesignation: z
+    .string()
+    .trim()
+    .max(MaxLength.otherDesignation, tooLong(MaxLength.otherDesignation))
+    .optional(),
   invoiceNum: z
     .string()
     .trim()
@@ -53,15 +78,24 @@ export const LocationSchema = z
   .object({
     ...BaseProfileSchema.shape,
     type: z.literal("location"),
-    streetAddress: z.string().trim(),
-    city: z.string().trim(),
-    postalCode: z.string().trim(),
+    streetAddress: z
+      .string()
+      .trim()
+      .max(MaxLength.streetAddress, tooLong(MaxLength.streetAddress)),
+    city: z.string().trim().max(MaxLength.city, tooLong(MaxLength.city)),
+    postalCode: z
+      .string()
+      .trim()
+      .max(MaxLength.postalCode, tooLong(MaxLength.postalCode)),
     country: z.enum(Object.keys(CountryData) as CountryKey[]).or(z.literal("")),
     province: z
       .enum(Object.keys(SubnationalRegion) as SubnationalRegionKey[])
       .or(z.literal("")),
-    phoneNumber: z.string().trim(),
-    faxNumber: z.string().trim(),
+    phoneNumber: z
+      .string()
+      .trim()
+      .max(MaxLength.phone, tooLong(MaxLength.phone)),
+    faxNumber: z.string().trim().max(MaxLength.phone, tooLong(MaxLength.phone)),
   })
   .superRefine((data, ctx) => {
     if (data.postalCode && data.postalCode.length > 0) {

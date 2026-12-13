@@ -13,12 +13,13 @@ import {
 } from "./ui/select";
 
 export default function LocationFields() {
-  const { setValue } = useFormContext<Location>();
-  const watchCountry = useWatch({ name: "country" });
+  const { control, setValue } = useFormContext<Location>();
+  const watchCountry = useWatch({ control, name: "country" });
 
   return (
     <>
       <Controller
+        control={control}
         name="streetAddress"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -37,6 +38,7 @@ export default function LocationFields() {
         )}
       />
       <Controller
+        control={control}
         name="city"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -55,6 +57,7 @@ export default function LocationFields() {
         )}
       />
       <Controller
+        control={control}
         name="postalCode"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -73,6 +76,7 @@ export default function LocationFields() {
         )}
       />
       <Controller
+        control={control}
         name="country"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -97,7 +101,7 @@ export default function LocationFields() {
                 placeholder="Select a country"
                 searchPlaceholder="Search countries..."
                 emptyText="No country found."
-                className="grow text-base"
+                className="w-full justify-between text-base"
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </div>
@@ -106,6 +110,7 @@ export default function LocationFields() {
       />
       {watchCountry === "CAN" && (
         <Controller
+          control={control}
           name="province"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -146,6 +151,7 @@ export default function LocationFields() {
       )}
       {watchCountry === "USA" && (
         <Controller
+          control={control}
           name="province"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -169,7 +175,7 @@ export default function LocationFields() {
                   placeholder="Select a state"
                   searchPlaceholder="Search states..."
                   emptyText="No state found."
-                  className="grow text-base"
+                  className="w-full justify-between text-base"
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -180,6 +186,7 @@ export default function LocationFields() {
         />
       )}
       <Controller
+        control={control}
         name="phoneNumber"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -199,6 +206,7 @@ export default function LocationFields() {
         )}
       />
       <Controller
+        control={control}
         name="faxNumber"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>

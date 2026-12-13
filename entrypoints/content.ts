@@ -337,38 +337,65 @@ function notifyIfInvalidCharacters() {
   );
 }
 
+/**
+ * Free-text areas whose real limit is enforced server-side / on the printed
+ * PDF but not in the HTML. `rows` is the height that fits the limit.
+ */
+const textareaLimits: Record<
+  string,
+  { maxLength: number; rows: number; cols?: number }
+> = {
+  understandingDesc: { maxLength: 121, rows: 2 },
+  diagnosis: { maxLength: 56, rows: 1, cols: 64 },
+  treatmentPlanDetails: { maxLength: 91, rows: 1 },
+};
+
 function fixTextboxes() {
-  const understandingDesc = document.querySelector(
-    "textarea[name='dataElements(understandingDesc)']"
-  );
-  if (understandingDesc) {
-    understandingDesc.maxLength = 121;
-    understandingDesc.rows = 2;
-    understandingDesc.style.resize = "none";
+  // 1. Text inputs: the portal sets `size` independently of `maxlength`
+  //    (e.g. street is maxlength=30 but drawn 110 characters wide), so the box
+  //    suggests far more room than it accepts. Size each box to its limit.
+  document
+    .querySelectorAll<HTMLInputElement>(
+      'input[maxlength]:not([type]), input[type="text"][maxlength]'
+    )
+    .forEach((input) => {
+      const max = input.maxLength;
+      if (max <= 0) return;
+      const fitted = max + 2; // a little slack: Verdana capitals are wide
+      if (input.size > fitted) input.size = fitted;
+    });
+
+  // 2. Textareas: apply the known limits and show a live "n / max" counter.
+  for (const [name, { maxLength, rows, cols }] of Object.entries(
+    textareaLimits
+  )) {
+    const area = document.querySelector<HTMLTextAreaElement>(
+      `textarea[name="dataElements(${name})"]`
+    );
+    if (!area) continue;
+    area.maxLength = maxLength;
+    area.rows = rows;
+    if (cols) area.cols = cols;
+    area.style.resize = "none";
+    addCharacterCounter(area, maxLength);
   }
-  const occupation = document.querySelector(
-    "input[name='dataElements(occupation)']"
-  );
-  if (occupation) {
-    occupation.size = 20;
-  }
-  const diagnosis = document.querySelector(
-    "textarea[name='dataElements(diagnosis)']"
-  );
-  if (diagnosis) {
-    diagnosis.maxLength = 56;
-    diagnosis.cols = 64;
-    diagnosis.rows = 1;
-    diagnosis.style.resize = "none";
-  }
-  const treatmentPlan = document.querySelector(
-    "textarea[name='dataElements(treatmentPlanDetails)']"
-  );
-  if (treatmentPlan) {
-    treatmentPlan.maxLength = 91;
-    treatmentPlan.rows = 1;
-    treatmentPlan.style.resize = "none";
-  }
+}
+
+function addCharacterCounter(area: HTMLTextAreaElement, max: number) {
+  const counter = Object.assign(document.createElement("div"), {
+    className: "smalltext",
+  });
+  counter.style.textAlign = "right";
+  counter.style.width = `${area.offsetWidth || area.cols * 8}px`;
+  const update = () => {
+    const n = area.value.length;
+    counter.textContent = `${n} / ${max}`;
+    // Pre-filled (saved) text can already exceed a limit set after load.
+    counter.style.color = n > max ? "red" : n >= max - 10 ? "#b35c00" : "";
+  };
+  area.addEventListener("input", update);
+  area.insertAdjacentElement("afterend", counter);
+  update();
 }
 
 // --- Fix Create a new Form functionality in eProvider Reporting ---
@@ -377,7 +404,11 @@ function fixTextboxes() {
  * Stores a value in session storage when the user selects the "create" option.
  */
 async function storeTheCreateOrEditView() {
-  const profileSelect = document.querySelector('select[name="PROFILE_ACTION"]');
+  // The portal renamed PROFILE_ACTION to #userAction ("What would you like to
+  // do?"); keep the old selector in case an older page still uses it.
+  const profileSelect = document.querySelector<HTMLSelectElement>(
+    'select#userAction, select[name="PROFILE_ACTION"]'
+  );
 
   if (profileSelect) {
     profileSelect.addEventListener("change", async () => {

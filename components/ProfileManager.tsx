@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Provider, Location } from "@/assets/schemas";
-import { storageConfig } from "@/assets/config";
+import type { z } from "zod";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +13,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { FieldGroup, FieldTitle } from "./ui/field";
 import { Button, buttonVariants } from "./ui/button";
 import {
@@ -24,40 +23,44 @@ import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import ProfileSelector from "./ProfileSelector";
 
-interface ProfileManagerProps<T> {
+type Profile = Provider | Location;
+
+interface ProfileManagerProps<T extends Profile> {
+  /** Singular, lower-case noun used in labels and messages, e.g. "provider". */
+  profileType: T["type"];
+  schema: z.ZodType<T, T>;
+  /** Persisted list of saved profiles of this type. */
+  profilesStorage: WxtStorageItem<T[], Record<string, unknown>>;
+  /** Session-scoped name of the profile last selected in the side panel. */
+  lastProfileNameStorage: WxtStorageItem<
+    string | undefined,
+    Record<string, unknown>
+  >;
   initialProfiles: T[];
   initialSelectedProfileName?: string;
   children: React.ReactNode;
 }
 
-interface ProviderProfileManagerProps extends ProfileManagerProps<Provider> {
-  profileType: "provider";
-  schema: typeof ProviderSchema;
-}
-
-interface LocationProfileManagerProps extends ProfileManagerProps<Location> {
-  profileType: "location";
-  schema: typeof LocationSchema;
-}
-
-export default function ProfileManager(
-  props: LocationProfileManagerProps
-): React.ReactElement;
-export default function ProfileManager(
-  props: ProviderProfileManagerProps
-): React.ReactElement;
-export default function ProfileManager(
-  props: ProviderProfileManagerProps | LocationProfileManagerProps
-) {
-  const {
-    profileType,
-    initialProfiles,
-    initialSelectedProfileName,
-    schema,
-    children,
-  } = props;
-
-  const [profiles, setProfiles] = useState(initialProfiles);
+/**
+ * Generic CRUD UI for one kind of profile.
+ *
+ * Everything that differs between providers and locations is passed in
+ * (schema, storage items), so TypeScript only ever sees a single `T` here.
+ * The previous version took a `ProviderProps | LocationProps` union and then
+ * destructured it, which loses the link between `schema`, `initialProfiles`
+ * and the storage item, and caused the "Type 'provider' is not assignable to
+ * type 'location'" errors.
+ */
+export default function ProfileManager<T extends Profile>({
+  profileType,
+  schema,
+  profilesStorage,
+  lastProfileNameStorage,
+  initialProfiles,
+  initialSelectedProfileName,
+  children,
+}: ProfileManagerProps<T>) {
+  const [profiles, setProfiles] = useState<T[]>(initialProfiles);
   const [selectedProfileName, setSelectedProfileName] = useState<
     string | undefined
   >(() => {
@@ -74,18 +77,9 @@ export default function ProfileManager(
 
   const capitalizedProfileType = toCapitalize(profileType);
 
-  const profilesStorage =
-    profileType === "provider"
-      ? storageConfig.savedProviders
-      : storageConfig.savedLocations;
-  const lastProfileNameStorage =
-    profileType === "provider"
-      ? storageConfig.lastProviderName
-      : storageConfig.lastLocationName;
-
-  const form = useForm<(typeof profiles)[number]>({
+  const form = useForm<T>({
     resolver: zodResolver(schema),
-    defaultValues: profiles.find((p) => p.profileName === selectedProfileName),
+    defaultValues: findProfile(profiles, selectedProfileName),
   });
 
   const { handleSubmit, reset, formState } = form;
@@ -93,11 +87,11 @@ export default function ProfileManager(
   const handleProfileSelect = (newProfileName?: string) => {
     setSelectedProfileName(newProfileName);
     lastProfileNameStorage.setValue(newProfileName);
-    reset(profiles.find((p) => p.profileName === newProfileName));
+    reset(findProfile(profiles, newProfileName));
   };
 
   useEffect(() => {
-    const onStorageChange = (newProfiles: typeof initialProfiles) => {
+    const onStorageChange = (newProfiles: T[] | null) => {
       const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet);
 
@@ -158,7 +152,7 @@ export default function ProfileManager(
     }
   };
 
-  const onProfileSubmit = async (newProfile: Provider | Location) => {
+  const onProfileSubmit = async (newProfile: T) => {
     if (
       selectedProfileName !== newProfile.profileName &&
       profiles.find((p) => p.profileName === newProfile.profileName)
@@ -169,15 +163,11 @@ export default function ProfileManager(
       return;
     }
 
-    const updatedProfiles = selectedProfileName
-      ? profiles.filter((p) => p.profileName !== selectedProfileName)
-      : [...profiles];
-
-    if (newProfile.isDefault) {
-      updatedProfiles.forEach((p) => (p.isDefault = false));
-    }
-
-    updatedProfiles.push(newProfile);
+    // Build a new array of new objects: never mutate objects held in state.
+    const updatedProfiles = profiles
+      .filter((p) => p.profileName !== selectedProfileName)
+      .map((p) => (newProfile.isDefault ? { ...p, isDefault: false } : p))
+      .concat(newProfile);
 
     updatedProfiles.sort((a, b) =>
       a.profileName.localeCompare(b.profileName, undefined, {
@@ -277,4 +267,11 @@ export default function ProfileManager(
       </AlertDialog>
     </>
   );
+}
+
+function findProfile<T extends Profile>(profiles: T[], name?: string) {
+  if (!name) return undefined;
+  // `DefaultValues<T>` is a deep-partial of T; a full T always satisfies it.
+  return profiles.find((p) => p.profileName === name) as
+    DefaultValues<T> | undefined;
 }

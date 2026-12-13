@@ -62,6 +62,13 @@ async function fillFieldsFromStorage() {
           `standardDesignation_${activeProvider.designation}`,
       ],
       ["providerSignature", activeProvider?.providerName],
+      // FAF has no "Other" option in its designation list, only a free-text box.
+      [
+        "designationOther",
+        activeProvider.designation === "Other"
+          ? activeProvider.otherDesignation
+          : undefined,
+      ],
       [
         "designation",
         activeProvider.designation &&
