@@ -1,16 +1,9 @@
 import { useFormContext, useWatch, Controller } from "react-hook-form";
 import type { Location } from "@/shared/schemas";
 import { ProvinceData, StateData, CountryData } from "@/shared/types";
-import { Combobox } from "./ui/combobox";
+import RegionSelect from "./RegionSelect";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
 
 export default function LocationFields() {
   const { control, setValue } = useFormContext<Location>();
@@ -75,114 +68,28 @@ export default function LocationFields() {
           </Field>
         )}
       />
-      <Controller
+      <RegionSelect
         control={control}
         name="country"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-            <FieldLabel htmlFor={field.name} className="min-w-1/4">
-              Country
-            </FieldLabel>
-            <div className="w-full flex-col">
-              <Combobox
-                name={field.name}
-                options={[
-                  { value: "__none__", label: "(None)" },
-                  ...Object.entries(CountryData).map(([code, name]) => ({
-                    value: code,
-                    label: name,
-                  })),
-                ]}
-                value={field.value ?? "__none__"}
-                onChange={(value) => {
-                  field.onChange(value === "__none__" ? "" : value);
-                  setValue("province", "", { shouldValidate: true });
-                }}
-                placeholder="Select a country"
-                searchPlaceholder="Search countries..."
-                emptyText="No country found."
-                className="w-full justify-between text-base"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </div>
-          </Field>
-        )}
+        label="Country"
+        options={CountryData}
+        pinned={["CAN", "USA"]}
+        onChange={() => setValue("province", "", { shouldValidate: true })}
       />
       {watchCountry === "CAN" && (
-        <Controller
+        <RegionSelect
           control={control}
           name="province"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-              <FieldLabel htmlFor={field.name} className="min-w-1/4">
-                Province
-              </FieldLabel>
-              <div className="w-full flex-col">
-                <Select
-                  name={field.name}
-                  value={field.value ?? "__none__"}
-                  onValueChange={(value) => {
-                    field.onChange(value === "__none__" ? "" : value);
-                  }}
-                >
-                  <SelectTrigger
-                    id={field.name}
-                    aria-invalid={fieldState.invalid}
-                    className="w-full text-base"
-                  >
-                    <SelectValue placeholder="Select a province" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">&#8203;</SelectItem>
-                    {Object.entries(ProvinceData).map(([code, name]) => (
-                      <SelectItem key={code} value={code}>
-                        {name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </div>
-            </Field>
-          )}
+          label="Province"
+          options={ProvinceData}
         />
       )}
       {watchCountry === "USA" && (
-        <Controller
+        <RegionSelect
           control={control}
           name="province"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-              <FieldLabel htmlFor={field.name} className="min-w-1/4">
-                State
-              </FieldLabel>
-              <div className="w-full flex-col">
-                <Combobox
-                  name={field.name}
-                  options={[
-                    { value: "__none__", label: "(None)" },
-                    ...Object.entries(StateData).map(([code, name]) => ({
-                      value: code,
-                      label: name,
-                    })),
-                  ]}
-                  onChange={(value) => {
-                    field.onChange(value === "__none__" ? "" : value);
-                  }}
-                  value={field.value ?? "__none__"}
-                  placeholder="Select a state"
-                  searchPlaceholder="Search states..."
-                  emptyText="No state found."
-                  className="w-full justify-between text-base"
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </div>
-            </Field>
-          )}
+          label="State"
+          options={StateData}
         />
       )}
       <Controller

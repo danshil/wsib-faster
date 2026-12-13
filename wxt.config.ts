@@ -12,13 +12,6 @@ export default defineConfig({
     permissions: ["sidePanel", "storage", "tabs"],
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission),
   }),
-  react: {
-    vite: {
-      babel: {
-        plugins: ["babel-plugin-react-compiler"],
-      },
-    },
-  },
   vite: () => ({
     plugins: [tailwindcss()],
     resolve: {
