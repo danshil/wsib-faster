@@ -28,6 +28,8 @@ export default defineFeature({
   defaultEnabled: true,
   appliesTo: () => import.meta.env.DEV,
   run() {
-    autoFill("dataElements(workerSigned)", capitalizeName(), false);
+    autoFill("dataElements(workerSigned)", capitalizeName(), {
+      overwrite: false,
+    });
   },
 });

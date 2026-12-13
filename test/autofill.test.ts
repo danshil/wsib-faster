@@ -1,12 +1,15 @@
 /**
- * Provider/location auto-fill (entrypoints/storageFields.content.ts) and the
+ * Provider/location auto-fill (features/provider-location.ts) and the
  * profile schema's length limits, checked against the real portal fields.
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { storageConfig } from "@/shared/storage";
 import { MaxLength, type Location, type Provider } from "@/shared/schemas";
-import { fillFieldsFromStorage } from "@/features/provider-location";
+import {
+  fillFieldsFromStorage,
+  profileFieldValues,
+} from "@/features/provider-location";
 import { loadPage, parsePage, type PageName } from "./portal";
 
 // Fictional test profiles.
@@ -62,7 +65,7 @@ describe("Form 8, Health Professional page", () => {
     // The portal pre-fills the address registered with WSIB...
     expect(field("provStreet").value).toBe("100 EXAMPLE ST UNIT 1");
     await fillWith(provider);
-    // ...and the selected location profile wins (autoFill overwrites by default).
+    // ...and the selected location profile wins (it is filled with overwrite: true).
     expect(field("provStreet").value).toBe("1 Test Rd");
     expect(field("provCity").value).toBe("Ottawa");
   });
@@ -72,6 +75,27 @@ describe("Form 8, Health Professional page", () => {
     await fillWith(provider);
     await fillWith({ ...provider, invoiceNum: "987654321" });
     expect(field("invoiceNum").value).toBe("987654321");
+  });
+});
+
+describe("province fallback", () => {
+  const province = (l: Location) =>
+    Object.fromEntries(profileFieldValues(provider, l)).provProvince;
+
+  it("assumes Ontario for a Canadian address with no province", () => {
+    expect(province({ ...location, province: "" })).toBe("ON");
+  });
+
+  it("leaves the state empty for a US address with no state", () => {
+    expect(
+      province({ ...location, country: "USA", province: "" })
+    ).toBeUndefined();
+  });
+
+  it("keeps a saved state", () => {
+    expect(province({ ...location, country: "USA", province: "NY" })).toBe(
+      "NY"
+    );
   });
 });
 

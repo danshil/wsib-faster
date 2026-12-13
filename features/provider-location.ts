@@ -1,6 +1,54 @@
 import { defineFeature } from "./define";
 import { storageConfig } from "@/shared/storage";
 import autoFill from "@/utils/autoFill";
+import { dataElement } from "@/portal/fields";
+import type { Location, Provider } from "@/shared/schemas";
+
+/**
+ * The portal fields filled from a provider and location profile, as
+ * [`dataElements(...)` suffix, value]. Form 8 and FAF name the same
+ * fields differently, so both sets are listed; only those on the page are filled.
+ */
+export function profileFieldValues(
+  provider: Provider,
+  location: Location
+): [string, string | undefined][] {
+  // Only a Canadian address is assumed to be in Ontario when no province
+  // was saved; a US address without a state is left for the user to choose.
+  const province =
+    location.province || (location.country === "CAN" ? "ON" : undefined);
+  const designation = provider.designation;
+
+  return [
+    ["invoiceNum", provider.invoiceNum],
+    ["HSTRegistrationNumber", provider.hstNumber],
+    ["provStreet", location.streetAddress],
+    ["provCity", location.city],
+    ["provCountryCode", location.country],
+    ["provProvince", province],
+    ["provPostalCode", location.postalCode],
+    ["provPhoneNumber", location.phoneNumber],
+    ["provFaxNumber", location.faxNumber],
+    [
+      "standardDesignation",
+      designation && `standardDesignation_${designation}`,
+    ],
+    ["providerSignature", provider.providerName],
+    // FAF has no "Other" option in its designation list, only a free-text box.
+    [
+      "designationOther",
+      designation === "Other" ? provider.otherDesignation : undefined,
+    ],
+    ["designation", designation && `designation_${designation}`],
+    ["providerStreet", location.streetAddress],
+    ["providerCity", location.city],
+    ["providerCountryCode", location.country],
+    ["providerProvince", province],
+    ["providerPostalCode", location.postalCode],
+    ["providerPhone", location.phoneNumber],
+    ["providerFax", location.faxNumber],
+  ];
+}
 
 export async function fillFieldsFromStorage() {
   try {
@@ -28,47 +76,14 @@ export async function fillFieldsFromStorage() {
       return;
     }
 
-    const fieldSpecs: [string, string | undefined, boolean?][] = [
-      ["invoiceNum", activeProvider?.invoiceNum],
-      ["HSTRegistrationNumber", activeProvider?.hstNumber],
-      ["provStreet", activeLocation?.streetAddress],
-      ["provCity", activeLocation?.city],
-      ["provCountryCode", activeLocation?.country],
-      ["provProvince", activeLocation?.province || "ON"],
-      ["provPostalCode", activeLocation?.postalCode],
-      ["provPhoneNumber", activeLocation?.phoneNumber],
-      ["provFaxNumber", activeLocation?.faxNumber],
-      [
-        "standardDesignation",
-        activeProvider.designation &&
-          `standardDesignation_${activeProvider.designation}`,
-      ],
-      ["providerSignature", activeProvider?.providerName],
-      // FAF has no "Other" option in its designation list, only a free-text box.
-      [
-        "designationOther",
-        activeProvider.designation === "Other"
-          ? activeProvider.otherDesignation
-          : undefined,
-      ],
-      [
-        "designation",
-        activeProvider.designation &&
-          `designation_${activeProvider.designation}`,
-      ],
-      ["providerStreet", activeLocation?.streetAddress],
-      ["providerCity", activeLocation?.city],
-      ["providerCountryCode", activeLocation?.country],
-      ["providerProvince", activeLocation?.province || "ON"],
-      ["providerPostalCode", activeLocation?.postalCode],
-      ["providerPhone", activeLocation?.phoneNumber],
-      ["providerFax", activeLocation?.faxNumber],
-    ];
-
-    fieldSpecs.forEach(([suffix, value, overwrite]) => {
-      if (!value) return;
-      autoFill(`dataElements(${suffix})`, value, overwrite);
-    });
+    // The chosen profile replaces whatever is in the form, including the
+    // address the portal pre-fills from WSIB's records.
+    for (const [suffix, value] of profileFieldValues(
+      activeProvider,
+      activeLocation
+    )) {
+      if (value) autoFill(dataElement(suffix), value, { overwrite: true });
+    }
   } catch (error) {
     console.log("Error loading and filling profiles:", error);
   }

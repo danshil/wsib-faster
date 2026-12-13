@@ -8,6 +8,8 @@ export default defineFeature({
     "Auto-fill sensible default values for claim number, form type, country and province",
   defaultEnabled: true,
   run() {
-    defaultFieldValues.forEach(([name, value]) => autoFill(name, value, false));
+    defaultFieldValues.forEach(([name, value]) =>
+      autoFill(name, value, { overwrite: false })
+    );
   },
 });
