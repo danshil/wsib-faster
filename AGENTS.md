@@ -18,6 +18,12 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - Before committing, run `npm run check` (format check, lint, types) and
   `npm test`. A pre-commit hook does this once `npm install` has run.
 
+- **Two TypeScript packages, on purpose.** `@typescript/native` is
+  TypeScript 7 and provides `tsc`. `typescript` is an alias for
+  `@typescript/typescript6`, the TypeScript 6 API that typescript-eslint
+  still needs (TypeScript 7 has no JavaScript API before 7.1). Don't merge
+  them; drop the alias once typescript-eslint supports TypeScript 7.
+
 ## Layout
 
 | Path                      | What it is                                                                                                             |
