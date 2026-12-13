@@ -7,14 +7,14 @@
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
-    "check": "npm run prettier && npm run lint && npm run type-check",
+    "check": "prettier --check . && eslint && tsc --noEmit",
     "zip": "wxt zip",
-    "prettier": "prettier --write .",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "prepare": "wxt prepare",
+    "prepare": "wxt prepare && (git config core.hooksPath .githooks || true)",
     "test": "vitest",
-    "update-deps": "npm update"
+    "update-deps": "npm update",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
