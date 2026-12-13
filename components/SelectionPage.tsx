@@ -1,12 +1,13 @@
+import ErrorFallback from "@/components/ErrorFallback";
 import { useState, useEffect } from "react";
-import { LoadState } from "@/assets/types";
+import { LoadState } from "@/shared/types";
 import {
   type Provider,
   type Location,
   ProviderSchema,
   LocationSchema,
-} from "@/assets/schemas";
-import { storageConfig } from "@/assets/config";
+} from "@/shared/schemas";
+import { storageConfig } from "@/shared/storage";
 import { Loader, Settings } from "lucide-react";
 import { Alert, AlertTitle } from "./ui/alert";
 import { ModeToggle } from "./ui/mode-toggle";

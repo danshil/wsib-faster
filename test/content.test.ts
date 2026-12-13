@@ -1,23 +1,24 @@
 /**
- * Behaviour tests for entrypoints/content.ts, run against the anonymized
+ * Behaviour tests for the content-script features, run against the anonymized
  * portal pages in test/fixtures/portal.
  */
+import { storage } from "wxt/utils/storage";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { adjustDateField } from "@/features/date-shortcuts";
+import { changeCountrySelections } from "@/features/country-order";
+import { clickDiscussedRTWRadioButtons } from "@/features/discussed-rtw";
+import { clickRadioButton } from "@/features/functional-abilities";
+import { doubleNavigation } from "@/features/double-navigation";
+import { fixBackButton } from "@/features/back-button";
+import { fixTextboxes } from "@/features/textboxes";
+import { notifyIfInvalidCharacters } from "@/features/invalid-characters";
 import {
-  adjustDateField,
-  changeCountrySelections,
-  clickDiscussedRTWRadioButtons,
-  clickRadioButton,
-  doubleNavigation,
-  fixBackButton,
-  fixTextboxes,
-  notifyIfInvalidCharacters,
   selectTheCreateButton,
-  selectUserAction,
   storeTheCreateOrEditView,
-} from "@/entrypoints/content";
-import { radioButtonFields } from "@/assets/config";
+} from "@/features/create-form";
+import { selectUserAction } from "@/features/select-action";
+import { functionalAbilities } from "@/portal/fields";
 import { loadPage } from "./portal";
 
 const $ = <T extends Element = HTMLElement>(sel: string) =>
@@ -143,8 +144,8 @@ describe("changeCountrySelections", () => {
 describe("functional abilities (Form 8, Treatment and RTW)", () => {
   it("ticks 'Able to' when neither box is ticked", () => {
     loadPage("form8TreatmentAndRtw");
-    radioButtonFields.forEach(clickRadioButton);
-    for (const s of radioButtonFields) {
+    functionalAbilities.forEach(clickRadioButton);
+    for (const s of functionalAbilities) {
       expect(field(`ability${s}AbleTo`).checked, s).toBe(true);
       expect(field(`ability${s}UnableTo`).checked, s).toBe(false);
     }

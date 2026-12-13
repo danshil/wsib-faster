@@ -1,24 +1,6 @@
-import { storageConfig } from "@/assets/config";
-
-export default defineContentScript({
-  matches: ["https://*.telushealth.com/*"],
-  allFrames: true,
-  async main() {
-    const settings = await storageConfig.settings.getValue();
-    if (settings.fillProviderLocation) {
-      if (
-        document.querySelector(`[name="dataElements(invoiceNum)"`) ||
-        document.querySelector(`[name="dataElements(providerSignature)"`)
-      ) {
-        fillFieldsFromStorage();
-        storageConfig.lastProviderName.watch(fillFieldsFromStorage);
-        storageConfig.lastLocationName.watch(fillFieldsFromStorage);
-        storageConfig.savedProviders.watch(fillFieldsFromStorage);
-        storageConfig.savedLocations.watch(fillFieldsFromStorage);
-      }
-    }
-  },
-});
+import { defineFeature } from "./define";
+import { storageConfig } from "@/shared/storage";
+import autoFill from "@/utils/autoFill";
 
 export async function fillFieldsFromStorage() {
   try {
@@ -91,3 +73,23 @@ export async function fillFieldsFromStorage() {
     console.log("Error loading and filling profiles:", error);
   }
 }
+
+export default defineFeature({
+  id: "fillProviderLocation",
+  label: "Auto-fill provider and location details from your saved profiles",
+  defaultEnabled: true,
+  run() {
+    if (
+      !document.querySelector(`[name="dataElements(invoiceNum)"]`) &&
+      !document.querySelector(`[name="dataElements(providerSignature)"]`)
+    ) {
+      return;
+    }
+    fillFieldsFromStorage();
+    // Re-fill when another profile is chosen in the side panel.
+    storageConfig.lastProviderName.watch(fillFieldsFromStorage);
+    storageConfig.lastLocationName.watch(fillFieldsFromStorage);
+    storageConfig.savedProviders.watch(fillFieldsFromStorage);
+    storageConfig.savedLocations.watch(fillFieldsFromStorage);
+  },
+});

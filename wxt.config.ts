@@ -5,6 +5,8 @@ import path from "path";
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
+  // Every import is written out, so files read the same to people, editors and tools.
+  imports: false,
   manifest: () => ({
     name: "WSIB Faster",
     permissions: ["sidePanel", "storage", "tabs", "downloads"],

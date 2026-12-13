@@ -1,4 +1,5 @@
-"use client";
+import ErrorFallback from "@/components/ErrorFallback";
+import Features from "@/components/Features";
 
 import React from "react";
 import ReactDOM from "react-dom/client";

@@ -1,7 +1,9 @@
+import type { WxtStorageItem } from "wxt/utils/storage";
+import toCapitalize from "@/utils/toCapitalize";
 import React, { useState, useEffect } from "react";
 import { useForm, FormProvider, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Provider, Location } from "@/assets/schemas";
+import type { Provider, Location } from "@/shared/schemas";
 import type { z } from "zod";
 import {
   AlertDialog,

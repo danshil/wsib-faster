@@ -1,7 +1,8 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Switch, SwitchLabel } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
-import { featureList, storageConfig } from "@/assets/config";
+import { featuresForDisplay, isEnabled } from "@/features";
+import { storageConfig } from "@/shared/storage";
 
 export default function Features() {
   const [settings, setSettings] = useState<Record<string, boolean>>({});
@@ -27,12 +28,12 @@ export default function Features() {
         </p>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {featureList.map((feature) => (
+        {featuresForDisplay.map((feature) => (
           <SelectionField
             key={feature.id}
             id={feature.id}
             featureText={feature.label}
-            checked={settings[feature.id] ?? true}
+            checked={isEnabled(settings, feature)}
             onCheckedChange={(enabled) => toggleFeature(feature.id, enabled)}
           />
         ))}

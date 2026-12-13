@@ -1,0 +1,91 @@
+/**
+ * Everything the extension knows about the portal's markup, in one place.
+ *
+ * The eProvider Reporting forms live in an iframe on hsmportal.telushealth.com
+ * and name their inputs `dataElements(<name>)`. If the portal renames a field,
+ * update it here; test/selectors.test.ts checks these against saved pages.
+ */
+
+/** `name` attribute of a form field: `dataElements(<suffix>)`. */
+export const dataElement = (suffix: string) => `dataElements(${suffix})`;
+
+/** CSS selector for a form field by its `dataElements(...)` suffix. */
+export const byDataElement = (suffix: string) =>
+  `[name="${dataElement(suffix)}"]`;
+
+/** Values filled in when a field is empty: [field name, value]. */
+export const defaultFieldValues: [string, string][] = [
+  ["claimNumber", "NOCLAIM"],
+  ["formType", "Form8"],
+  [dataElement("countryCode"), "CAN"],
+  [dataElement("province"), "ON"],
+  [dataElement("workerCountryCode"), "CAN"],
+  [dataElement("workerProvince"), "ON"],
+  [dataElement("employerCountryCode"), "CAN"],
+  [dataElement("employerProvince"), "ON"],
+  [dataElement("followupAppointment"), "followupAppointment_AsNeeded"],
+];
+
+/** `id`s of the country `<select>`s (Canada and USA are moved to the top). */
+export const countrySelectIds = [
+  "countrySelectId",
+  "workerCountrySelectId",
+  "employerCountrySelectId",
+  "providerCountrySelectId",
+];
+
+/**
+ * Form 8 "Worker Functional Abilities". Each has two checkboxes:
+ * `dataElements(ability<Name>AbleTo)` and `dataElements(ability<Name>UnableTo)`.
+ */
+export const functionalAbilities = [
+  "BendTwist",
+  "Climb",
+  "Kneel",
+  "Lift",
+  "OperateHeavyEquipment",
+  "OperateMotorVehicle",
+  "PushPull",
+  "Sit",
+  "Stand",
+  "UsePublicTransportation",
+  "UseUpperExtremities",
+  "Walk",
+];
+
+/** `id`s of date inputs (MM/DD/YYYY). */
+export const dateFieldIds = [
+  "dateOfBirth",
+  "accidentDT",
+  "serviceDate",
+  "RTWResumeDutiesStartDate",
+  "RTWModifiedDutiesStartDate",
+  "nextAppointmentDT",
+  "refAppointmentDate",
+  "assessmentDate",
+  "dateOfAccident",
+];
+
+/** Date fields that look forward, so get TOMORROW instead of YESTERDAY. */
+export const futureDateFieldIds = [
+  "RTWResumeDutiesStartDate",
+  "RTWModifiedDutiesStartDate",
+  "nextAppointmentDT",
+  "refAppointmentDate",
+];
+
+/** Date fields that only get a placeholder, no shortcut buttons. */
+export const placeholderOnlyDateFieldIds = ["dateOfBirth"];
+
+/**
+ * Free-text areas whose real limit is enforced server-side / on the printed
+ * PDF but not in the HTML. `rows` is the height that fits the limit.
+ */
+export const textareaLimits: Record<
+  string,
+  { maxLength: number; rows: number; cols?: number }
+> = {
+  understandingDesc: { maxLength: 121, rows: 2 },
+  diagnosis: { maxLength: 56, rows: 1, cols: 64 },
+  treatmentPlanDetails: { maxLength: 91, rows: 1 },
+};

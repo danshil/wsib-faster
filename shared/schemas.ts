@@ -8,7 +8,7 @@ import {
   SubnationalRegion,
   type SubnationalRegionKey,
   StateData,
-} from "./types";
+} from "@/shared/types";
 
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;

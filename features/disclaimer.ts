@@ -1,35 +1,11 @@
-import { storageConfig } from "@/assets/config";
+import { storage } from "wxt/utils/storage";
+import { MatchPattern } from "wxt/utils/match-patterns";
+import { defineFeature } from "./define";
 
-export default defineContentScript({
-  matches: ["https://providerportal.telushealth.com/*"],
-  allFrames: true,
-  async main(ctx) {
-    const settings = await storageConfig.settings.getValue();
+const disclaimerUrlPattern = new MatchPattern(
+  "*://*.telushealth.com/disclaimer*"
+);
 
-    if (settings.autoClickDisclaimer) {
-      console.log(import.meta.env.DEV && "💊 disclaimer.content.ts loaded");
-
-      const disclaimerUrlPattern = new MatchPattern(
-        "*://*.telushealth.com/disclaimer*"
-      );
-
-      if (disclaimerUrlPattern.includes(location.href)) {
-        findAndClickDisclaimerButton();
-      } else {
-        ctx.addEventListener(window, "wxt:locationchange", ({ newUrl }) => {
-          if (disclaimerUrlPattern.includes(newUrl.href)) {
-            findAndClickDisclaimerButton();
-          }
-        });
-      }
-    }
-  },
-});
-
-/**
- * Finds and clicks the disclaimer button. It tries to find the button immediately,
- * and if not found, sets up a MutationObserver to wait for it to appear.
- */
 export async function findAndClickDisclaimerButton() {
   const rootElement = document.getElementById("root") || document.body;
   if (!rootElement) return;
@@ -88,3 +64,23 @@ export async function findAndClickDisclaimerButton() {
 
   setTimeout(cleanup, 1000);
 }
+
+export default defineFeature({
+  id: "autoClickDisclaimer",
+  label: "Auto-click the disclaimer if you've accepted the same text before",
+  defaultEnabled: true,
+  appliesTo: (location) =>
+    location.hostname === "providerportal.telushealth.com",
+  run({ ctx }) {
+    if (disclaimerUrlPattern.includes(location.href)) {
+      findAndClickDisclaimerButton();
+    } else {
+      // The outer portal is a single-page app: watch for client-side navigation.
+      ctx?.addEventListener(window, "wxt:locationchange", ({ newUrl }) => {
+        if (disclaimerUrlPattern.includes(newUrl.href)) {
+          findAndClickDisclaimerButton();
+        }
+      });
+    }
+  },
+});

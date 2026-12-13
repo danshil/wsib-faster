@@ -7,12 +7,12 @@
  */
 import { describe, it, expect } from "vitest";
 import {
-  countrySelectionFields,
-  dateFields,
-  radioButtonFields,
-  sensibleDefaultFieldValues,
-} from "@/assets/config";
-import { DesignationOptions } from "@/assets/types";
+  countrySelectIds,
+  dateFieldIds,
+  defaultFieldValues,
+  functionalAbilities,
+} from "@/portal/fields";
+import { DesignationOptions } from "@/shared/types";
 import { parseAllPages, parsePage, type PageName } from "./portal";
 
 const all = parseAllPages();
@@ -24,13 +24,13 @@ function pagesMatching(selector: string): PageName[] {
 }
 
 describe("date shortcut fields", () => {
-  it.each(dateFields)("#%s exists on some page", (id) => {
+  it.each(dateFieldIds)("#%s exists on some page", (id) => {
     expect(pagesMatching(`input#${id}`)).not.toEqual([]);
   });
 });
 
 describe("country selects (Canada/USA moved to top)", () => {
-  it.each(countrySelectionFields)(
+  it.each(countrySelectIds)(
     "select#%s exists and has CAN and USA options",
     (id) => {
       const found = pagesMatching(`select#${id}`);
@@ -46,7 +46,7 @@ describe("country selects (Canada/USA moved to top)", () => {
 
 describe("functional-ability checkboxes (Form 8, Treatment and RTW)", () => {
   const doc = parsePage("form8TreatmentAndRtw");
-  it.each(radioButtonFields)("ability%s has Able/Unable checkboxes", (s) => {
+  it.each(functionalAbilities)("ability%s has Able/Unable checkboxes", (s) => {
     for (const suffix of ["AbleTo", "UnableTo"]) {
       expect(
         doc.querySelector(
@@ -68,7 +68,7 @@ describe("functional-ability checkboxes (Form 8, Treatment and RTW)", () => {
 });
 
 describe("sensible default values", () => {
-  it.each(sensibleDefaultFieldValues)(
+  it.each(defaultFieldValues)(
     "[name=%s] exists and accepts %s",
     (name, value) => {
       const found = pagesMatching(`[name="${name}"]`);

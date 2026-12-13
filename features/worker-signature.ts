@@ -1,20 +1,8 @@
-import "typed-query-selector";
-import { storageConfig } from "@/assets/config";
+import { defineFeature } from "./define";
+import autoFill from "@/utils/autoFill";
+import toCapitalize from "@/utils/toCapitalize";
 
-export default defineContentScript({
-  matches: ["https://*.telushealth.com/*"],
-  allFrames: true,
-  include: import.meta.env.DEV ? ["chrome", "firefox", "safari"] : [],
-  async main() {
-    const settings = await storageConfig.settings.getValue();
-
-    if (settings.autoSign) {
-      autoFill("dataElements(workerSigned)", capitalizeName(), false);
-    }
-  },
-});
-
-function capitalizeName() {
+export function capitalizeName() {
   const lastName = document
     .querySelector(
       "#body > div:nth-child(5) > table > tbody > tr > td:nth-child(2) > table > tbody > tr:nth-child(2) > td:nth-child(6)"
@@ -32,3 +20,14 @@ function capitalizeName() {
   }
   return "";
 }
+
+export default defineFeature({
+  id: "autoSign",
+  label: "Auto-fill the worker's signature from the worker's name",
+  // Development builds only, as before (see entrypoints/signature.content.ts history).
+  defaultEnabled: true,
+  appliesTo: () => import.meta.env.DEV,
+  run() {
+    autoFill("dataElements(workerSigned)", capitalizeName(), false);
+  },
+});

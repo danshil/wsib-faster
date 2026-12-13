@@ -1,3 +1,4 @@
+import errorCheck from "@/utils/errorCheck";
 import { ServerCrash } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 

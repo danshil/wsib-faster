@@ -1,3 +1,6 @@
+import { defineBackground } from "wxt/utils/define-background";
+import { MatchPattern } from "wxt/utils/match-patterns";
+import { browser } from "wxt/browser";
 import { setTelusSidePanel, focusTabAndEnableSidePanel } from "./scripts";
 import { URL } from "./config";
 

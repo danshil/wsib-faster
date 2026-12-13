@@ -1,3 +1,6 @@
+import { storage } from "wxt/utils/storage";
+import { browser, type Browser } from "wxt/browser";
+import toCapitalize from "@/utils/toCapitalize";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {

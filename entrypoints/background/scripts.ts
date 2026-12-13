@@ -1,3 +1,5 @@
+import { browser, type Browser } from "wxt/browser";
+
 export async function setTelusSidePanel(tabId: number, enabled: boolean) {
   try {
     await browser.sidePanel.setOptions({

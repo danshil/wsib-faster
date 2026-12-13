@@ -4,9 +4,9 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { storageConfig } from "@/assets/config";
-import { MaxLength, type Location, type Provider } from "@/assets/schemas";
-import { fillFieldsFromStorage } from "@/entrypoints/storageFields.content";
+import { storageConfig } from "@/shared/storage";
+import { MaxLength, type Location, type Provider } from "@/shared/schemas";
+import { fillFieldsFromStorage } from "@/features/provider-location";
 import { loadPage, parsePage, type PageName } from "./portal";
 
 // Fictional test profiles.

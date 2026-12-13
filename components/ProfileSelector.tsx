@@ -1,3 +1,4 @@
+import toCapitalize from "@/utils/toCapitalize";
 import { Controller } from "react-hook-form";
 import { Input } from "./ui/input";
 import {
