@@ -266,9 +266,13 @@ describe("notifyIfInvalidCharacters", () => {
     occupation.dispatchEvent(new Event("input"));
     expect(occupation.validationMessage).toMatch(/not allowed/);
 
+    expect(occupation.style.backgroundColor).toBe("pink");
+
     occupation.value = "Nurse and PSW";
     occupation.dispatchEvent(new Event("input"));
     expect(occupation.validationMessage).toBe("");
+    // The highlight is removed, not replaced with white.
+    expect(occupation.style.backgroundColor).toBe("");
   });
 });
 

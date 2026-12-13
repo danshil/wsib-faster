@@ -12,7 +12,9 @@ export function notifyIfInvalidCharacters() {
         area.style.backgroundColor = "pink";
       } else {
         area.setCustomValidity("");
-        area.style.backgroundColor = "white";
+        // Clear only our highlight, so the portal's own styles (such as the
+        // grey of disabled fields) show again.
+        area.style.backgroundColor = "";
       }
       area.reportValidity();
     })

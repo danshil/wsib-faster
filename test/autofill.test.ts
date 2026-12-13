@@ -5,7 +5,12 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { storageConfig } from "@/shared/storage";
-import { MaxLength, type Location, type Provider } from "@/shared/schemas";
+import {
+  MaxLength,
+  ProviderSchema,
+  type Location,
+  type Provider,
+} from "@/shared/schemas";
 import {
   fillFieldsFromStorage,
   profileFieldValues,
@@ -133,9 +138,27 @@ describe("FAF, Health Professional page", () => {
   });
 });
 
+describe("invoice number", () => {
+  const valid = (invoiceNum: string) =>
+    ProviderSchema.safeParse({ ...provider, invoiceNum }).success;
+
+  it("accepts up to 11 letters or numbers, or nothing", () => {
+    expect(valid("")).toBe(true);
+    expect(valid("123456789")).toBe(true);
+    expect(valid("INV12345678")).toBe(true);
+  });
+
+  it("rejects more than 11 characters or other symbols", () => {
+    expect(valid("INV123456789")).toBe(false);
+    expect(valid("INV-0001")).toBe(false);
+  });
+});
+
 describe("profile schema limits match the portal's maxlength", () => {
   // schema limit -> every portal field it is written into
   const targets: [keyof typeof MaxLength, PageName, string][] = [
+    ["invoiceNum", "form8HealthProfessional", "invoiceNum"],
+    ["invoiceNum", "fafHealthProfessional", "invoiceNum"],
     ["providerName", "form8TreatmentAndRtw", "providerSignature"],
     ["providerName", "fafHealthProfessional", "providerSignature"],
     ["otherDesignation", "fafHealthProfessional", "designationOther"],

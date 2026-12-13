@@ -25,6 +25,9 @@ export const MaxLength = {
   city: 20,
   postalCode: 11,
   phone: 15,
+  // WSIB's guide: "Your own invoice number (maximum 11 characters alpha or
+  // numeric)". The portal's box allows 15, so 11 always fits.
+  invoiceNum: 11,
 } as const;
 
 const tooLong = (n: number) => ({
@@ -60,11 +63,9 @@ export const ProviderSchema = z.object({
   invoiceNum: z
     .string()
     .trim()
-    .regex(/^\d{9}$/, {
-      message:
-        "Invoice must be nine digits and can only contain numbers, e.g. 123456789",
-    })
-    .or(z.literal("")),
+    .regex(/^[A-Za-z0-9]{0,11}$/, {
+      message: `Your own invoice number: up to ${MaxLength.invoiceNum} letters or numbers`,
+    }),
   hstNumber: z
     .string()
     .trim()

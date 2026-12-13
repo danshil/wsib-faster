@@ -1,5 +1,5 @@
 import { useFormContext, useWatch, Controller } from "react-hook-form";
-import type { Provider } from "@/shared/schemas";
+import { MaxLength, type Provider } from "@/shared/schemas";
 import { DesignationOptions } from "@/shared/types";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
@@ -112,8 +112,8 @@ export default function ProviderFields() {
                 id={field.name}
                 aria-invalid={fieldState.invalid}
                 type="text"
-                inputMode="numeric"
-                placeholder="e.g., 123456789"
+                maxLength={MaxLength.invoiceNum}
+                placeholder="Your own reference, e.g. INV0001"
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </div>{" "}

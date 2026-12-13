@@ -179,21 +179,18 @@ Follow-up: decisions and what was done.
 | Profile values overwrite portal pre-fills        | Intended. `autoFill` now requires `{ overwrite }` at every call so this is explicit.                                                                                                                                                                               |
 | USA location without a state                     | Fixed: only Canadian addresses fall back to "ON".                                                                                                                                                                                                                  |
 | Date buttons                                     | Fixed (own commit): fire `change` too, use `button_hover`, cover FAF `discussionDT` ("will be discussed on", so TODAY/TOMORROW).                                                                                                                                   |
-| `notifyIfInvalidCharacters`                      | Not changed yet: waiting for a decision.                                                                                                                                                                                                                           |
+| `notifyIfInvalidCharacters`                      | Fixed: it clears its pink highlight instead of painting fields white, so disabled fields look disabled again. The per-keystroke warning stays, by choice.                                                                                                          |
 | `doubleNavigation` duplicates ids                | By design: both copies must behave the same for the portal's scripts.                                                                                                                                                                                              |
 | Import/export semantics                          | Fixed: import adds profiles and replaces same-named ones, validates each with Zod, reads old backup formats, and merges settings. Exports contain only what was chosen. (WXT's `restoreSnapshot` replaces whole keys, so the merge is done in `shared/backup.ts`.) |
 | `.env` was not git-ignored                       | Fixed: `.env` and `.env.*` are ignored; the unused `defaultProfiles.ts` is deleted.                                                                                                                                                                                |
 | Stale agent docs                                 | Replaced by one `AGENTS.md`; the others point to it.                                                                                                                                                                                                               |
-| Small things                                     | `"use client"` and class typos removed. The invoice regex is waiting for a decision (see below).                                                                                                                                                                   |
+| Small things                                     | `"use client"` and class typos removed. The invoice rule is fixed (see below).                                                                                                                                                                                     |
 
-**Invoice number.** WSIB's provider payment request guide describes "Your
-Own Invoice No." as the provider's own reference number for reconciling
-payments, with no fixed length; the nine-digit number is the WSIB Provider ID
-(billing number). The portal accepts up to 15 characters. Requiring exactly
-nine digits may be mixing the two up; the rule is unchanged until you decide.
-Sources: [provider payment request guide](https://www.wsib.ca/sites/default/files/2024-09/3947a_202407_providerpaymentrequest_web.pdf),
-[billing instructions](https://www.wsib.ca/sites/default/files/2019-03/billinginstructions_1.pdf),
-[TELUS Health: WSIB provider IDs](https://go.telushealth.com/hubfs/wsib/WSIB_Provider_IDs.pdf).
+**Invoice number (resolved).** "Your Own Invoice No." is the provider's own
+reference, separate from the nine-digit WSIB Provider ID (billing number).
+WSIB's form guide allows up to 11 letters or numbers; the portal's box has
+`maxlength="15"`. The profile now accepts up to 11 letters or numbers, which
+fits both.
 
 ## 6. Field lengths (the unfinished "fix textboxes" feature)
 

@@ -74,7 +74,7 @@ describe("readBackup", () => {
       snapshot: {
         savedProviders: [
           provider("Good"),
-          provider("Bad", { invoiceNum: "x" }),
+          provider("Bad", { invoiceNum: "x-1" }),
         ],
       },
     });
