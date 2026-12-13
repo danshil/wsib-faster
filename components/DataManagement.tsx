@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
+import { useFileDrop } from "@/hooks/useFileDrop";
 
 type Pending = {
   read: ReadBackup;
@@ -39,6 +40,17 @@ type Pending = {
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+function describeMerge(
+  { added, replaced }: { added: number; replaced: number },
+  noun: string
+) {
+  const parts = [
+    added && plural(added, `new ${noun}`),
+    replaced && `${replaced} ${noun}${replaced === 1 ? "" : "s"} replaced`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" and ") : `no ${noun}s`;
 }
 
 /** Saves a file with a plain download link: no extra permission needed. */
@@ -65,8 +77,8 @@ async function planImport(read: ReadBackup): Promise<Pending> {
   const l = read.locations && mergeByName(locations, read.locations);
 
   const parts = [
-    p && `${plural(p.added, "new provider")} (${p.replaced} replaced)`,
-    l && `${plural(l.added, "new location")} (${l.replaced} replaced)`,
+    p && describeMerge(p, "provider"),
+    l && describeMerge(l, "location"),
     read.settings && "feature settings",
   ].filter(Boolean);
 
@@ -126,12 +138,11 @@ export default function DataManagement() {
     }
   }
 
-  const handleImportData = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  async function importFile(file: File) {
     try {
-      const file = event.target.files?.[0];
-      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        throw new Error("Choose a .json backup file from WSIB Faster.");
+      }
       const plan = await planImport(readBackup(JSON.parse(await file.text())));
       // Ask first only when the import would replace something.
       if (plan.replaced > 0) setPending(plan);
@@ -145,10 +156,18 @@ export default function DataManagement() {
             ? error.message
             : "Failed to import data"
       );
-    } finally {
-      // Reset the file input so the same file can be chosen again.
-      event.target.value = "";
     }
+  }
+
+  const isDragging = useFileDrop(importFile);
+
+  const handleImportData = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) await importFile(file);
+    // Reset the file input so the same file can be chosen again.
+    event.target.value = "";
   };
 
   const handleClearAllData = async () => {
@@ -206,8 +225,9 @@ export default function DataManagement() {
             Import Profiles
           </h3>
           <p className="mb-3 text-lg/7 has-[em]:text-center">
-            Add profiles from a backup file. A profile with the same name as one
-            you already have replaces it; your other profiles are kept.
+            Add profiles from a backup file: choose it, or drop it anywhere on
+            this page. A profile with the same name as one you already have
+            replaces it; your other profiles are kept.
           </p>
         </CardHeader>
         <CardContent className="mb-5">
@@ -243,6 +263,21 @@ export default function DataManagement() {
       </CardContent>
 
       <Toaster position="top-center" />
+
+      {isDragging && (
+        <div
+          aria-live="polite"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-(--brand-purple)/95 p-8 backdrop-blur-sm"
+        >
+          <div className="flex flex-col items-center gap-3 rounded-lg border-4 border-dashed border-(--brand-wsib-green) px-16 py-12 text-center text-white">
+            <Upload className="size-12" />
+            <p className="text-2xl font-semibold">Drop to import</p>
+            <p className="text-lg">
+              Profiles with the same name are replaced; others are kept.
+            </p>
+          </div>
+        </div>
+      )}
 
       <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <AlertDialogContent className="select-none">

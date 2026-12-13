@@ -27,6 +27,7 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 | `portal/fields.ts`        | Names and ids of portal form fields. When TELUS renames a field, change it here.                                       |
 | `shared/`                 | Zod schemas, storage items (`shared/storage.ts`), backup import/export logic.                                          |
 | `components/`             | React UI for the side panel and options page (shadcn/ui on Radix, Tailwind).                                           |
+| `hooks/`                  | React hooks shared by the UI (e.g. `useFileDrop`).                                                                     |
 | `entrypoints/background/` | Opens the side panel on portal tabs.                                                                                   |
 | `test/`                   | Vitest tests, mostly run against the captured portal pages.                                                            |
 
