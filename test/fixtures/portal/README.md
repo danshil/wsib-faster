@@ -52,6 +52,6 @@ the content scripts do their work, not the surrounding portal shell.
 
 The portal's own country list and its Canadian and US province/state lists
 (from the `provincesList` script and the country `<select>` on the form
-pages). Public reference data, no personal information. The tests use it to
+pages; Form 8 and FAF use the same lists and the same script). Public reference data, no personal information. The tests use it to
 check that the side panel offers the portal's codes, and to stand in for the
 portal's `triggerProvinceChange` script, which the saved pages do not run.

@@ -69,6 +69,18 @@ describe("province is set after the portal refills the list", () => {
     expect(value("province")).toBe("ON");
   });
 
+  it("new FAF: worker and employer default to Canada and Ontario", async () => {
+    loadPage("fafWorkerDetails");
+    addPortalProvinceScript();
+    countrySelectIds.forEach(changeCountrySelections);
+    await defaultValues.run({});
+
+    for (const who of ["worker", "employer"]) {
+      expect(value(`${who}CountryCode`), who).toBe("CAN");
+      expect(value(`${who}Province`), who).toBe("ON");
+    }
+  });
+
   it("a US location fills its state after the country", async () => {
     const provider: Provider = {
       type: "provider",
