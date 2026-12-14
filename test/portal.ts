@@ -69,3 +69,52 @@ export function parseAllPages(): Record<PageName, Document> {
     (Object.keys(pages) as PageName[]).map((n) => [n, parsePage(n)])
   ) as Record<PageName, Document>;
 }
+
+/** The portal's own country and province/state lists (public reference data). */
+export const regions = JSON.parse(
+  readFileSync(join(FIXTURE_DIR, "regions.json"), "utf8")
+) as {
+  countries: [code: string, name: string][];
+  provinces: Record<string, [code: string, name: string][]>;
+};
+
+/** Country select → the province select it controls. */
+const provinceSelectFor: Record<string, string> = {
+  countryCode: "province",
+  workerCountryCode: "workerProvince",
+  employerCountryCode: "employerProvince",
+  provCountryCode: "provProvince",
+  providerCountryCode: "providerProvince",
+};
+
+/**
+ * Stand-in for the portal's `triggerProvinceChange` (inline script, run by
+ * each country select's `onchange`). The captured pages have no scripts, so
+ * tests add this to behave like the live page: changing the country empties
+ * the province list and refills it with that country's provinces/states.
+ */
+export function addPortalProvinceScript() {
+  for (const [country, province] of Object.entries(provinceSelectFor)) {
+    const countrySelect = document.querySelector<HTMLSelectElement>(
+      `select[name="dataElements(${country})"]`
+    );
+    const provinceSelect = document.querySelector<HTMLSelectElement>(
+      `select[name="dataElements(${province})"]`
+    );
+    if (!countrySelect || !provinceSelect) continue;
+
+    countrySelect.addEventListener("change", () => {
+      const option = (value: string, text: string) =>
+        Object.assign(document.createElement("option"), {
+          value,
+          textContent: text,
+        });
+      provinceSelect.replaceChildren(
+        option("", "   --- Select a Province/State ---   "),
+        ...(regions.provinces[countrySelect.value] ?? []).map(([code, name]) =>
+          option(code, name)
+        )
+      );
+    });
+  }
+}

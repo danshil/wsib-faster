@@ -78,9 +78,10 @@ describe("sensible default values", () => {
         if (field instanceof HTMLSelectElement) {
           const realOptions = [...field.options].filter((o) => o.value);
           if (realOptions.length === 0) {
-            // Province lists are filled by portal JavaScript after a country
-            // is picked, and the capture has no scripts. Only provinces should
-            // behave like this; anything else means the field really changed.
+            // Province lists are refilled by the portal's triggerProvinceChange
+            // when a country is chosen (see addPortalProvinceScript and
+            // test/regions.test.ts); these pages were saved before that ran.
+            // Only provinces should behave like this.
             expect(name).toMatch(/Province\)$|province\)$/);
             continue;
           }

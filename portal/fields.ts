@@ -13,7 +13,12 @@ export const dataElement = (suffix: string) => `dataElements(${suffix})`;
 export const byDataElement = (suffix: string) =>
   `[name="${dataElement(suffix)}"]`;
 
-/** Values filled in when a field is empty: [field name, value]. */
+/**
+ * Values filled in when a field is empty: [field name, value].
+ * Keep each country before its province: choosing a country runs the
+ * portal's `triggerProvinceChange`, which empties and refills the province
+ * list, so a province set first would be wiped.
+ */
 export const defaultFieldValues: [string, string][] = [
   ["claimNumber", "NOCLAIM"],
   ["formType", "Form8"],
