@@ -7,6 +7,7 @@ import {
   checkMedication,
   replaceMedication,
   medicationFields,
+  medicationKey,
   medicationLabel,
   sameMedication,
   type Medication,
@@ -121,6 +122,23 @@ describe("addMedication", () => {
       "Naproxen · 375mg · BID · 14 days",
       "Naproxen · 500mg · BID · 14 days",
     ]);
+  });
+});
+
+describe("spaces inside a value", () => {
+  it("treats doubled spaces as one", () => {
+    expect(
+      sameMedication(naproxen, { ...naproxen, duration: "14  days" })
+    ).toBe(true);
+  });
+});
+
+describe("medicationKey", () => {
+  it("tells apart entries whose labels look the same", () => {
+    const a = { medication: "A", dose: "", frequency: "BID", duration: "" };
+    const b = { medication: "A", dose: "BID", frequency: "", duration: "" };
+    expect(medicationLabel(a)).toBe(medicationLabel(b));
+    expect(medicationKey(a)).not.toBe(medicationKey(b));
   });
 });
 

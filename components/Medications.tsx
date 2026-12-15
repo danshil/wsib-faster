@@ -7,6 +7,7 @@ import { MedicationSchema } from "@/shared/schemas";
 import {
   addMedication,
   medicationFields,
+  medicationKey,
   medicationLabel,
   replaceMedication,
   sameMedication,
@@ -116,13 +117,13 @@ export default function Medications() {
           const label = medicationLabel(m);
           return editing && sameMedication(editing, m) ? (
             <EditRow
-              key={label}
+              key={medicationKey(m)}
               medication={m}
               onDone={() => setEditing(undefined)}
             />
           ) : (
             <SettingsRow
-              key={label}
+              key={medicationKey(m)}
               title={label}
               control={
                 <>

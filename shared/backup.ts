@@ -71,6 +71,8 @@ export interface ReadBackup extends BackupContents {
   needsFixing: NeedsFixing[];
   /** Entries that are not usable profiles at all (e.g. no name), so skipped. */
   skipped: number;
+  /** Saved medications that break the rules, so skipped. */
+  skippedMedications: number;
 }
 
 const fieldLabels: Record<string, string> = {
@@ -214,10 +216,8 @@ export function readBackup(file: unknown): ReadBackup {
       ...(providers?.needsFixing ?? []),
       ...(locations?.needsFixing ?? []),
     ],
-    skipped:
-      (providers?.skipped ?? 0) +
-      (locations?.skipped ?? 0) +
-      (medications?.skipped ?? 0),
+    skipped: (providers?.skipped ?? 0) + (locations?.skipped ?? 0),
+    skippedMedications: medications?.skipped ?? 0,
   };
 }
 

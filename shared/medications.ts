@@ -69,7 +69,13 @@ export function medicationLabel(m: Medication): string {
     .join(" · ");
 }
 
-const normalise = (s: string) => s.trim().toLocaleLowerCase();
+/** A unique key per entry (labels can match when parts are empty). */
+export function medicationKey(m: Medication): string {
+  return JSON.stringify(medicationFields.map((f) => m[f.key]));
+}
+
+const normalise = (s: string) =>
+  s.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 
 /** Same prescription, ignoring case and surrounding spaces. */
 export function sameMedication(a: Medication, b: Medication): boolean {

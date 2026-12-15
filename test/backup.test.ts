@@ -71,7 +71,12 @@ describe("createBackup", () => {
 
   it("round-trips through readBackup", () => {
     const file = JSON.parse(JSON.stringify(createBackup("snapshot", all)));
-    expect(readBackup(file)).toEqual({ ...all, needsFixing: [], skipped: 0 });
+    expect(readBackup(file)).toEqual({
+      ...all,
+      needsFixing: [],
+      skipped: 0,
+      skippedMedications: 0,
+    });
   });
 });
 
@@ -90,7 +95,9 @@ describe("saved medications in backups", () => {
     ];
     const read = readBackup(file);
     expect(read.medications).toEqual([naproxen]);
-    expect(read.skipped).toBe(1);
+    // Counted apart from profiles, so the message names the right thing.
+    expect(read.skipped).toBe(0);
+    expect(read.skippedMedications).toBe(1);
   });
 
   it("merges without duplicates", () => {

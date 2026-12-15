@@ -135,10 +135,16 @@ export default function DataManagement() {
   async function finishImport(plan: Pending) {
     try {
       await plan.apply();
-      const { needsFixing, skipped } = plan.read;
-      const skippedNote = skipped
-        ? `${plural(skipped, "entry")} in the file ${skipped === 1 ? "was not a profile" : "were not profiles"} and ${skipped === 1 ? "was" : "were"} skipped.`
-        : undefined;
+      const { needsFixing, skipped, skippedMedications } = plan.read;
+      const skippedNote =
+        [
+          skipped &&
+            `${plural(skipped, "entry")} in the file ${skipped === 1 ? "was not a profile" : "were not profiles"} and ${skipped === 1 ? "was" : "were"} skipped.`,
+          skippedMedications &&
+            `${plural(skippedMedications, "saved medication")} broke the box limits and ${skippedMedications === 1 ? "was" : "were"} skipped.`,
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined;
 
       if (needsFixing.length === 0) {
         toast.success(`Imported ${plan.summary}.`, {
