@@ -32,3 +32,6 @@ web-ext.config.ts
 scripts/fixture-replacements.local.json
 .env
 .env.*
+
+# Plan-execution scratch (superpowers)
+.superpowers/

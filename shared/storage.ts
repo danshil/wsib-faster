@@ -1,5 +1,6 @@
 import { storage } from "wxt/utils/storage";
 import type { Provider, Location } from "@/shared/schemas";
+import type { Medication } from "@/shared/medications";
 import type { ProfileMap } from "@/shared/types";
 
 export const storageConfig = {
@@ -75,6 +76,11 @@ export const storageConfig = {
    * default (see `isEnabled` in features/define.ts), so new features don't
    * need a storage migration.
    */
+  /** Saved rows of Form 8's medication table (see shared/medications.ts). */
+  savedMedications: storage.defineItem<Medication[]>("local:savedMedications", {
+    fallback: [],
+    version: 1,
+  }),
   settings: storage.defineItem<Record<string, boolean>>("local:settings", {
     fallback: {},
   }),
