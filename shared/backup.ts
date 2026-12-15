@@ -11,15 +11,12 @@
 import { z } from "zod";
 import {
   LocationSchema,
+  MedicationSchema,
   ProviderSchema,
   type Location,
   type Provider,
 } from "@/shared/schemas";
-import {
-  MedicationSchema,
-  addMedication,
-  type Medication,
-} from "@/shared/medications";
+import { addMedication, type Medication } from "@/shared/medications";
 
 export type BackupKind = "providers" | "locations" | "snapshot";
 

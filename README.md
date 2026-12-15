@@ -34,3 +34,4 @@ The following robots helped, too:
 - The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
 - The extension does not make any external network requests and no data in the extension leaves the browser.
 - Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
+- Saved medications hold only the medication, dose, frequency and duration that you choose to save, never anything about the patient.

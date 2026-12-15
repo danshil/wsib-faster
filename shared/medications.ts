@@ -2,8 +2,9 @@
  * Saved medications: one row of Form 8's "Work injury/Illness Medications"
  * table (Treatment page). Only these four values are ever stored, never
  * anything about the patient.
+ *
+ * No Zod here: the content script imports this file.
  */
-import { z } from "zod";
 
 /** The table's columns, in order, with the portal's own `maxlength`s. */
 export const medicationFields = [
@@ -23,20 +24,42 @@ export const medicationFields = [
   { key: "duration", portal: "prescribedDuration", label: "Duration", max: 7 },
 ] as const;
 
-const tooLong = (max: number) => `Must be ${max} characters or fewer`;
+export interface Medication {
+  medication: string;
+  dose: string;
+  frequency: string;
+  duration: string;
+}
 
-export const MedicationSchema = z.object({
-  medication: z
-    .string()
-    .trim()
-    .min(1, "Enter a medication")
-    .max(20, tooLong(20)),
-  dose: z.string().trim().max(6, tooLong(6)),
-  frequency: z.string().trim().max(7, tooLong(7)),
-  duration: z.string().trim().max(7, tooLong(7)),
-});
+/** Builds a medication one field at a time. */
+export function mapMedication(
+  value: (key: keyof Medication, index: number) => string
+): Medication {
+  return {
+    medication: value("medication", 0),
+    dose: value("dose", 1),
+    frequency: value("frequency", 2),
+    duration: value("duration", 3),
+  };
+}
 
-export type Medication = z.infer<typeof MedicationSchema>;
+export const tooLong = (max: number) => `Must be ${max} characters or fewer`;
+export const noMedication = "Enter a medication";
+
+/**
+ * Trims and checks a row. Plain code rather than Zod so the content script
+ * stays small; `MedicationSchema` (shared/schemas.ts) uses the same rules.
+ */
+export function checkMedication(raw: Medication): {
+  medication?: Medication;
+  problem?: string;
+} {
+  const medication = mapMedication((key) => raw[key].trim());
+  if (!medication.medication) return { problem: noMedication };
+  const over = medicationFields.find((f) => medication[f.key].length > f.max);
+  if (over) return { problem: tooLong(over.max) };
+  return { medication };
+}
 
 /** e.g. "Naproxen · 500mg · BID · 14 days"; empty parts are left out. */
 export function medicationLabel(m: Medication): string {
@@ -69,12 +92,22 @@ export function addMedication(
   list: Medication[],
   m: Medication
 ): { list: Medication[]; added: boolean } {
-  const entry = Object.fromEntries(
-    medicationFields.map((f) => [f.key, m[f.key].trim()])
-  ) as Medication;
+  const entry = mapMedication((key) => m[key].trim());
   const kept = list.filter((existing) => !sameMedication(existing, entry));
   return {
     list: [...kept, entry].sort(byLabel),
     added: kept.length === list.length,
   };
+}
+
+/** Swaps `old` for its edited version; merges it if it now matches another. */
+export function replaceMedication(
+  list: Medication[],
+  old: Medication,
+  next: Medication
+): Medication[] {
+  return addMedication(
+    list.filter((m) => !sameMedication(m, old)),
+    next
+  ).list;
 }

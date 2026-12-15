@@ -27,8 +27,8 @@ export default function About() {
       </p>
       <p>
         It never stores or sends patient information. Only your own provider and
-        location profiles and these settings are saved, in this browser, and
-        nothing leaves it.
+        location profiles, saved medications and these settings are saved, in
+        this browser, and nothing leaves it.
       </p>
     </footer>
   );

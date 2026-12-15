@@ -1,9 +1,11 @@
 /** Saved medications: the stored shape and list rules (shared/medications.ts). */
 import { describe, it, expect, beforeEach } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { MedicationSchema } from "@/shared/schemas";
 import {
-  MedicationSchema,
   addMedication,
+  checkMedication,
+  replaceMedication,
   medicationFields,
   medicationLabel,
   sameMedication,
@@ -72,6 +74,27 @@ describe("MedicationSchema", () => {
   });
 });
 
+describe("checkMedication", () => {
+  it("agrees with MedicationSchema", () => {
+    const cases: Partial<Medication>[] = [
+      {},
+      { medication: "" },
+      { medication: " x " },
+      { medication: "x".repeat(21) },
+      { dose: "x".repeat(7) },
+      { frequency: "x".repeat(8) },
+      { duration: "x".repeat(8) },
+    ];
+    for (const c of cases) {
+      const input = { ...naproxen, ...c };
+      const schema = MedicationSchema.safeParse(input);
+      const checked = checkMedication(input);
+      expect(checked.problem).toBe(schema.error?.issues[0]?.message);
+      expect(checked.medication).toEqual(schema.data);
+    }
+  });
+});
+
 describe("addMedication", () => {
   it("adds a new entry", () => {
     expect(addMedication([], naproxen)).toEqual({
@@ -98,6 +121,27 @@ describe("addMedication", () => {
       "Naproxen · 375mg · BID · 14 days",
       "Naproxen · 500mg · BID · 14 days",
     ]);
+  });
+});
+
+describe("replaceMedication", () => {
+  const baclofen = { ...naproxen, medication: "Baclofen", dose: "10mg" };
+
+  it("swaps an entry for its edited version", () => {
+    const edited = { ...naproxen, duration: "7 days" };
+    expect(replaceMedication([baclofen, naproxen], naproxen, edited)).toEqual([
+      baclofen,
+      edited,
+    ]);
+  });
+
+  it("merges an edit that matches another entry", () => {
+    expect(
+      replaceMedication([baclofen, naproxen], naproxen, {
+        ...baclofen,
+        medication: "baclofen",
+      })
+    ).toHaveLength(1);
   });
 });
 

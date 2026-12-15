@@ -9,6 +9,12 @@ import {
   type SubnationalRegionKey,
   StateData,
 } from "@/shared/types";
+import {
+  medicationFields,
+  noMedication,
+  tooLong as medicationTooLong,
+  type Medication,
+} from "@/shared/medications";
 
 const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
@@ -140,3 +146,23 @@ export const LocationSchema = z
 
 export type Location = z.infer<typeof LocationSchema>;
 export type Provider = z.infer<typeof ProviderSchema>;
+
+const [med, dose, frequency, duration] = medicationFields;
+
+/** One saved medication; same rules as `checkMedication`. */
+export const MedicationSchema = z.object({
+  medication: z
+    .string()
+    .trim()
+    .min(1, noMedication)
+    .max(med.max, medicationTooLong(med.max)),
+  dose: z.string().trim().max(dose.max, medicationTooLong(dose.max)),
+  frequency: z
+    .string()
+    .trim()
+    .max(frequency.max, medicationTooLong(frequency.max)),
+  duration: z
+    .string()
+    .trim()
+    .max(duration.max, medicationTooLong(duration.max)),
+}) satisfies z.ZodType<Medication>;

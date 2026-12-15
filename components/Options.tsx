@@ -7,6 +7,7 @@ import Features from "@/components/Features";
 import ThemeProvider from "@/components/ui/theme-provider";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import DataManagement from "./DataManagement";
+import Medications from "./Medications";
 import About from "./About";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           </header>
           <main className="mx-auto grid max-w-3xl gap-10 px-6 py-8">
             <Features />
+            <Medications />
             <DataManagement />
             <About />
           </main>

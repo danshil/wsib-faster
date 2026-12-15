@@ -1,8 +1,9 @@
 import { defineFeature } from "./define";
 import { byDataElement } from "@/portal/fields";
 import {
-  MedicationSchema,
   addMedication,
+  checkMedication,
+  mapMedication,
   medicationFields,
   medicationLabel,
   type Medication,
@@ -38,9 +39,7 @@ export function fillRow(row: HTMLInputElement[], m: Medication) {
 
 /** A row's current values, not yet checked. */
 export function readRow(row: HTMLInputElement[]): Medication {
-  return Object.fromEntries(
-    medicationFields.map((f, i) => [f.key, row[i]?.value ?? ""])
-  ) as Medication;
+  return mapMedication((_, i) => row[i]?.value ?? "");
 }
 
 function option(value: string, text: string) {
@@ -103,13 +102,13 @@ export async function addMedicationControls(): Promise<() => void> {
       style: "margin-left: 4px;",
     });
     button.addEventListener("click", async () => {
-      const parsed = MedicationSchema.safeParse(readRow(row));
-      if (!parsed.success) {
-        flash(button, "Fix first", parsed.error.issues[0]?.message);
+      const { medication, problem } = checkMedication(readRow(row));
+      if (!medication) {
+        flash(button, "Fix first", problem);
         return;
       }
       const current = await storageConfig.savedMedications.getValue();
-      const result = addMedication(current, parsed.data);
+      const result = addMedication(current, medication);
       await storageConfig.savedMedications.setValue(result.list);
       flash(button, result.added ? "Saved" : "Already saved");
     });

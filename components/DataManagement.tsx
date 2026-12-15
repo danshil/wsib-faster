@@ -269,7 +269,7 @@ export default function DataManagement() {
       <SettingsGroup>
         <SettingsRow
           title="Delete all data"
-          description="Removes every profile and setting from this browser. Back up first: this can't be undone."
+          description="Removes every profile, saved medication and setting from this browser. Back up first: this can't be undone."
           control={
             <Button
               variant="destructive"
@@ -303,8 +303,8 @@ export default function DataManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete all data?</AlertDialogTitle>
             <AlertDialogDescription>
-              Every provider and location profile and every feature setting will
-              be removed from this browser. This can't be undone.
+              Every profile, saved medication and feature setting will be
+              removed from this browser. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
