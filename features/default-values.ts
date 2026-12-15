@@ -4,8 +4,10 @@ import autoFill from "@/utils/autoFill";
 
 export default defineFeature({
   id: "autoFillValues",
-  label:
-    "Auto-fill sensible default values for claim number, form type, country and province",
+  label: "Fill in common defaults",
+  description:
+    "Claim number, form type, Canada and Ontario, when those fields are empty.",
+  group: "fill",
   defaultEnabled: true,
   run() {
     defaultFieldValues.forEach(([name, value]) =>

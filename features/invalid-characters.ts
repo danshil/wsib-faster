@@ -23,8 +23,10 @@ export function notifyIfInvalidCharacters() {
 
 export default defineFeature({
   id: "notifyIfInvalidCharacters",
-  label:
-    "Warn while typing if the characters <, > or &, which the portal rejects, are entered",
+  label: "Warn about <, > and &",
+  description:
+    "The portal rejects these characters; a field turns pink as you type one.",
+  group: "page",
   defaultEnabled: true,
   run: notifyIfInvalidCharacters,
 });

@@ -72,7 +72,10 @@ export async function fillFieldsFromStorage() {
 
 export default defineFeature({
   id: "fillProviderLocation",
-  label: "Auto-fill provider and location details from your saved profiles",
+  label: "Fill in provider and location details",
+  description:
+    "Uses the profiles chosen in the side panel or on the form page.",
+  group: "fill",
   defaultEnabled: true,
   run() {
     if (

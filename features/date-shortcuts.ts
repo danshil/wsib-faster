@@ -61,8 +61,10 @@ export function adjustDateField(dateFieldID: string) {
 
 export default defineFeature({
   id: "dateSelection",
-  label:
-    "Add 'TODAY' and 'YESTERDAY'/'TOMORROW' buttons to date fields for faster date entry",
+  label: "Date shortcuts",
+  description:
+    "Adds TODAY and YESTERDAY (or TOMORROW) buttons beside date fields.",
+  group: "fill",
   defaultEnabled: true,
   run() {
     dateFieldIds.forEach(adjustDateField);

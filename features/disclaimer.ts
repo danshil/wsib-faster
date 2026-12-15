@@ -67,7 +67,9 @@ export async function findAndClickDisclaimerButton() {
 
 export default defineFeature({
   id: "autoClickDisclaimer",
-  label: "Auto-click the disclaimer if you've accepted the same text before",
+  label: "Accept the disclaimer automatically",
+  description: "Only when its text matches one you have accepted before.",
+  group: "reach",
   defaultEnabled: true,
   appliesTo: (location) =>
     location.hostname === "providerportal.telushealth.com",

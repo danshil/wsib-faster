@@ -53,8 +53,10 @@ export function addAbleToAllButton() {
 
 export default defineFeature({
   id: "ableToAllButton",
-  label:
-    "Add a \"Select 'Able to' for all\" button to the worker functional abilities",
+  label: "“Able to” for all",
+  description:
+    "Adds a button that answers every worker functional ability with “Able to”.",
+  group: "fill",
   defaultEnabled: true,
   run: addAbleToAllButton,
 });

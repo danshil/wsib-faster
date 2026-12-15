@@ -46,7 +46,10 @@ export function addSignButton() {
 
 export default defineFeature({
   id: "autoSign",
-  label: "Add a 'Sign' button that fills in the worker's name as the signature",
+  label: "Sign button for the worker",
+  description:
+    "Adds a button that fills in the worker’s name as their signature.",
+  group: "fill",
   defaultEnabled: true,
   run: addSignButton,
 });

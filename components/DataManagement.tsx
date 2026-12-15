@@ -15,17 +15,12 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  ContactRound,
-  Hospital,
-  Shredder,
-  Upload,
-  Download,
-} from "lucide-react";
+import { Download, Trash2, Upload } from "lucide-react";
+import { SettingsGroup, SettingsRow, SettingsSection } from "./SettingsPanel";
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import { useFileDrop } from "@/hooks/useFileDrop";
@@ -199,94 +194,78 @@ export default function DataManagement() {
   const handleClearAllData = async () => {
     try {
       await storage.clear("local");
-      toast.success("All data has been cleared.");
+      toast.success("All data deleted.");
     } catch (error) {
       console.error("Clear failed:", error);
-      toast.error("Failed to clear data. Please try again.");
+      toast.error("Could not delete the data. Try again.");
     } finally {
       setShowClearDialog(false);
     }
   };
 
   return (
-    <Card className="my-4">
-      <CardHeader>
-        <h2 className="scroll-m-20 border-b pb-1 text-3xl font-semibold tracking-tight">
-          Data Management
-        </h2>
-        <p className="text-lg/7 has-[em]:text-center">
-          Manage your provider and location profiles for quick form filling.
-        </p>
-      </CardHeader>
-
-      <CardContent>
-        <CardHeader>
-          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
-            Export Profiles
-          </h3>
-          <p className="mb-3 text-lg/7 has-[em]:text-center">
-            Download your profiles as a JSON file. "Export All" also includes
-            your feature settings.
-          </p>
-        </CardHeader>
-        <CardContent className="mb-5">
-          <Button
-            className="mx-1"
-            onClick={() => handleExportData("providers")}
-          >
-            <ContactRound /> Export Providers
-          </Button>
-          <Button
-            className="mx-1"
-            onClick={() => handleExportData("locations")}
-          >
-            <Hospital /> Export Locations
-          </Button>
-          <Button className="mx-1" onClick={() => handleExportData("snapshot")}>
-            <Download /> Export All
-          </Button>
-        </CardContent>
-        <CardHeader>
-          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
-            Import Profiles
-          </h3>
-          <p className="mb-3 text-lg/7 has-[em]:text-center">
-            Add profiles from a backup file: choose it, or drop it anywhere on
-            this page. A profile with the same name as one you already have
-            replaces it; your other profiles are kept.
-          </p>
-        </CardHeader>
-        <CardContent className="mb-5">
-          <input
-            className="hidden"
-            id="input-file"
-            type="file"
-            accept=".json"
-            ref={fileInputRef}
-            onChange={handleImportData}
-          />
-          <Button onClick={() => fileInputRef.current?.click()}>
-            <Upload /> Import from File
-          </Button>
-        </CardContent>
-        <CardHeader>
-          <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
-            Delete All Data
-          </h3>
-          <p className="mb-3 text-lg/7 has-[em]:text-center">
-            This action cannot be undone.
-          </p>
-        </CardHeader>
-        <CardContent>
-          <Button
-            variant="destructive"
-            onClick={() => setShowClearDialog(true)}
-          >
-            <Shredder />
-            Clear All Data
-          </Button>
-        </CardContent>
-      </CardContent>
+    <SettingsSection title="Profiles and backups">
+      <SettingsGroup>
+        <SettingsRow
+          title="Back up"
+          description="Download your profiles as a file. “Everything” adds your feature settings."
+          control={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => handleExportData("providers")}
+              >
+                <Download /> Providers
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportData("locations")}
+              >
+                <Download /> Locations
+              </Button>
+              <Button onClick={() => handleExportData("snapshot")}>
+                <Download /> Everything
+              </Button>
+            </>
+          }
+        />
+        <SettingsRow
+          title="Restore from a backup"
+          description="Adds the profiles in the file. One with the same name as yours replaces it; your others are kept. You can also drop the file anywhere on this page."
+          control={
+            <>
+              <input
+                className="hidden"
+                id="input-file"
+                type="file"
+                accept=".json"
+                ref={fileInputRef}
+                onChange={handleImportData}
+              />
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload /> Choose file
+              </Button>
+            </>
+          }
+        />
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingsRow
+          title="Delete all data"
+          description="Removes every profile and setting from this browser. Back up first: this can't be undone."
+          control={
+            <Button
+              variant="destructive"
+              onClick={() => setShowClearDialog(true)}
+            >
+              <Trash2 /> Delete all data
+            </Button>
+          }
+        />
+      </SettingsGroup>
 
       <Toaster position="top-center" />
 
@@ -308,19 +287,21 @@ export default function DataManagement() {
       <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <AlertDialogContent className="select-none">
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear All Data?</AlertDialogTitle>
+            <AlertDialogTitle>Delete all data?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete all profiles. This action cannot be
-              undone. Consider exporting your data first as a backup.
+              Every provider and location profile and every feature setting will
+              be removed from this browser. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogAction
-            onClick={handleClearAllData}
-            className={buttonVariants({ variant: "destructive" })}
-          >
-            Clear All Data
-          </AlertDialogAction>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleClearAllData}
+              className={buttonVariants({ variant: "destructive" })}
+            >
+              Delete all data
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
@@ -338,12 +319,14 @@ export default function DataManagement() {
               your profiles with the same name. Your other profiles are kept.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogAction onClick={() => pending && finishImport(pending)}>
-            Import
-          </AlertDialogAction>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => pending && finishImport(pending)}>
+              Import and replace
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </SettingsSection>
   );
 }

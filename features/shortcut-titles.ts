@@ -18,7 +18,9 @@ export function addTitleForShortcutsToAccessKeys() {
 
 export default defineFeature({
   id: "shortcutsTitle",
-  label: "Show keyboard shortcuts when hovering over buttons",
+  label: "Show keyboard shortcuts",
+  description: "Shows each portal button’s shortcut when you point at it.",
+  group: "page",
   defaultEnabled: true,
   run: addTitleForShortcutsToAccessKeys,
 });

@@ -49,8 +49,9 @@ export async function selectTheCreateButton() {
 
 export default defineFeature({
   id: "fixCreateForm",
-  label:
-    "Fix 'Create a new Form' in eProvider Reporting so it opens the create view directly",
+  label: "Open new forms directly",
+  description: "Skips the search step after you choose “Create a new form”.",
+  group: "reach",
   defaultEnabled: true,
   async run() {
     await storeTheCreateOrEditView();

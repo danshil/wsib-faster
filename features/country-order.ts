@@ -24,7 +24,9 @@ export function changeCountrySelections(selectionId: string) {
 
 export default defineFeature({
   id: "countrySelection",
-  label: "Move Canada and USA to the top of country selection lists",
+  label: "Canada and the USA first",
+  description: "Moves both to the top of country lists.",
+  group: "fill",
   defaultEnabled: true,
   run() {
     countrySelectIds.forEach(changeCountrySelections);

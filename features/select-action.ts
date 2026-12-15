@@ -35,8 +35,10 @@ export async function selectServiceLocation() {
 
 export default defineFeature({
   id: "selectAction",
-  label:
-    "Choose 'Create a new form' (the most common action), and the service location you used last time",
+  label: "Start a new form by default",
+  description:
+    "Chooses “Create a new form” and the service location you used last time.",
+  group: "reach",
   defaultEnabled: true,
   async run() {
     selectUserAction();

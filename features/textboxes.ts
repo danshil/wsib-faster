@@ -51,8 +51,10 @@ function addCharacterCounter(area: HTMLTextAreaElement, max: number) {
 
 export default defineFeature({
   id: "fixTextboxes",
-  label:
-    "Size text boxes to what they accept, and show character counters on limited text areas",
+  label: "Fit text boxes to their limits",
+  description:
+    "Sizes each box to what it accepts and counts characters in long answers.",
+  group: "page",
   defaultEnabled: true,
   run: fixTextboxes,
 });

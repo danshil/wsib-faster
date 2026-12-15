@@ -35,7 +35,10 @@ export function doubleNavigation(selector: string, newSelector?: string) {
 
 export default defineFeature({
   id: "doubleNavigation",
-  label: "Add navigation buttons to the top of the page for easier navigation",
+  label: "Navigation buttons above the form",
+  description:
+    "Repeats Previous, Save, Next and the other form buttons at the top.",
+  group: "page",
   defaultEnabled: true,
   run() {
     // The copies are deliberate exact clones (same ids, accesskeys and inline

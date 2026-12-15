@@ -109,8 +109,10 @@ export async function addProfilePicker() {
 
 export default defineFeature({
   id: "profilePicker",
-  label:
-    "Choose your provider and location profiles on the form page, without opening the side panel",
+  label: "Choose profiles on the form page",
+  description:
+    "Adds provider and location menus above the Health Professional page.",
+  group: "fill",
   defaultEnabled: true,
   run: addProfilePicker,
 });

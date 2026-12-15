@@ -22,7 +22,9 @@ export function expandWorkingArea() {
 
 export default defineFeature({
   id: "expandWorkingArea",
-  label: "Expand the form entry working area to take up more screen space",
+  label: "Taller form area",
+  description: "Uses more of the window for the form.",
+  group: "page",
   defaultEnabled: true,
   run: expandWorkingArea,
 });

@@ -39,24 +39,24 @@ export const features = [
   workerSignature,
 ];
 
-/** Order on the options page. */
+/** Order on the options page (shown under their groups). */
 export const featuresForDisplay = [
-  expandWorkingArea,
   disclaimer,
+  selectAction,
+  createForm,
+  providerLocation,
+  profilePicker,
   defaultValues,
   dateShortcuts,
   countryOrder,
   functionalAbilities,
   discussedRtw,
+  workerSignature,
+  expandWorkingArea,
   doubleNavigation,
   shortcutTitles,
-  workerSignature,
-  providerLocation,
-  profilePicker,
-  createForm,
-  selectAction,
-  invalidCharacters,
   textboxes,
+  invalidCharacters,
 ];
 
-export { isEnabled, type Feature } from "./define";
+export { featureGroups, isEnabled, type Feature } from "./define";

@@ -5,11 +5,23 @@ export interface FeatureContext {
   ctx?: ContentScriptContext;
 }
 
+export const featureGroups = {
+  reach: "Getting to the form",
+  fill: "Filling in the form",
+  page: "Page layout and checks",
+} as const;
+
+export type FeatureGroup = keyof typeof featureGroups;
+
 export interface Feature {
   /** Stable id: the key in `local:settings`. Never rename without a migration. */
   id: string;
-  /** Shown on the options page. Canadian spelling. */
+  /** Short name on the options page, in sentence case. Canadian spelling. */
   label: string;
+  /** One line under the name: what it does, in plain words. */
+  description: string;
+  /** Where it acts; groups the options page. */
+  group: FeatureGroup;
   /** Used when the user has never toggled this feature. */
   defaultEnabled: boolean;
   /** Optional page filter; the feature runs everywhere on the portal if omitted. */
