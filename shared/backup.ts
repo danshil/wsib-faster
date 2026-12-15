@@ -15,12 +15,18 @@ import {
   type Location,
   type Provider,
 } from "@/shared/schemas";
+import {
+  MedicationSchema,
+  addMedication,
+  type Medication,
+} from "@/shared/medications";
 
 export type BackupKind = "providers" | "locations" | "snapshot";
 
 export interface BackupContents {
   providers?: Provider[];
   locations?: Location[];
+  medications?: Medication[];
   settings?: Record<string, boolean>;
 }
 
@@ -31,6 +37,7 @@ export interface BackupFile {
   snapshot: {
     savedProviders?: unknown;
     savedLocations?: unknown;
+    savedMedications?: unknown;
     settings?: unknown;
   };
 }
@@ -46,7 +53,10 @@ export function createBackup(
     snapshot: {
       ...(kind !== "locations" && { savedProviders: data.providers }),
       ...(kind !== "providers" && { savedLocations: data.locations }),
-      ...(kind === "snapshot" && { settings: data.settings }),
+      ...(kind === "snapshot" && {
+        savedMedications: data.medications,
+        settings: data.settings,
+      }),
     },
   };
 }
@@ -157,6 +167,19 @@ function profilesFrom<T>(
   return { profiles, needsFixing, skipped };
 }
 
+/** Saved medications in a backup; entries that break the rules are skipped. */
+function medicationsFrom(
+  raw: unknown
+): { list: Medication[]; skipped: number } | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const list: Medication[] = [];
+  for (const item of raw) {
+    const parsed = MedicationSchema.safeParse(item);
+    if (parsed.success) list.push(parsed.data);
+  }
+  return { list, skipped: raw.length - list.length };
+}
+
 /** Reads a parsed backup file. Throws if it is not a WSIB Faster backup. */
 export function readBackup(file: unknown): ReadBackup {
   const parsed = z
@@ -180,6 +203,7 @@ export function readBackup(file: unknown): ReadBackup {
     "location",
     LocationSchema
   );
+  const medications = medicationsFrom(snapshot.savedMedications);
   const settings = z
     .record(z.string(), z.boolean())
     .safeParse(snapshot.settings);
@@ -187,12 +211,16 @@ export function readBackup(file: unknown): ReadBackup {
   return {
     providers: providers?.profiles,
     locations: locations?.profiles,
+    medications: medications?.list,
     settings: settings.success ? settings.data : undefined,
     needsFixing: [
       ...(providers?.needsFixing ?? []),
       ...(locations?.needsFixing ?? []),
     ],
-    skipped: (providers?.skipped ?? 0) + (locations?.skipped ?? 0),
+    skipped:
+      (providers?.skipped ?? 0) +
+      (locations?.skipped ?? 0) +
+      (medications?.skipped ?? 0),
   };
 }
 
@@ -228,4 +256,19 @@ export function mergeByName<
     added: incoming.length - replaced,
     replaced,
   };
+}
+
+/** Adds imported medications to saved ones, without duplicates. */
+export function mergeMedications(
+  existing: Medication[],
+  incoming: Medication[]
+): { merged: Medication[]; added: number } {
+  let merged = existing;
+  let added = 0;
+  for (const m of incoming) {
+    const result = addMedication(merged, m);
+    merged = result.list;
+    if (result.added) added++;
+  }
+  return { merged, added };
 }

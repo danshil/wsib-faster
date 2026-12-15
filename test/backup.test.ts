@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { createBackup, mergeByName, readBackup } from "@/shared/backup";
+import {
+  createBackup,
+  mergeByName,
+  mergeMedications,
+  readBackup,
+} from "@/shared/backup";
+import type { Medication } from "@/shared/medications";
 import type { Location, Provider } from "@/shared/schemas";
 
 const provider = (profileName: string, extra: Partial<Provider> = {}) =>
@@ -27,9 +33,23 @@ const location: Location = {
   isDefault: true,
 };
 
+const naproxen: Medication = {
+  medication: "Naproxen",
+  dose: "500mg",
+  frequency: "BID",
+  duration: "14 days",
+};
+const baclofen: Medication = {
+  medication: "Baclofen",
+  dose: "10mg",
+  frequency: "TID",
+  duration: "7 days",
+};
+
 const all = {
   providers: [provider("A")],
   locations: [location],
+  medications: [baclofen, naproxen],
   settings: { autoSign: false },
 };
 
@@ -43,6 +63,7 @@ describe("createBackup", () => {
     ]);
     expect(Object.keys(createBackup("snapshot", all).snapshot).sort()).toEqual([
       "savedLocations",
+      "savedMedications",
       "savedProviders",
       "settings",
     ]);
@@ -51,6 +72,34 @@ describe("createBackup", () => {
   it("round-trips through readBackup", () => {
     const file = JSON.parse(JSON.stringify(createBackup("snapshot", all)));
     expect(readBackup(file)).toEqual({ ...all, needsFixing: [], skipped: 0 });
+  });
+});
+
+describe("saved medications in backups", () => {
+  it("leaves them out of an old backup", () => {
+    const file = createBackup("snapshot", all);
+    delete file.snapshot.savedMedications;
+    expect(readBackup(file).medications).toBeUndefined();
+  });
+
+  it("skips an entry that breaks the rules and keeps the rest", () => {
+    const file = createBackup("snapshot", all);
+    file.snapshot.savedMedications = [
+      naproxen,
+      { ...baclofen, medication: "x".repeat(21) },
+    ];
+    const read = readBackup(file);
+    expect(read.medications).toEqual([naproxen]);
+    expect(read.skipped).toBe(1);
+  });
+
+  it("merges without duplicates", () => {
+    const { merged, added } = mergeMedications(
+      [naproxen],
+      [{ ...naproxen, medication: "NAPROXEN" }, baclofen]
+    );
+    expect(merged).toHaveLength(2);
+    expect(added).toBe(1);
   });
 });
 

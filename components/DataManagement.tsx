@@ -3,6 +3,7 @@ import { storageConfig } from "@/shared/storage";
 import {
   createBackup,
   mergeByName,
+  mergeMedications,
   readBackup,
   type BackupKind,
   type ReadBackup,
@@ -65,17 +66,23 @@ function saveFile(name: string, contents: string) {
 
 /** Works out what an import would change, without changing anything yet. */
 async function planImport(read: ReadBackup): Promise<Pending> {
-  const [providers, locations, settings] = await Promise.all([
+  const [providers, locations, medications, settings] = await Promise.all([
     storageConfig.savedProviders.getValue(),
     storageConfig.savedLocations.getValue(),
+    storageConfig.savedMedications.getValue(),
     storageConfig.settings.getValue(),
   ]);
   const p = read.providers && mergeByName(providers, read.providers);
   const l = read.locations && mergeByName(locations, read.locations);
+  const m = read.medications && mergeMedications(medications, read.medications);
 
   const parts = [
     p && describeMerge(p, "provider"),
     l && describeMerge(l, "location"),
+    m &&
+      (m.added
+        ? plural(m.added, "new saved medication")
+        : "no new saved medications"),
     read.settings && "feature settings",
   ].filter(Boolean);
 
@@ -87,6 +94,7 @@ async function planImport(read: ReadBackup): Promise<Pending> {
       await Promise.all([
         p && storageConfig.savedProviders.setValue(p.merged),
         l && storageConfig.savedLocations.setValue(l.merged),
+        m && storageConfig.savedMedications.setValue(m.merged),
         read.settings &&
           storageConfig.settings.setValue({ ...settings, ...read.settings }),
       ]);
@@ -101,12 +109,18 @@ export default function DataManagement() {
 
   async function handleExportData(kind: BackupKind) {
     try {
-      const [providers, locations, settings] = await Promise.all([
+      const [providers, locations, medications, settings] = await Promise.all([
         storageConfig.savedProviders.getValue(),
         storageConfig.savedLocations.getValue(),
+        storageConfig.savedMedications.getValue(),
         storageConfig.settings.getValue(),
       ]);
-      const backup = createBackup(kind, { providers, locations, settings });
+      const backup = createBackup(kind, {
+        providers,
+        locations,
+        medications,
+        settings,
+      });
       const day = backup.exportDate.split("T")[0];
       saveFile(
         `wsib-faster-backup-${kind}-${day}.json`,
@@ -208,7 +222,7 @@ export default function DataManagement() {
       <SettingsGroup>
         <SettingsRow
           title="Back up"
-          description="Download your profiles as a file. “Everything” adds your feature settings."
+          description="Download your profiles as a file. “Everything” adds your saved medications and feature settings."
           control={
             <>
               <Button
