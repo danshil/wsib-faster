@@ -5,6 +5,7 @@
 import expandWorkingArea from "./expand-working-area";
 import disclaimer from "./disclaimer";
 import defaultValues from "./default-values";
+import savedMedications from "./saved-medications";
 import dateShortcuts from "./date-shortcuts";
 import countryOrder from "./country-order";
 import functionalAbilities from "./functional-abilities";
@@ -30,6 +31,7 @@ export const features = [
   countryOrder,
   dateShortcuts,
   defaultValues,
+  savedMedications,
   shortcutTitles,
   createForm,
   selectAction,
@@ -48,6 +50,7 @@ export const featuresForDisplay = [
   profilePicker,
   defaultValues,
   dateShortcuts,
+  savedMedications,
   countryOrder,
   functionalAbilities,
   discussedRtw,
