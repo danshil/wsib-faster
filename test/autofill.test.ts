@@ -7,6 +7,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { storageConfig } from "@/shared/storage";
 import {
   MaxLength,
+  LocationSchema,
   ProviderSchema,
   type Location,
   type Provider,
@@ -212,6 +213,16 @@ describe("FAF, Health Professional page", () => {
   });
 });
 
+describe("phone numbers", () => {
+  it("accept an extension beyond the portal box's 15 characters", () => {
+    const withExtension = "4165550100,12345"; // 16 characters, fictional
+    expect(
+      LocationSchema.safeParse({ ...location, phoneNumber: withExtension })
+        .success
+    ).toBe(true);
+  });
+});
+
 describe("invoice number", () => {
   const valid = (invoiceNum: string) =>
     ProviderSchema.safeParse({ ...provider, invoiceNum }).success;
@@ -242,10 +253,7 @@ describe("profile schema limits match the portal's maxlength", () => {
     ["city", "fafHealthProfessional", "providerCity"],
     ["postalCode", "form8HealthProfessional", "provPostalCode"],
     ["postalCode", "fafHealthProfessional", "providerPostalCode"],
-    ["phone", "form8HealthProfessional", "provPhoneNumber"],
-    ["phone", "form8HealthProfessional", "provFaxNumber"],
-    ["phone", "fafHealthProfessional", "providerPhone"],
-    ["phone", "fafHealthProfessional", "providerFax"],
+    // Not phone/fax: WSIB accepts more than the boxes' 15 (see MaxLength).
   ];
 
   it.each(targets)("%s fits %s → %s", (key, page, name) => {

@@ -112,6 +112,13 @@ export default function ProfileManager<T extends Profile>({
     return () => unwatch();
   }, [profilesStorage, selectedProfileName, lastProfileNameStorage, reset]);
 
+  // Show what needs fixing as soon as a saved profile is opened (e.g. one
+  // imported from an older backup), not only after "Update" is pressed.
+  const { trigger } = form;
+  useEffect(() => {
+    if (selectedProfileName) trigger();
+  }, [selectedProfileName, trigger]);
+
   // Follow a profile chosen elsewhere (e.g. the picker on the portal page).
   useEffect(() => {
     return lastProfileNameStorage.watch((name) => {

@@ -51,10 +51,66 @@ export function createBackup(
   };
 }
 
+/** An imported profile with fields that break the side panel's rules. */
+export interface NeedsFixing {
+  type: "provider" | "location";
+  profileName: string;
+  /** e.g. "Phone number: Must be 25 characters or fewer" */
+  problems: string[];
+}
+
 export interface ReadBackup extends BackupContents {
-  /** Profiles in the file that failed validation and were skipped. */
+  /** Imported, but with fields to fix in the side panel. */
+  needsFixing: NeedsFixing[];
+  /** Entries that are not usable profiles at all (e.g. no name), so skipped. */
   skipped: number;
 }
+
+const fieldLabels: Record<string, string> = {
+  profileName: "Profile label",
+  providerName: "Provider name",
+  designation: "Designation",
+  otherDesignation: "Other designation",
+  invoiceNum: "Invoice number",
+  hstNumber: "HST number",
+  streetAddress: "Street address",
+  city: "City",
+  postalCode: "Postal code",
+  country: "Country",
+  province: "Province/state",
+  phoneNumber: "Phone number",
+  faxNumber: "Fax number",
+};
+
+/**
+ * Accepts any entry that is recognisably a profile: a name, with text
+ * fields that are text. Used to keep profiles that fail the full rules (for
+ * example, after a rule changed), so the user can fix them instead of losing
+ * them.
+ */
+const text = z.string().catch("");
+const usableProfile = {
+  provider: z.object({
+    profileName: z.string().trim().min(1),
+    isDefault: z.boolean().catch(false),
+    providerName: text,
+    designation: text,
+    otherDesignation: z.string().optional().catch(undefined),
+    invoiceNum: text,
+    hstNumber: text,
+  }),
+  location: z.object({
+    profileName: z.string().trim().min(1),
+    isDefault: z.boolean().catch(false),
+    streetAddress: text,
+    city: text,
+    postalCode: text,
+    country: text,
+    province: text,
+    phoneNumber: text,
+    faxNumber: text,
+  }),
+};
 
 /**
  * Profiles were stored as a name → profile map before version 3, and before
@@ -64,7 +120,7 @@ function profilesFrom<T>(
   raw: unknown,
   type: "provider" | "location",
   schema: z.ZodType<T>
-): { profiles: T[]; skipped: number } | undefined {
+): { profiles: T[]; needsFixing: NeedsFixing[]; skipped: number } | undefined {
   if (raw == null) return undefined;
   const list = Array.isArray(raw)
     ? raw
@@ -72,15 +128,33 @@ function profilesFrom<T>(
       ? Object.values(raw)
       : [];
   const profiles: T[] = [];
+  const needsFixing: NeedsFixing[] = [];
   let skipped = 0;
   for (const item of list) {
-    const result = schema.safeParse(
-      item && typeof item === "object" ? { type, ...item } : item
-    );
-    if (result.success) profiles.push(result.data);
-    else skipped++;
+    const candidate =
+      item && typeof item === "object" ? { ...item, type } : item;
+    const strict = schema.safeParse(candidate);
+    if (strict.success) {
+      profiles.push(strict.data);
+      continue;
+    }
+    const usable = usableProfile[type].safeParse(candidate);
+    if (!usable.success) {
+      skipped++;
+      continue;
+    }
+    // Keep it as it is; the side panel shows what to fix when it is opened.
+    profiles.push({ ...usable.data, type } as T);
+    needsFixing.push({
+      type,
+      profileName: usable.data.profileName,
+      problems: strict.error.issues.map((issue) => {
+        const field = String(issue.path[0] ?? "");
+        return `${fieldLabels[field] ?? field}: ${issue.message}`;
+      }),
+    });
   }
-  return { profiles, skipped };
+  return { profiles, needsFixing, skipped };
 }
 
 /** Reads a parsed backup file. Throws if it is not a WSIB Faster backup. */
@@ -114,6 +188,10 @@ export function readBackup(file: unknown): ReadBackup {
     providers: providers?.profiles,
     locations: locations?.profiles,
     settings: settings.success ? settings.data : undefined,
+    needsFixing: [
+      ...(providers?.needsFixing ?? []),
+      ...(locations?.needsFixing ?? []),
+    ],
     skipped: (providers?.skipped ?? 0) + (locations?.skipped ?? 0),
   };
 }

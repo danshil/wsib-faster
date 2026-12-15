@@ -29,6 +29,7 @@ import {
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import { useFileDrop } from "@/hooks/useFileDrop";
+import toCapitalize from "@/utils/toCapitalize";
 
 type Pending = {
   read: ReadBackup;
@@ -39,7 +40,8 @@ type Pending = {
 };
 
 function plural(n: number, word: string) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (n === 1) return `1 ${word}`;
+  return `${n} ${word.endsWith("y") ? word.slice(0, -1) + "ies" : word + "s"}`;
 }
 
 function describeMerge(
@@ -124,12 +126,36 @@ export default function DataManagement() {
   async function finishImport(plan: Pending) {
     try {
       await plan.apply();
-      const { skipped } = plan.read;
-      toast.success(`Imported ${plan.summary}.`, {
-        description: skipped
-          ? `${plural(skipped, "profile")} in the file had invalid details and ${skipped === 1 ? "was" : "were"} skipped.`
-          : undefined,
-      });
+      const { needsFixing, skipped } = plan.read;
+      const skippedNote = skipped
+        ? `${plural(skipped, "entry")} in the file ${skipped === 1 ? "was not a profile" : "were not profiles"} and ${skipped === 1 ? "was" : "were"} skipped.`
+        : undefined;
+
+      if (needsFixing.length === 0) {
+        toast.success(`Imported ${plan.summary}.`, {
+          description: skippedNote,
+        });
+        return;
+      }
+      // Stays until closed: these profiles need the user's attention.
+      toast.warning(
+        `Imported ${plan.summary}. ${plural(needsFixing.length, "profile")} ${needsFixing.length === 1 ? "needs" : "need"} fixing in the side panel:`,
+        {
+          duration: Infinity,
+          closeButton: true,
+          description: (
+            <ul className="mt-1 list-disc pl-4">
+              {needsFixing.map((p) => (
+                <li key={p.type + p.profileName}>
+                  {toCapitalize(p.type)} “{p.profileName}”:{" "}
+                  {p.problems.join("; ")}
+                </li>
+              ))}
+              {skippedNote && <li>{skippedNote}</li>}
+            </ul>
+          ),
+        }
+      );
     } catch (error) {
       console.error("Import failed:", error);
       toast.error("An error occurred during the import.");

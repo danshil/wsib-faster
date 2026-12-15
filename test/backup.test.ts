@@ -50,7 +50,7 @@ describe("createBackup", () => {
 
   it("round-trips through readBackup", () => {
     const file = JSON.parse(JSON.stringify(createBackup("snapshot", all)));
-    expect(readBackup(file)).toEqual({ ...all, skipped: 0 });
+    expect(readBackup(file)).toEqual({ ...all, needsFixing: [], skipped: 0 });
   });
 });
 
@@ -68,18 +68,55 @@ describe("readBackup", () => {
     expect(result.providers).toEqual([provider("Old")]);
   });
 
-  it("skips invalid profiles and counts them", () => {
+  it("keeps profiles that break a rule, and says what to fix", () => {
     const result = readBackup({
       type: "providers",
       snapshot: {
         savedProviders: [
           provider("Good"),
           provider("Bad", { invoiceNum: "x-1" }),
+          { providerName: "No label" },
         ],
       },
     });
-    expect(result.providers?.map((p) => p.profileName)).toEqual(["Good"]);
-    expect(result.skipped).toBe(1);
+    expect(result.providers?.map((p) => p.profileName)).toEqual([
+      "Good",
+      "Bad",
+    ]);
+    expect(result.providers?.[1]?.invoiceNum).toBe("x-1"); // kept as it was
+    expect(result.needsFixing).toEqual([
+      {
+        type: "provider",
+        profileName: "Bad",
+        problems: [expect.stringMatching(/^Invoice number: /)],
+      },
+    ]);
+    expect(result.skipped).toBe(1); // no label: not a usable profile
+  });
+
+  it("imports a March 2026 snapshot with phone extensions (fictional values)", () => {
+    const old = {
+      type: "snapshot",
+      exportDate: "2026-03-04T00:00:00.000Z",
+      snapshot: {
+        legalContent: "Disclaimer text",
+        savedLocations: [
+          {
+            ...location,
+            phoneNumber: "4165550100,12345",
+            faxNumber: "4165550101",
+          },
+        ],
+        savedLocations$: { v: 3 },
+        savedProviders: [provider("A", { isDefault: true })],
+        savedProviders$: { v: 3 },
+      },
+    };
+    const result = readBackup(old);
+    expect(result.locations).toHaveLength(1);
+    expect(result.providers).toHaveLength(1);
+    expect(result.needsFixing).toEqual([]);
+    expect(result.skipped).toBe(0);
   });
 });
 

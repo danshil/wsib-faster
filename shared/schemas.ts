@@ -14,8 +14,8 @@ const canadianPostalCodeRegex = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const usZipCodeRegex = /^\d{5}(?:[-\s]\d{4})?$/;
 
 /**
- * Field limits taken from the portal's own `maxlength` attributes (the
- * smaller of Form 8 and FAF). The content scripts set `.value` directly,
+ * Field limits, mostly taken from the portal's own `maxlength` attributes
+ * (the smaller of Form 8 and FAF); exceptions are noted. The content scripts set `.value` directly,
  * which bypasses `maxlength`, so over-long values must be caught here.
  */
 export const MaxLength = {
@@ -24,7 +24,10 @@ export const MaxLength = {
   streetAddress: 30, // Form 8 provStreet (FAF allows 45)
   city: 20,
   postalCode: 11,
-  phone: 15,
+  // The portal's phone/fax boxes say 15, but WSIB accepts longer numbers,
+  // e.g. 16 characters with an extension ("4165550100,12345"). Checked by the
+  // project owner on live submissions, December 2026.
+  phone: 25,
   // WSIB's guide: "Your own invoice number (maximum 11 characters alpha or
   // numeric)". The portal's box allows 15, so 11 always fits.
   invoiceNum: 11,
@@ -64,7 +67,7 @@ export const ProviderSchema = z.object({
     .string()
     .trim()
     .regex(/^[A-Za-z0-9]{0,11}$/, {
-      message: `Your own invoice number: up to ${MaxLength.invoiceNum} letters or numbers`,
+      message: `Up to ${MaxLength.invoiceNum} letters or numbers, no spaces or symbols`,
     }),
   hstNumber: z
     .string()
