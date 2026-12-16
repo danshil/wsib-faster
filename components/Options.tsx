@@ -44,6 +44,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
                 profileType="provider"
                 schema={ProviderSchema}
                 storage={storageConfig.savedProviders}
+                lastNameStorage={storageConfig.lastProviderName}
                 fields={<ProviderFields />}
                 summary={providerSummary}
                 emptyProfile={emptyProvider}
@@ -57,6 +58,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
                 profileType="location"
                 schema={LocationSchema}
                 storage={storageConfig.savedLocations}
+                lastNameStorage={storageConfig.lastLocationName}
                 fields={<LocationFields />}
                 summary={locationSummary}
                 emptyProfile={emptyLocation}

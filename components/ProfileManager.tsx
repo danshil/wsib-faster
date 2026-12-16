@@ -90,6 +90,7 @@ export default function ProfileManager<T extends Profile>({
   });
 
   const { handleSubmit, reset, formState } = form;
+  const { isDirty } = formState;
 
   const handleProfileSelect = (newProfileName?: string) => {
     setSelectedProfileName(newProfileName);
@@ -98,18 +99,33 @@ export default function ProfileManager<T extends Profile>({
   };
 
   useEffect(() => {
-    const onStorageChange = (newProfiles: T[] | null) => {
+    const onStorageChange = async (newProfiles: T[] | null) => {
       const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet);
+      if (!selectedProfileName) return;
 
-      if (
-        selectedProfileName &&
-        !profilesToSet.find((p) => p.profileName === selectedProfileName)
-      ) {
-        lastProfileNameStorage.removeValue();
-        setSelectedProfileName(undefined);
-        reset(blank);
+      // Saved elsewhere (e.g. the settings page): show it, unless the user
+      // is part-way through changing it here.
+      const current = findProfile(profilesToSet, selectedProfileName);
+      if (current) {
+        if (!isDirty) reset(current);
+        return;
       }
+
+      // Renamed elsewhere: follow the new label if it is still the choice.
+      const chosen = findProfile(
+        profilesToSet,
+        await lastProfileNameStorage.getValue()
+      );
+      if (chosen) {
+        setSelectedProfileName(chosen.profileName);
+        reset(chosen);
+        return;
+      }
+
+      lastProfileNameStorage.removeValue();
+      setSelectedProfileName(undefined);
+      reset(blank);
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
@@ -121,6 +137,7 @@ export default function ProfileManager<T extends Profile>({
     lastProfileNameStorage,
     reset,
     blank,
+    isDirty,
   ]);
 
   // Show what needs fixing as soon as a saved profile is opened (e.g. one

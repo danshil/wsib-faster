@@ -1,5 +1,7 @@
 /** List rules for providers and locations (shared/profiles.ts). Fictional data. */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
+import { fakeBrowser } from "wxt/testing/fake-browser";
+import { storageConfig } from "@/shared/storage";
 import {
   emptyLocation,
   emptyProvider,
@@ -9,6 +11,7 @@ import {
   removeProfile,
   restoreProfile,
   saveProfile,
+  storeProfile,
 } from "@/shared/profiles";
 import {
   LocationSchema,
@@ -166,5 +169,51 @@ describe("empty profiles (for “Create new” and “Add”)", () => {
   it("start in Ontario, Canada, and not as the default", () => {
     expect(emptyLocation).toMatchObject({ country: "CAN", province: "ON" });
     expect(emptyProvider.isDefault).toBe(false);
+  });
+});
+
+describe("storeProfile", () => {
+  const items = {
+    profiles: storageConfig.savedLocations,
+    lastName: storageConfig.lastLocationName,
+  };
+
+  beforeEach(async () => {
+    fakeBrowser.reset();
+    await items.profiles.setValue([
+      location({ profileName: "Clinic A", isDefault: true }),
+      location({ profileName: "Clinic B" }),
+    ]);
+  });
+
+  it("keeps the chosen profile chosen when it is renamed", async () => {
+    await items.lastName.setValue("Clinic B");
+    await storeProfile(
+      items,
+      "Clinic B",
+      location({ profileName: "Clinic B (Main)" })
+    );
+    expect(await items.lastName.getValue()).toBe("Clinic B (Main)");
+  });
+
+  it("leaves another chosen profile alone", async () => {
+    await items.lastName.setValue("Clinic A");
+    await storeProfile(items, "Clinic B", location({ profileName: "Renamed" }));
+    expect(await items.lastName.getValue()).toBe("Clinic A");
+  });
+
+  it("stores nothing when the label is taken", async () => {
+    const result = await storeProfile(
+      items,
+      "Clinic B",
+      location({ profileName: "Clinic A" })
+    );
+    expect(result).toEqual({
+      error: 'A profile labelled "Clinic A" already exists.',
+    });
+    expect(names(await items.profiles.getValue())).toEqual([
+      "Clinic A",
+      "Clinic B",
+    ]);
   });
 });

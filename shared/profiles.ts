@@ -2,6 +2,7 @@
  * List rules for saved providers and locations, shared by the side panel
  * and the settings page: unique labels, a single default, label order.
  */
+import type { WxtStorageItem } from "wxt/utils/storage";
 import { mergeByName } from "@/shared/backup";
 import type { Location, Provider } from "@/shared/schemas";
 import { DesignationOptions } from "@/shared/types";
@@ -38,6 +39,36 @@ export function saveProfile<P extends Named>(
       .concat(profile)
       .sort(byLabel),
   };
+}
+
+/**
+ * Saves a profile to storage. When the profile being renamed is the one
+ * chosen for the forms (side panel or portal picker), the choice follows
+ * the new label, so the forms keep using it.
+ */
+export async function storeProfile<P extends Named>(
+  items: {
+    profiles: WxtStorageItem<P[], Record<string, unknown>>;
+    lastName: WxtStorageItem<string | undefined, Record<string, unknown>>;
+  },
+  previousName: string | undefined,
+  profile: P
+): Promise<{ error?: string }> {
+  const result = saveProfile(
+    await items.profiles.getValue(),
+    previousName,
+    profile
+  );
+  if ("error" in result) return result;
+  const renamed =
+    previousName !== undefined &&
+    previousName !== profile.profileName &&
+    (await items.lastName.getValue()) === previousName;
+  // The new choice first: a side panel that sees its profile gone from the
+  // list then follows it instead of clearing the choice.
+  if (renamed) await items.lastName.setValue(profile.profileName);
+  await items.profiles.setValue(result.list);
+  return {};
 }
 
 export function makeDefault<P extends Named>(list: P[], name: string): P[] {

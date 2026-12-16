@@ -12,7 +12,7 @@ import {
   makeDefault,
   removeProfile,
   restoreProfile,
-  saveProfile,
+  storeProfile,
 } from "@/shared/profiles";
 import ManagedList from "./ManagedList";
 import ProfileIdentityFields from "./ProfileIdentityFields";
@@ -23,6 +23,8 @@ interface ProfileListProps<T extends Profile> {
   profileType: T["type"];
   schema: z.ZodType<T, T>;
   storage: WxtStorageItem<T[], Record<string, unknown>>;
+  /** The profile chosen for the forms (side panel / portal picker). */
+  lastNameStorage: WxtStorageItem<string | undefined, Record<string, unknown>>;
   /** The side panel's fields for this kind (ProviderFields / LocationFields). */
   fields: ReactNode;
   summary: (profile: T) => string;
@@ -34,6 +36,7 @@ function ProfileEditor<T extends Profile>({
   profileType,
   schema,
   storage,
+  lastNameStorage,
   fields,
   emptyProfile,
   onDone,
@@ -55,16 +58,15 @@ function ProfileEditor<T extends Profile>({
   }, [profile, trigger]);
 
   async function save(values: T) {
-    const result = saveProfile(
-      await storage.getValue(),
+    const { error } = await storeProfile(
+      { profiles: storage, lastName: lastNameStorage },
       profile?.profileName,
       values
     );
-    if ("error" in result) {
-      setProblem(result.error);
+    if (error) {
+      setProblem(error);
       return;
     }
-    await storage.setValue(result.list);
     toast.success(`Saved “${values.profileName}”.`);
     onDone();
   }
@@ -73,7 +75,6 @@ function ProfileEditor<T extends Profile>({
     <FormProvider {...form}>
       <form
         onSubmit={handleSubmit(save)}
-        onKeyDown={(e) => e.key === "Escape" && onDone()}
         className="bg-muted/40 dark:bg-muted/20 grid gap-3 px-4 py-4"
       >
         <FieldGroup className="gap-2">
