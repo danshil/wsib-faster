@@ -1,5 +1,5 @@
-import { storage } from "wxt/utils/storage";
 import { MatchPattern } from "wxt/utils/match-patterns";
+import { storageConfig } from "@/shared/storage";
 import { defineFeature } from "./define";
 
 const disclaimerUrlPattern = new MatchPattern(
@@ -37,15 +37,15 @@ export async function findAndClickDisclaimerButton() {
 
       if (!legalText) return true;
 
-      const legalContent = storage.defineItem<string>("local:legalContent", {
-        fallback: "",
-      });
-      const storedLegalContent = await legalContent.getValue();
-
-      if (storedLegalContent === legalText) {
+      if ((await storageConfig.legalContent.getValue()) === legalText) {
         button.click();
       } else {
-        await legalContent.setValue(legalText);
+        // New or changed text: the user reads and accepts it once, by hand.
+        button.addEventListener(
+          "click",
+          () => void storageConfig.legalContent.setValue(legalText),
+          { once: true }
+        );
       }
     } catch (error) {
       console.error("Error processing legal content:", error);

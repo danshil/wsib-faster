@@ -64,6 +64,10 @@ export const storageConfig = {
       fallback: undefined,
     }
   ),
+  /** The disclaimer text the user last accepted (see features/disclaimer.ts). */
+  legalContent: storage.defineItem<string>("local:legalContent", {
+    fallback: "",
+  }),
   /** The `GET_WORK_LOCATION` value the user last chose (a location id). */
   lastWorkLocation: storage.defineItem<string | null>(
     "local:lastWorkLocation",

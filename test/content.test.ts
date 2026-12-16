@@ -23,6 +23,7 @@ import {
 } from "@/features/select-action";
 import { functionalAbilities } from "@/portal/fields";
 import { features, isEnabled } from "@/features";
+import { findAndClickDisclaimerButton } from "@/features/disclaimer";
 import { loadPage } from "./portal";
 
 const $ = <T extends Element = HTMLElement>(sel: string) =>
@@ -325,6 +326,47 @@ describe("create-a-new-form workflow", () => {
       }
     }
 
+    expect(clicked).not.toHaveBeenCalled();
+  });
+});
+
+describe("disclaimer", () => {
+  const acceptButton = () =>
+    $<HTMLButtonElement>(
+      "#shellrewrite_disclaimer_legaldisclaimer_button_accept"
+    );
+  const legalText = () =>
+    $("#shellrewrite_disclaimer_legaldisclaimer_label_pagedescription");
+
+  it("does not remember the text until Accept is clicked", async () => {
+    loadPage("disclaimer");
+    await findAndClickDisclaimerButton();
+    expect(await storageConfig.legalContent.getValue()).toBe("");
+  });
+
+  it("remembers the text when the user clicks Accept, and accepts it next time", async () => {
+    loadPage("disclaimer");
+    const shown = legalText().textContent;
+    await findAndClickDisclaimerButton();
+    acceptButton().click(); // the user accepts
+    await vi.waitFor(async () =>
+      expect(await storageConfig.legalContent.getValue()).toBe(shown)
+    );
+
+    loadPage("disclaimer");
+    const clicked = vi.fn();
+    acceptButton().addEventListener("click", clicked);
+    await findAndClickDisclaimerButton();
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("does not accept changed text", async () => {
+    await storageConfig.legalContent.setValue("Terms v1");
+    loadPage("disclaimer");
+    legalText().textContent = "Terms v2";
+    const clicked = vi.fn();
+    acceptButton().addEventListener("click", clicked);
+    await findAndClickDisclaimerButton();
     expect(clicked).not.toHaveBeenCalled();
   });
 });
