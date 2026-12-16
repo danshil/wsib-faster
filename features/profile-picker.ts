@@ -125,13 +125,13 @@ export async function addProfilePicker() {
       provider.select,
       active.providers.map((p) => p.profileName),
       active.provider?.profileName,
-      active.needsFixing
+      active.needsFixing.providers
     );
     setOptions(
       location.select,
       active.locations.map((l) => l.profileName),
       active.location?.profileName,
-      active.needsFixing
+      active.needsFixing.locations
     );
   }
 

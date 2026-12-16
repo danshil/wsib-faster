@@ -4,8 +4,9 @@ import { storageConfig } from "@/shared/storage";
 /**
  * The saved profiles and the ones in use: the last chosen (in the side panel
  * or on the page) if it still exists, otherwise the one marked default.
- * Only profiles that pass the schema are used; the labels of the others are
- * in `needsFixing` (e.g. imported from an old backup with a too-long name).
+ * Only profiles that pass the schema are used. If the chosen one fails, none
+ * is used (never the default instead: that would fill in someone else's
+ * details). `needsFixing` holds the labels of the failing ones, per type.
  */
 export async function loadActiveProfiles() {
   const [providers, locations, lastProviderName, lastLocationName] =
@@ -16,30 +17,31 @@ export async function loadActiveProfiles() {
       storageConfig.lastLocationName.getValue(),
     ]);
 
-  const needsFixing = new Set<string>();
-  const usable = <T extends { profileName: string }>(
+  const providerFixes = new Set<string>();
+  const locationFixes = new Set<string>();
+
+  const pick = <T extends { profileName: string; isDefault: boolean }>(
     list: T[],
-    schema: { safeParse: (value: unknown) => { success: boolean } }
-  ) =>
-    list.filter((p) => {
+    schema: { safeParse: (value: unknown) => { success: boolean } },
+    lastName: string | undefined,
+    needsFixing: Set<string>
+  ) => {
+    const valid = list.filter((p) => {
       if (schema.safeParse(p).success) return true;
       needsFixing.add(p.profileName);
       return false;
     });
-
-  const pick = <T extends { profileName: string; isDefault: boolean }>(
-    list: T[],
-    lastName: string | undefined
-  ) =>
-    (lastName && list.find((p) => p.profileName === lastName)) ||
-    list.find((p) => p.isDefault);
+    if (lastName && list.some((p) => p.profileName === lastName))
+      return valid.find((p) => p.profileName === lastName);
+    return valid.find((p) => p.isDefault);
+  };
 
   return {
     providers,
     locations,
-    provider: pick(usable(providers, ProviderSchema), lastProviderName),
-    location: pick(usable(locations, LocationSchema), lastLocationName),
-    needsFixing,
+    provider: pick(providers, ProviderSchema, lastProviderName, providerFixes),
+    location: pick(locations, LocationSchema, lastLocationName, locationFixes),
+    needsFixing: { providers: providerFixes, locations: locationFixes },
   };
 }
 

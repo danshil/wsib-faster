@@ -219,6 +219,45 @@ describe("Form 8, Treatment and RTW page", () => {
 });
 
 describe("profiles that need fixing", () => {
+  it("does not fill from the default instead of a chosen profile that needs fixing", async () => {
+    // The user chose "Bad": another provider's name must not go on the form.
+    const bad: Provider = {
+      ...provider,
+      profileName: "Bad",
+      providerName: "D".repeat(40),
+      isDefault: false,
+    };
+    loadPage("form8TreatmentAndRtw");
+    const before = field("providerSignature").value;
+    await storageConfig.savedProviders.setValue([provider, bad]);
+    await storageConfig.savedLocations.setValue([location]);
+    await storageConfig.lastProviderName.setValue("Bad");
+    await fillFieldsFromStorage();
+    expect(field("providerSignature").value).toBe(before);
+  });
+
+  it("keeps a provider choosable when a location with its label needs fixing", async () => {
+    await storageConfig.savedProviders.setValue([provider]);
+    await storageConfig.savedLocations.setValue([
+      location,
+      {
+        ...location,
+        profileName: provider.profileName,
+        streetAddress: "S".repeat(40),
+        isDefault: false,
+      },
+    ]);
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    const [p, l] = document
+      .getElementById("wsib-faster-profile-picker")!
+      .querySelectorAll("select");
+    const option = (s: HTMLSelectElement) =>
+      [...s.options].find((o) => o.value === provider.profileName)!;
+    expect(option(p!).disabled).toBe(false);
+    expect(option(l!).disabled).toBe(true);
+  });
+
   it("does not fill from a chosen profile that needs fixing", async () => {
     // e.g. imported from an old backup: the portal box takes 25 characters.
     const bad: Provider = {
