@@ -17,7 +17,7 @@ How it was checked on 2026-12-16:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 237 tests in 12 files pass. Most run the features against
+- `npx vitest run`: 239 tests in 12 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see the to-do list), and the side panel and
@@ -38,8 +38,10 @@ How it was checked on 2026-12-16:
    Before, it was remembered the first time it was shown.
 3. **Profiles that break the rules never fill the form** (e.g. a
    40-character name from an old backup, where the portal takes 25). The
-   profile bar lists them as "(needs fixing)". An imported file that repeats
-   a label keeps the last one.
+   profile bar lists them as "(needs fixing)". If the chosen profile needs
+   fixing, nothing is filled: never the default instead, which would put
+   someone else's details on the form. An imported file that repeats a
+   label keeps the last one.
 4. **The profile bar is never empty.** With no providers or locations it
    shows "Add provider" / "Add location", which open the side panel (or the
    settings page if Chrome refuses). Before, it tried to hide and showed as
