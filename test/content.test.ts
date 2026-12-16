@@ -272,10 +272,41 @@ describe("doubleNavigation", () => {
   it("copies the footer buttons above the form", () => {
     loadPage("form8WorkerDetails");
     const before = document.querySelectorAll('input[name="nextButton"]').length;
-    doubleNavigation("#footerUp", "#footerDown");
+    doubleNavigation("#footerUp", "footerDown");
     expect(document.querySelectorAll('input[name="nextButton"]').length).toBe(
       before * 2
     );
+  });
+
+  it("leaves the portal's ids on its own buttons", () => {
+    loadPage("form8HealthProfessional");
+    const original = document.getElementById("saveButton")!;
+    doubleNavigation("#footerUp", "footerDown");
+
+    expect(document.getElementById("saveButton")).toBe(original);
+    const copy = document.getElementById("wsib-faster-top-saveButton")!;
+    expect(copy).not.toBeNull();
+    expect(
+      copy.compareDocumentPosition(original) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(document.getElementById("footerDown")?.contains(copy)).toBe(true);
+    // Still works like the original: same shortcut key.
+    expect(copy.accessKey).toBe(original.accessKey);
+  });
+
+  it("disables the top copy when the portal disables its button", async () => {
+    loadPage("form8HealthProfessional");
+    doubleNavigation("#footerUp", "footerDown");
+    const original = document.getElementById("saveButton") as HTMLButtonElement;
+    const copy = document.getElementById(
+      "wsib-faster-top-saveButton"
+    ) as HTMLButtonElement;
+
+    // What the portal's disableButtons() does while it saves.
+    original.disabled = true;
+    await vi.waitFor(() => expect(copy.disabled).toBe(true));
+    original.disabled = false;
+    await vi.waitFor(() => expect(copy.disabled).toBe(false));
   });
 });
 
