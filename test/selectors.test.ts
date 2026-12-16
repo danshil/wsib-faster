@@ -186,14 +186,6 @@ describe("navigation and workflow elements", () => {
     ).not.toBeNull();
   });
 
-  it("search page has the 'Create a new Form' button", () => {
-    expect(
-      parsePage("formSearch").querySelector(
-        'input[name="createViewButton"][type="button"]'
-      )
-    ).not.toBeNull();
-  });
-
   it("every form page has #footerUp (expand area / double navigation)", () => {
     for (const p of [
       "form8WorkerDetails",

@@ -18,14 +18,11 @@ import { storageConfig } from "@/shared/storage";
 import { fixTextboxes } from "@/features/textboxes";
 import { notifyIfInvalidCharacters } from "@/features/invalid-characters";
 import {
-  selectTheCreateButton,
-  storeTheCreateOrEditView,
-} from "@/features/create-form";
-import {
   selectServiceLocation,
   selectUserAction,
 } from "@/features/select-action";
 import { functionalAbilities } from "@/portal/fields";
+import { features, isEnabled } from "@/features";
 import { loadPage } from "./portal";
 
 const $ = <T extends Element = HTMLElement>(sel: string) =>
@@ -308,29 +305,26 @@ describe("create-a-new-form workflow", () => {
     expect($<HTMLSelectElement>("#userAction").value).toBe("create");
   });
 
-  it("remembers 'create' and clicks Create on the search page", async () => {
-    loadPage("entry");
-    await storeTheCreateOrEditView();
-    selectUserAction(); // fires the change event the listener waits for
-    await vi.waitFor(async () =>
-      expect(await storage.getItem("session:createNewTelusForm")).toBe(true)
-    );
-
-    loadPage("formSearch");
-    const create = $<HTMLInputElement>('input[name="createViewButton"]');
-    const clicked = vi.fn();
-    create.addEventListener("click", clicked);
-
-    await selectTheCreateButton();
-    expect(clicked).toHaveBeenCalledOnce();
-    expect(await storage.getItem("session:createNewTelusForm")).toBeNull();
-  });
-
-  it("does not click Create when the user did not choose 'create'", async () => {
+  it("never clicks the 'Create a new Form' button, even with an old flag set", async () => {
+    // Left behind by versions that had "Open new forms directly".
+    await storage.setItem("session:createNewTelusForm", true);
+    await storage.setItem("local:settings", { fixCreateForm: true });
     loadPage("formSearch");
     const clicked = vi.fn();
     $('input[name="createViewButton"]').addEventListener("click", clicked);
-    await selectTheCreateButton();
+
+    // Run every feature the way entrypoints/content.ts does.
+    const settings = await storageConfig.settings.getValue();
+    for (const feature of features) {
+      if (!isEnabled(settings, feature)) continue;
+      if (feature.appliesTo && !feature.appliesTo(location)) continue;
+      try {
+        await feature.run({});
+      } catch {
+        // content.ts logs and carries on; so does this test.
+      }
+    }
+
     expect(clicked).not.toHaveBeenCalled();
   });
 });

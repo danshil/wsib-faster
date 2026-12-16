@@ -15,7 +15,6 @@ import shortcutTitles from "./shortcut-titles";
 import workerSignature from "./worker-signature";
 import providerLocation from "./provider-location";
 import profilePicker from "./profile-picker";
-import createForm from "./create-form";
 import selectAction from "./select-action";
 import invalidCharacters from "./invalid-characters";
 import textboxes from "./textboxes";
@@ -33,7 +32,6 @@ export const features = [
   defaultValues,
   savedMedications,
   shortcutTitles,
-  createForm,
   selectAction,
   providerLocation,
   profilePicker,
@@ -45,7 +43,6 @@ export const features = [
 export const featuresForDisplay = [
   disclaimer,
   selectAction,
-  createForm,
   providerLocation,
   profilePicker,
   defaultValues,
