@@ -24,6 +24,7 @@ import {
 import { functionalAbilities } from "@/portal/fields";
 import { features, isEnabled } from "@/features";
 import { findAndClickDisclaimerButton } from "@/features/disclaimer";
+import { shortcutLabel } from "@/features/shortcut-titles";
 import { loadPage } from "./portal";
 
 const $ = <T extends Element = HTMLElement>(sel: string) =>
@@ -319,6 +320,13 @@ describe("doubleNavigation", () => {
     await vi.waitFor(() => expect(copy.disabled).toBe(true));
     original.disabled = false;
     await vi.waitFor(() => expect(copy.disabled).toBe(false));
+  });
+});
+
+describe("shortcut titles", () => {
+  it("names Chrome's access-key shortcut for the platform", () => {
+    expect(shortcutLabel("s", true)).toBe("Control + Option + S");
+    expect(shortcutLabel("s", false)).toBe("Alt + S");
   });
 });
 

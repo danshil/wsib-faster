@@ -1,18 +1,26 @@
 import { defineFeature } from "./define";
 
+/** Chrome's access-key shortcut, e.g. "Alt + S" ("Control + Option + S" on a Mac). */
+export function shortcutLabel(key: string, isMac: boolean) {
+  return `${isMac ? "Control + Option" : "Alt"} + ${key.toUpperCase()}`;
+}
+
+function isMac() {
+  const { userAgentData } = navigator as Navigator & {
+    userAgentData?: { platform: string };
+  };
+  return /mac/i.test(userAgentData?.platform ?? navigator.platform);
+}
+
 /**
- * Adds a title attribute to elements with an accesskey attribute to show the shortcut.
+ * Shows each portal button's keyboard shortcut (its `accesskey`) when the
+ * pointer rests on it.
  */
 export function addTitleForShortcutsToAccessKeys() {
-  const accessKeyElement =
-    document.querySelectorAll<HTMLElement>("[accesskey]");
-  if (accessKeyElement) {
-    accessKeyElement.forEach((element) => {
-      const key = element.getAttribute("accesskey");
-      if (key) {
-        element.title = `Alt + ${key.toUpperCase()}`;
-      }
-    });
+  const mac = isMac();
+  for (const element of document.querySelectorAll<HTMLElement>("[accesskey]")) {
+    const key = element.getAttribute("accesskey");
+    if (key) element.title = shortcutLabel(key, mac);
   }
 }
 
