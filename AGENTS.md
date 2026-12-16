@@ -28,19 +28,23 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 
 | Path                      | What it is                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `entrypoints/content.ts`  | The only content script. Runs every enabled feature, in every portal frame.                                            |
+| `entrypoints/content.ts`  | The only content script. Runs every enabled feature, in every frame of the portal's two hosts.                         |
 | `features/*.ts`           | One file per feature, made with `defineFeature` (id, label, default, `run`). Register new ones in `features/index.ts`. |
 | `portal/fields.ts`        | Names and ids of portal form fields. When TELUS renames a field, change it here.                                       |
 | `shared/`                 | Zod schemas, storage items (`shared/storage.ts`), backup import/export logic.                                          |
 | `components/`             | React UI for the side panel and options page (shadcn/ui on Radix, Tailwind).                                           |
 | `hooks/`                  | React hooks shared by the UI (e.g. `useFileDrop`).                                                                     |
-| `entrypoints/background/` | Opens the side panel on portal tabs.                                                                                   |
+| `entrypoints/background/` | Opens the side panel on portal tabs. `config.ts` lists the portal hosts (`PORTAL`).                                    |
 | `test/`                   | Vitest tests, mostly run against the captured portal pages.                                                            |
+| `docs/REVIEW.md`          | State of the project, decisions that stand, and the to-do list. Read it before starting new work.                      |
+| `docs/portal-scripts.md`  | Excerpts of the portal's own JavaScript (text limits, `toggleBox`, `disableButtons`…) that the code works around.      |
 
 ## Portal facts worth knowing
 
-- The outer site (`providerportal.telushealth.com`) is a single-page app that
-  iframes the old Struts forms (`hsmportal.telushealth.com/reports/*.do`).
+- The outer site (`providerportal.telushealth.com`, forms at
+  `/external/wsib-submit-new-wsib-form`) is a single-page app. It loads the
+  old Struts forms (`hsmportal.telushealth.com/reports/*.do`) in the iframe
+  `#external-app-iFrame`. The extension runs on those two hosts only.
 - Form fields are named `dataElements(<name>)`; use `dataElement()` and
   `byDataElement()` from `portal/fields.ts`.
 - Set values through `utils/autoFill.ts` (it fires `change`) and say
@@ -48,6 +52,11 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
   own handlers run.
 - Province lists are filled by portal JavaScript after a country is chosen,
   so they are empty in the captured pages.
+- The portal's own scripts set some rules that are not in the HTML (text
+  limits, which handler runs on click or focus). They are quoted in
+  `docs/portal-scripts.md`; check there before guessing.
+- Never click the portal's navigation for the user, e.g. "Create a new
+  Form" (`createViewButton`).
 
 ## Commands
 
