@@ -24,6 +24,7 @@ import {
 import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import ProfileSelector from "./ProfileSelector";
+import { saveProfile } from "@/shared/profiles";
 
 type Profile = Provider | Location;
 
@@ -173,28 +174,12 @@ export default function ProfileManager<T extends Profile>({
   };
 
   const onProfileSubmit = async (newProfile: T) => {
-    if (
-      selectedProfileName !== newProfile.profileName &&
-      profiles.find((p) => p.profileName === newProfile.profileName)
-    ) {
-      toast.warning(
-        `A profile with the name "${newProfile.profileName}" already exists.`
-      );
+    const result = saveProfile(profiles, selectedProfileName, newProfile);
+    if ("error" in result) {
+      toast.warning(result.error);
       return;
     }
-
-    // Build a new array of new objects: never mutate objects held in state.
-    const updatedProfiles = profiles
-      .filter((p) => p.profileName !== selectedProfileName)
-      .map((p) => (newProfile.isDefault ? { ...p, isDefault: false } : p))
-      .concat(newProfile);
-
-    updatedProfiles.sort((a, b) =>
-      a.profileName.localeCompare(b.profileName, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      })
-    );
+    const updatedProfiles = result.list;
 
     try {
       await Promise.all([
