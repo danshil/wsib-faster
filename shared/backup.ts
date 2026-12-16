@@ -234,7 +234,11 @@ export interface MergeResult<T> {
  */
 export function mergeByName<
   T extends { profileName: string; isDefault: boolean },
->(existing: T[], incoming: T[]): MergeResult<T> {
+>(existing: T[], fromFile: T[]): MergeResult<T> {
+  // A file may repeat a label; keep the last one, as saving would.
+  const incoming = [
+    ...new Map(fromFile.map((p) => [p.profileName, p])).values(),
+  ];
   const incomingNames = new Set(incoming.map((p) => p.profileName));
   const newDefault = incoming.some((p) => p.isDefault);
 

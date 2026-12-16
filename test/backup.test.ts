@@ -189,6 +189,14 @@ describe("mergeByName", () => {
     expect({ added, replaced }).toEqual({ added: 1, replaced: 1 });
   });
 
+  it("keeps one profile per label from a file that repeats one", () => {
+    const a1 = provider("A", { providerName: "First" });
+    const a2 = provider("A", { providerName: "Second" });
+    const { merged, added } = mergeByName([], [a1, a2]);
+    expect(merged).toEqual([a2]);
+    expect(added).toBe(1);
+  });
+
   it("keeps a single default", () => {
     const { merged } = mergeByName(
       [provider("A", { isDefault: true })],

@@ -190,6 +190,22 @@ describe("Form 8, Treatment and RTW page", () => {
   });
 });
 
+describe("profiles that need fixing", () => {
+  it("does not fill from a chosen profile that needs fixing", async () => {
+    // e.g. imported from an old backup: the portal box takes 25 characters.
+    const bad: Provider = {
+      ...provider,
+      profileName: "Bad",
+      providerName: "D".repeat(40),
+    };
+    loadPage("form8TreatmentAndRtw");
+    const before = field("providerSignature").value;
+    await storageConfig.lastProviderName.setValue("Bad");
+    await fillWith(bad);
+    expect(field("providerSignature").value).toBe(before);
+  });
+});
+
 describe("FAF, Health Professional page", () => {
   it("fills designation, signature and contact details", async () => {
     loadPage("fafHealthProfessional");
