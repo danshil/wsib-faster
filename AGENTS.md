@@ -46,8 +46,6 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - Set values through `utils/autoFill.ts` (it fires `change`) and say
   explicitly whether to overwrite. Tick boxes with `click()` so the portal's
   own handlers run.
-- Some answers are deliberately not automatic (e.g. functional abilities get
-  a button, the signature gets a button): the clinician must still act.
 - Province lists are filled by portal JavaScript after a country is chosen,
   so they are empty in the captured pages.
 

@@ -211,6 +211,18 @@ describe("functional abilities (Form 8, Treatment and RTW)", () => {
     ).toBe(true);
   });
 
+  it("fires focus on the FAF's Yes, so the portal hides the 'If no, when' date", () => {
+    // The FAF's radios run toggleBox('whenHide', this.value) on focus, not click.
+    loadPage("fafWorkerDetails");
+    const focused = vi.fn();
+    $('input[name="dataElements(rtwDiscussion)"][value="Y"]').addEventListener(
+      "focus",
+      focused
+    );
+    clickDiscussedRTWRadioButtons();
+    expect(focused).toHaveBeenCalledOnce();
+  });
+
   it("leaves the FAF's question alone once it is answered No", () => {
     loadPage("fafWorkerDetails");
     const no = $<HTMLInputElement>(
