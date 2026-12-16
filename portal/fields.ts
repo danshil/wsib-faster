@@ -85,14 +85,16 @@ export const futureDateFieldIds = [
 export const placeholderOnlyDateFieldIds = ["dateOfBirth"];
 
 /**
- * Free-text areas whose real limit is enforced server-side / on the printed
- * PDF but not in the HTML. `rows` is the height that fits the limit.
+ * Free-text areas the portal limits only in JavaScript: its `check_length`
+ * cuts the text to these lengths on keyup, mouseout and blur (see
+ * docs/portal-scripts.md). WSIB Faster sets them as `maxlength` so the text
+ * is never cut silently. `rows` is the height that fits the limit.
  */
 export const textareaLimits: Record<
   string,
   { maxLength: number; rows: number; cols?: number }
 > = {
-  understandingDesc: { maxLength: 121, rows: 2 },
-  diagnosis: { maxLength: 56, rows: 1, cols: 64 },
-  treatmentPlanDetails: { maxLength: 91, rows: 1 },
+  understandingDesc: { maxLength: 120, rows: 2 },
+  diagnosis: { maxLength: 55, rows: 1, cols: 64 },
+  treatmentPlanDetails: { maxLength: 90, rows: 1 },
 };

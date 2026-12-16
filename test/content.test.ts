@@ -73,20 +73,20 @@ describe("fixTextboxes", () => {
 
     const story = field<HTMLTextAreaElement>("understandingDesc");
     const diagnosis = field<HTMLTextAreaElement>("diagnosis");
-    expect(story.maxLength).toBe(121);
-    expect(diagnosis.maxLength).toBe(56);
-    expect(story.nextElementSibling?.textContent).toBe("0 / 121");
+    expect(story.maxLength).toBe(120);
+    expect(diagnosis.maxLength).toBe(55);
+    expect(story.nextElementSibling?.textContent).toBe("0 / 120");
 
     diagnosis.value = "Lumbar strain";
     diagnosis.dispatchEvent(new Event("input"));
-    expect(diagnosis.nextElementSibling?.textContent).toBe("13 / 56");
+    expect(diagnosis.nextElementSibling?.textContent).toBe("13 / 55");
   });
 
   it("limits the treatment plan on Treatment and RTW", () => {
     loadPage("form8TreatmentAndRtw");
     fixTextboxes();
     expect(field<HTMLTextAreaElement>("treatmentPlanDetails").maxLength).toBe(
-      91
+      90
     );
   });
 });

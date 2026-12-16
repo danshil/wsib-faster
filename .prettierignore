@@ -32,3 +32,5 @@ web-ext.config.ts
 /components/ui/
 # Captured portal pages: keep byte-for-byte
 test/fixtures/
+# Quotes the portal's code as written
+docs/portal-scripts.md
