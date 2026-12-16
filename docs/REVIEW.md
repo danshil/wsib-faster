@@ -20,8 +20,11 @@ How it was checked on 2026-12-16:
 - `npx vitest run`: 239 tests in 12 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
-  125 kB (it bundles Zod, see the to-do list), and the side panel and
-  settings page share a 590 kB chunk (React, Radix, Zod).
+  125 kB (it bundles Zod, see the to-do list). The side panel and settings
+  page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 41 kB
+  `shared-ui` chunk; the background loads only the 13 kB `browser-api`
+  chunk. `wxt.config.ts` names these chunks and sets the size warning to
+  700 kB (Vite's 500 kB default is meant for websites).
 - The same checks pass on Node 26.15.0, which CI now uses (`.nvmrc`).
 - In Chromium, with the built extension and saved pages served locally
   (the real portal was never contacted): the profile bar's "Add provider"
