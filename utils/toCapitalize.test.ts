@@ -16,7 +16,7 @@ describe("toCapitalize", () => {
   });
 
   it("throws on non-string input", () => {
-    // @ts-expect-error
+    // @ts-expect-error -- deliberately the wrong type, to check it throws
     expect(() => toCapitalize(123)).toThrow();
   });
 });
