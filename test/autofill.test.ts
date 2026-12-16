@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { browser } from "wxt/browser";
 import { storageConfig } from "@/shared/storage";
 import {
   MaxLength,
@@ -149,12 +150,39 @@ describe("profile picker on the form page", () => {
     ).toHaveLength(1);
   });
 
-  it("stays hidden when no profiles are saved", async () => {
+  it("offers Add provider and Add location when none are saved", async () => {
     await storageConfig.savedProviders.setValue([]);
     await storageConfig.savedLocations.setValue([]);
+    const sendMessage = vi
+      .spyOn(browser.runtime, "sendMessage")
+      .mockResolvedValue(undefined);
     loadPage("form8HealthProfessional");
     await addProfilePicker();
-    expect(picker().hidden).toBe(true);
+
+    expect(picker()).not.toBeNull();
+    expect(picker().hidden).toBe(false);
+    const buttons = [...picker().querySelectorAll("button")];
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      "Add provider",
+      "Add location",
+    ]);
+    // A button inside the portal's form must never submit it.
+    expect(buttons.every((b) => b.type === "button")).toBe(true);
+
+    buttons[0]!.click();
+    expect(sendMessage).toHaveBeenCalledWith({ type: "openSidePanel" });
+  });
+
+  it("marks a profile that needs fixing", async () => {
+    await storageConfig.savedProviders.setValue([
+      provider,
+      { ...provider, profileName: "Bad", providerName: "D".repeat(40) },
+    ]);
+    loadPage("form8HealthProfessional");
+    await addProfilePicker();
+    const bad = [...selects()[0]!.options].find((o) => o.value === "Bad")!;
+    expect(bad.textContent).toBe("Bad (needs fixing)");
+    expect(bad.disabled).toBe(true);
   });
 });
 

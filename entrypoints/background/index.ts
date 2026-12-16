@@ -1,7 +1,11 @@
 import { defineBackground } from "wxt/utils/define-background";
 import { MatchPattern } from "wxt/utils/match-patterns";
 import { browser } from "wxt/browser";
-import { setTelusSidePanel, focusTabAndEnableSidePanel } from "./scripts";
+import {
+  setTelusSidePanel,
+  focusTabAndEnableSidePanel,
+  handleMessage,
+} from "./scripts";
 import { URL } from "./config";
 
 const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(URL.TELUS_ORIGIN);
@@ -12,6 +16,11 @@ export default defineBackground({
     browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
     browser.storage.session.setAccessLevel({
       accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+    });
+
+    // Not async: the side panel must open while the user's click still counts.
+    browser.runtime.onMessage.addListener((message, sender) => {
+      handleMessage(message, sender);
     });
 
     browser.runtime.onInstalled?.addListener(async () => {
