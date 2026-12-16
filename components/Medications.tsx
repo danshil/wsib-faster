@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +13,8 @@ import {
   type Medication,
 } from "@/shared/medications";
 import { storageConfig } from "@/shared/storage";
-import { SettingsGroup, SettingsRow, SettingsSection } from "./SettingsPanel";
+import { SettingsSection } from "./SettingsPanel";
+import ManagedList from "./ManagedList";
 
 const saved = storageConfig.savedMedications;
 
@@ -22,10 +22,13 @@ function EditRow({
   medication,
   onDone,
 }: {
-  medication: Medication;
+  /** Undefined for a new entry. */
+  medication: Medication | undefined;
   onDone: () => void;
 }) {
-  const [draft, setDraft] = useState(medication);
+  const [draft, setDraft] = useState<Medication>(
+    medication ?? { medication: "", dose: "", frequency: "", duration: "" }
+  );
   const [problem, setProblem] = useState<string>();
 
   async function save(event: React.FormEvent) {
@@ -35,8 +38,11 @@ function EditRow({
       setProblem(parsed.error.issues[0]?.message);
       return;
     }
+    const current = await saved.getValue();
     await saved.setValue(
-      replaceMedication(await saved.getValue(), medication, parsed.data)
+      medication
+        ? replaceMedication(current, medication, parsed.data)
+        : addMedication(current, parsed.data).list
     );
     onDone();
   }
@@ -80,7 +86,6 @@ function EditRow({
 
 export default function Medications() {
   const [list, setList] = useState<Medication[]>([]);
-  const [editing, setEditing] = useState<Medication>();
 
   useEffect(() => {
     saved.getValue().then(setList);
@@ -105,51 +110,18 @@ export default function Medications() {
   return (
     <SettingsSection
       title="Saved medications"
-      description="Save a row on Form 8's Treatment page to add it here."
+      description="Save a row on Form 8's Treatment page, or add one here."
     >
-      <SettingsGroup>
-        {list.length === 0 && (
-          <p className="text-muted-foreground px-4 py-3 text-sm">
-            No saved medications yet.
-          </p>
-        )}
-        {list.map((m) => {
-          const label = medicationLabel(m);
-          return editing && sameMedication(editing, m) ? (
-            <EditRow
-              key={medicationKey(m)}
-              medication={m}
-              onDone={() => setEditing(undefined)}
-            />
-          ) : (
-            <SettingsRow
-              key={medicationKey(m)}
-              title={label}
-              control={
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setEditing(m)}
-                    aria-label={`Edit ${label}`}
-                  >
-                    <Pencil /> Edit
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => remove(m)}
-                    aria-label={`Delete ${label}`}
-                    title="Delete"
-                  >
-                    <Trash2 />
-                  </Button>
-                </>
-              }
-            />
-          );
-        })}
-      </SettingsGroup>
+      <ManagedList
+        items={list}
+        itemKey={medicationKey}
+        title={medicationLabel}
+        itemName={medicationLabel}
+        renderEditor={(m, close) => <EditRow medication={m} onDone={close} />}
+        onDelete={remove}
+        addLabel="Add medication"
+        emptyText="No saved medications yet."
+      />
     </SettingsSection>
   );
 }
