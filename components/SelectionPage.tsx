@@ -20,6 +20,7 @@ import {
   FieldDescription,
 } from "./ui/field";
 import ProfileManager from "./ProfileManager";
+import { Toaster } from "./ui/sonner";
 import { emptyLocation, emptyProvider } from "@/shared/profiles";
 import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
@@ -130,6 +131,8 @@ export default function SelectionPage() {
             <LocationFields />
           </ProfileManager>
         </FieldSet>
+        {/* One container for both profile managers' messages. */}
+        <Toaster position="bottom-center" />
       </ErrorBoundary>
     );
   } else {

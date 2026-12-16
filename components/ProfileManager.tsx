@@ -21,7 +21,6 @@ import {
   ButtonGroup,
   ButtonGroupSeparator,
 } from "@/components/ui/button-group";
-import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import ProfileSelector from "./ProfileSelector";
 import { saveProfile } from "@/shared/profiles";
@@ -274,7 +273,6 @@ export default function ProfileManager<T extends Profile>({
           </FieldGroup>
         </form>
       </FormProvider>
-      <Toaster position="bottom-center" />
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
