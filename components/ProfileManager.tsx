@@ -41,6 +41,8 @@ interface ProfileManagerProps<T extends Profile> {
   >;
   initialProfiles: T[];
   initialSelectedProfileName?: string;
+  /** Starting values for "Create New" (it must carry `type`). */
+  emptyProfile: T;
   children: React.ReactNode;
 }
 
@@ -61,8 +63,10 @@ export default function ProfileManager<T extends Profile>({
   lastProfileNameStorage,
   initialProfiles,
   initialSelectedProfileName,
+  emptyProfile,
   children,
 }: ProfileManagerProps<T>) {
+  const blank = emptyProfile as DefaultValues<T>;
   const [profiles, setProfiles] = useState<T[]>(initialProfiles);
   const [selectedProfileName, setSelectedProfileName] = useState<
     string | undefined
@@ -82,7 +86,7 @@ export default function ProfileManager<T extends Profile>({
 
   const form = useForm<T>({
     resolver: zodResolver(schema),
-    defaultValues: findProfile(profiles, selectedProfileName),
+    defaultValues: findProfile(profiles, selectedProfileName) ?? blank,
   });
 
   const { handleSubmit, reset, formState } = form;
@@ -90,7 +94,7 @@ export default function ProfileManager<T extends Profile>({
   const handleProfileSelect = (newProfileName?: string) => {
     setSelectedProfileName(newProfileName);
     lastProfileNameStorage.setValue(newProfileName);
-    reset(findProfile(profiles, newProfileName));
+    reset(findProfile(profiles, newProfileName) ?? blank);
   };
 
   useEffect(() => {
@@ -104,14 +108,20 @@ export default function ProfileManager<T extends Profile>({
       ) {
         lastProfileNameStorage.removeValue();
         setSelectedProfileName(undefined);
-        reset();
+        reset(blank);
       }
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, selectedProfileName, lastProfileNameStorage, reset]);
+  }, [
+    profilesStorage,
+    selectedProfileName,
+    lastProfileNameStorage,
+    reset,
+    blank,
+  ]);
 
   // Show what needs fixing as soon as a saved profile is opened (e.g. one
   // imported from an older backup), not only after "Update" is pressed.
@@ -160,7 +170,7 @@ export default function ProfileManager<T extends Profile>({
       ]);
       setSelectedProfileName(backupProfile?.profileName);
       setProfiles(remainingProfiles);
-      reset(backupProfile);
+      reset((backupProfile as DefaultValues<T> | undefined) ?? blank);
 
       toast.success(
         `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`

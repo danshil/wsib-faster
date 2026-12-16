@@ -20,6 +20,7 @@ import {
   FieldDescription,
 } from "./ui/field";
 import ProfileManager from "./ProfileManager";
+import { emptyLocation, emptyProvider } from "@/shared/profiles";
 import ProviderFields from "./ProviderFields";
 import LocationFields from "./LocationFields";
 
@@ -111,6 +112,7 @@ export default function SelectionPage() {
             lastProfileNameStorage={storageConfig.lastProviderName}
             initialProfiles={savedProviders}
             initialSelectedProfileName={lastProviderName}
+            emptyProfile={emptyProvider}
           >
             <ProviderFields />
           </ProfileManager>
@@ -123,6 +125,7 @@ export default function SelectionPage() {
             lastProfileNameStorage={storageConfig.lastLocationName}
             initialProfiles={savedLocations}
             initialSelectedProfileName={lastLocationName}
+            emptyProfile={emptyLocation}
           >
             <LocationFields />
           </ProfileManager>

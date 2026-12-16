@@ -8,6 +8,18 @@ import ThemeProvider from "@/components/ui/theme-provider";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import DataManagement from "./DataManagement";
 import Medications from "./Medications";
+import ProfileList from "./ProfileList";
+import ProviderFields from "./ProviderFields";
+import LocationFields from "./LocationFields";
+import { SettingsSection } from "./SettingsPanel";
+import { LocationSchema, ProviderSchema } from "@/shared/schemas";
+import { storageConfig } from "@/shared/storage";
+import {
+  emptyLocation,
+  emptyProvider,
+  locationSummary,
+  providerSummary,
+} from "@/shared/profiles";
 import About from "./About";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -24,6 +36,32 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           </header>
           <main className="mx-auto grid max-w-3xl gap-10 px-6 py-8">
             <Features />
+            <SettingsSection
+              title="Providers"
+              description="Who is filling in the form: name, designation and invoice number."
+            >
+              <ProfileList
+                profileType="provider"
+                schema={ProviderSchema}
+                storage={storageConfig.savedProviders}
+                fields={<ProviderFields />}
+                summary={providerSummary}
+                emptyProfile={emptyProvider}
+              />
+            </SettingsSection>
+            <SettingsSection
+              title="Locations"
+              description="Where you work: address, phone and fax."
+            >
+              <ProfileList
+                profileType="location"
+                schema={LocationSchema}
+                storage={storageConfig.savedLocations}
+                fields={<LocationFields />}
+                summary={locationSummary}
+                emptyProfile={emptyLocation}
+              />
+            </SettingsSection>
             <Medications />
             <DataManagement />
             <About />

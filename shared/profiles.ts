@@ -73,3 +73,29 @@ export function locationSummary(l: Location): string {
     l.country === "CAN" ? undefined : l.country
   ).join(", ");
 }
+
+/** Starting values for a new provider ("Create new" and "Add provider"). */
+export const emptyProvider: Provider = {
+  type: "provider",
+  profileName: "",
+  isDefault: false,
+  providerName: "",
+  designation: "",
+  otherDesignation: "",
+  invoiceNum: "",
+  hstNumber: "",
+};
+
+/** Starting values for a new location: Ontario, Canada, as on the forms. */
+export const emptyLocation: Location = {
+  type: "location",
+  profileName: "",
+  isDefault: false,
+  streetAddress: "",
+  city: "",
+  postalCode: "",
+  country: "CAN",
+  province: "ON",
+  phoneNumber: "",
+  faxNumber: "",
+};

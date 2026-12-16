@@ -1,0 +1,166 @@
+import { useEffect, useState, type ReactNode } from "react";
+import type { WxtStorageItem } from "wxt/utils/storage";
+import { FormProvider, useForm, type DefaultValues } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
+import { Star } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { FieldGroup } from "@/components/ui/field";
+import type { Location, Provider } from "@/shared/schemas";
+import {
+  makeDefault,
+  removeProfile,
+  restoreProfile,
+  saveProfile,
+} from "@/shared/profiles";
+import ManagedList from "./ManagedList";
+import ProfileIdentityFields from "./ProfileIdentityFields";
+
+type Profile = Provider | Location;
+
+interface ProfileListProps<T extends Profile> {
+  profileType: T["type"];
+  schema: z.ZodType<T, T>;
+  storage: WxtStorageItem<T[], Record<string, unknown>>;
+  /** The side panel's fields for this kind (ProviderFields / LocationFields). */
+  fields: ReactNode;
+  summary: (profile: T) => string;
+  emptyProfile: T;
+}
+
+function ProfileEditor<T extends Profile>({
+  profile,
+  profileType,
+  schema,
+  storage,
+  fields,
+  emptyProfile,
+  onDone,
+}: Omit<ProfileListProps<T>, "summary"> & {
+  /** Undefined for a new profile. */
+  profile: T | undefined;
+  onDone: () => void;
+}) {
+  const [problem, setProblem] = useState<string>();
+  const form = useForm<T>({
+    resolver: zodResolver(schema),
+    defaultValues: (profile ?? emptyProfile) as DefaultValues<T>,
+  });
+  const { handleSubmit, trigger, formState } = form;
+
+  // Show what needs fixing as soon as a saved profile is opened.
+  useEffect(() => {
+    if (profile) trigger();
+  }, [profile, trigger]);
+
+  async function save(values: T) {
+    const result = saveProfile(
+      await storage.getValue(),
+      profile?.profileName,
+      values
+    );
+    if ("error" in result) {
+      setProblem(result.error);
+      return;
+    }
+    await storage.setValue(result.list);
+    toast.success(`Saved “${values.profileName}”.`);
+    onDone();
+  }
+
+  return (
+    <FormProvider {...form}>
+      <form
+        onSubmit={handleSubmit(save)}
+        onKeyDown={(e) => e.key === "Escape" && onDone()}
+        className="bg-muted/40 dark:bg-muted/20 grid gap-3 px-4 py-4"
+      >
+        <FieldGroup className="gap-2">
+          <ProfileIdentityFields profileType={profileType} />
+          {fields}
+        </FieldGroup>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {problem && (
+            <p role="alert" className="text-destructive mr-auto text-sm">
+              {problem}
+            </p>
+          )}
+          <Button type="button" variant="ghost" onClick={onDone}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={formState.isSubmitting}>
+            Save
+          </Button>
+        </div>
+      </form>
+    </FormProvider>
+  );
+}
+
+/** Providers or locations on the settings page, in the standard list. */
+export default function ProfileList<T extends Profile>(
+  props: ProfileListProps<T>
+) {
+  const { profileType, schema, storage, summary } = props;
+  const [list, setList] = useState<T[]>([]);
+
+  useEffect(() => {
+    storage.getValue().then(setList);
+    return storage.watch((value) => setList(value ?? []));
+  }, [storage]);
+
+  async function remove(profile: T) {
+    await storage.setValue(
+      removeProfile(await storage.getValue(), profile.profileName)
+    );
+    toast(`Deleted “${profile.profileName}”.`, {
+      action: {
+        label: "Undo",
+        onClick: async () =>
+          storage.setValue(restoreProfile(await storage.getValue(), profile)),
+      },
+    });
+  }
+
+  async function setDefault(profile: T) {
+    await storage.setValue(
+      makeDefault(await storage.getValue(), profile.profileName)
+    );
+    toast.success(
+      `“${profile.profileName}” is now the default ${profileType}.`
+    );
+  }
+
+  return (
+    <ManagedList
+      items={list}
+      itemKey={(p) => p.profileName}
+      title={(p) => p.profileName}
+      itemName={(p) => p.profileName}
+      summary={summary}
+      tags={(p) => [
+        ...(p.isDefault ? ["Default"] : []),
+        ...(schema.safeParse(p).success ? [] : ["Needs fixing"]),
+      ]}
+      actions={(p) =>
+        !p.isDefault && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDefault(p)}
+            aria-label={`Make ${p.profileName} the default`}
+          >
+            <Star /> Make default
+          </Button>
+        )
+      }
+      renderEditor={(p, close) => (
+        <ProfileEditor {...props} profile={p} onDone={close} />
+      )}
+      onDelete={remove}
+      addLabel={`Add ${profileType}`}
+      emptyText={`No ${profileType}s yet.`}
+    />
+  );
+}

@@ -1,6 +1,8 @@
 /** List rules for providers and locations (shared/profiles.ts). Fictional data. */
 import { describe, it, expect } from "vitest";
 import {
+  emptyLocation,
+  emptyProvider,
   locationSummary,
   makeDefault,
   providerSummary,
@@ -8,7 +10,12 @@ import {
   restoreProfile,
   saveProfile,
 } from "@/shared/profiles";
-import type { Location, Provider } from "@/shared/schemas";
+import {
+  LocationSchema,
+  ProviderSchema,
+  type Location,
+  type Provider,
+} from "@/shared/schemas";
 
 const provider = (profileName: string, extra: Partial<Provider> = {}) =>
   ({
@@ -131,5 +138,33 @@ describe("summaries", () => {
       )
     ).toBe("1 Test Rd, Buffalo NY, USA");
     expect(locationSummary(location({ streetAddress: "" }))).toBe("Ottawa ON");
+  });
+});
+
+describe("empty profiles (for “Create new” and “Add”)", () => {
+  it("save once the visible required fields are filled in", () => {
+    expect(
+      ProviderSchema.safeParse({
+        ...emptyProvider,
+        profileName: "New",
+        providerName: "Dr New",
+        designation: "Physician",
+        invoiceNum: "12345",
+      }).success
+    ).toBe(true);
+    expect(
+      LocationSchema.safeParse({
+        ...emptyLocation,
+        profileName: "New",
+        streetAddress: "1 Test Rd",
+        city: "Ottawa",
+        postalCode: "K1A 0B1",
+      }).success
+    ).toBe(true);
+  });
+
+  it("start in Ontario, Canada, and not as the default", () => {
+    expect(emptyLocation).toMatchObject({ country: "CAN", province: "ON" });
+    expect(emptyProvider.isDefault).toBe(false);
   });
 });
