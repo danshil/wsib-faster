@@ -71,7 +71,7 @@ describe("saveProfile", () => {
 
   it("refuses a label another profile already has", () => {
     expect(saveProfile(list, "Beta", provider("Alpha"))).toEqual({
-      error: 'A profile labelled "Alpha" already exists.',
+      error: "A profile labelled “Alpha” already exists.",
     });
   });
 
@@ -209,7 +209,7 @@ describe("storeProfile", () => {
       location({ profileName: "Clinic A" })
     );
     expect(result).toEqual({
-      error: 'A profile labelled "Clinic A" already exists.',
+      error: "A profile labelled “Clinic A” already exists.",
     });
     expect(names(await items.profiles.getValue())).toEqual([
       "Clinic A",

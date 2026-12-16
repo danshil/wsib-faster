@@ -34,7 +34,7 @@ export function addSignButton() {
     id: "wsib-faster-sign",
     type: "button",
     textContent: "Sign",
-    title: `Fill in "${workerName()}"`,
+    title: `Fill in “${workerName()}”`,
     className: "button button_hover",
     style: "width: auto; margin-left: 4px;",
   });

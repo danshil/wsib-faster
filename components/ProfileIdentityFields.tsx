@@ -49,6 +49,7 @@ export default function ProfileIdentityFields({
                 Set as Default
               </FieldLabel>
               <Checkbox
+                id={profileType + field.name}
                 name={profileType + field.name}
                 checked={field.value}
                 onCheckedChange={field.onChange}

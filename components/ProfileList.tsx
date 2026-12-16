@@ -1,4 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { WxtStorageItem } from "wxt/utils/storage";
 import { FormProvider, useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -50,12 +56,39 @@ function ProfileEditor<T extends Profile>({
     resolver: zodResolver(schema),
     defaultValues: (profile ?? emptyProfile) as DefaultValues<T>,
   });
-  const { handleSubmit, trigger, formState } = form;
+  const { handleSubmit, trigger, reset, formState } = form;
+  // Read during render so react-hook-form keeps it up to date.
+  const { isDirty } = formState;
+  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const seen = useRef(JSON.stringify(profile));
+  const opened = profile !== undefined;
+  const label = profile?.profileName;
 
   // Show what needs fixing as soon as a saved profile is opened.
   useEffect(() => {
-    if (profile) trigger();
-  }, [profile, trigger]);
+    if (opened) trigger();
+  }, [opened, trigger]);
+
+  // Saved elsewhere (e.g. the side panel) while open here: show the new
+  // values, or warn if the user has unsaved changes here.
+  const onSavedElsewhere = useEffectEvent((latest: T) => {
+    const now = JSON.stringify(latest);
+    if (now === seen.current) return;
+    seen.current = now;
+    if (isDirty) {
+      setChangedElsewhere(true);
+      return;
+    }
+    reset(latest as DefaultValues<T>);
+    trigger();
+  });
+  useEffect(() => {
+    if (label === undefined) return;
+    return storage.watch((list) => {
+      const latest = list?.find((p) => p.profileName === label);
+      if (latest) onSavedElsewhere(latest);
+    });
+  }, [storage, label]);
 
   async function save(values: T) {
     const { error } = await storeProfile(
@@ -75,12 +108,20 @@ function ProfileEditor<T extends Profile>({
     <FormProvider {...form}>
       <form
         onSubmit={handleSubmit(save)}
+        // A message about the last Save goes once anything is typed.
+        onChange={() => setProblem(undefined)}
         className="bg-muted/40 dark:bg-muted/20 grid gap-3 px-4 py-4"
       >
         <FieldGroup className="gap-2">
           <ProfileIdentityFields profileType={profileType} />
           {fields}
         </FieldGroup>
+        {changedElsewhere && (
+          <p role="status" className="text-muted-foreground text-sm">
+            This profile was changed elsewhere since you opened it. Saving
+            replaces those changes.
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {problem && (
             <p role="alert" className="text-destructive mr-auto text-sm">

@@ -29,7 +29,7 @@ export function saveProfile<P extends Named>(
     list.some((p) => p.profileName === profile.profileName)
   ) {
     return {
-      error: `A profile labelled "${profile.profileName}" already exists.`,
+      error: `A profile labelled “${profile.profileName}” already exists.`,
     };
   }
   return {

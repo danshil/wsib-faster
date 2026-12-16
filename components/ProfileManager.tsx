@@ -190,7 +190,7 @@ export default function ProfileManager<T extends Profile>({
       reset((backupProfile as DefaultValues<T> | undefined) ?? blank);
 
       toast.success(
-        `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`
+        `${capitalizedProfileType} “${selectedProfileName}” deleted.`
       );
     } catch (error) {
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
@@ -218,7 +218,7 @@ export default function ProfileManager<T extends Profile>({
       reset(newProfile);
 
       toast.success(
-        `${capitalizedProfileType} "${newProfile.profileName}" saved`
+        `${capitalizedProfileType} “${newProfile.profileName}” saved.`
       );
     } catch (error) {
       console.error(`Error saving ${profileType}:`, error);
