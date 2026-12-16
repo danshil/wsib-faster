@@ -203,6 +203,31 @@ describe("functional abilities (Form 8, Treatment and RTW)", () => {
     expect(field("abilityLiftAbleTo").checked).toBe(true);
   });
 
+  it("answers the FAF's 'discussed Return To Work' with Yes", () => {
+    loadPage("fafWorkerDetails");
+    clickDiscussedRTWRadioButtons();
+    expect(
+      $<HTMLInputElement>(
+        'input[name="dataElements(rtwDiscussion)"][value="Y"]'
+      ).checked
+    ).toBe(true);
+  });
+
+  it("leaves the FAF's question alone once it is answered No", () => {
+    loadPage("fafWorkerDetails");
+    const no = $<HTMLInputElement>(
+      'input[name="dataElements(rtwDiscussion)"][value="N"]'
+    );
+    no.checked = true;
+    clickDiscussedRTWRadioButtons();
+    expect(no.checked).toBe(true);
+    expect(
+      $<HTMLInputElement>(
+        'input[name="dataElements(rtwDiscussion)"][value="Y"]'
+      ).checked
+    ).toBe(false);
+  });
+
   it("answers 'Discussed RTW' with Yes only if unanswered", () => {
     loadPage("form8TreatmentAndRtw");
     clickDiscussedRTWRadioButtons();

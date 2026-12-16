@@ -67,6 +67,19 @@ describe("functional-ability checkboxes (Form 8, Treatment and RTW)", () => {
   });
 });
 
+describe("FAF 'discussed Return To Work' (Worker Details)", () => {
+  it("radio buttons exist", () => {
+    const doc = parsePage("fafWorkerDetails");
+    for (const v of ["Y", "N"]) {
+      expect(
+        doc.querySelector(
+          `input[name="dataElements(rtwDiscussion)"][value="${v}"]`
+        )
+      ).not.toBeNull();
+    }
+  });
+});
+
 describe("sensible default values", () => {
   it.each(defaultFieldValues)(
     "[name=%s] exists and accepts %s",
