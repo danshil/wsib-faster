@@ -75,16 +75,16 @@ export const storageConfig = {
       fallback: null,
     }
   ),
-  /**
-   * Feature on/off switches by feature id. Missing ids use the feature's own
-   * default (see `isEnabled` in features/define.ts), so new features don't
-   * need a storage migration.
-   */
   /** Saved rows of Form 8's medication table (see shared/medications.ts). */
   savedMedications: storage.defineItem<Medication[]>("local:savedMedications", {
     fallback: [],
     version: 1,
   }),
+  /**
+   * Feature on/off switches by feature id. Missing ids use the feature's own
+   * default (see `isEnabled` in features/define.ts), so new features don't
+   * need a storage migration.
+   */
   settings: storage.defineItem<Record<string, boolean>>("local:settings", {
     fallback: {},
   }),

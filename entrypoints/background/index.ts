@@ -1,14 +1,11 @@
 import { defineBackground } from "wxt/utils/define-background";
-import { MatchPattern } from "wxt/utils/match-patterns";
 import { browser } from "wxt/browser";
 import {
   setTelusSidePanel,
   focusTabAndEnableSidePanel,
   handleMessage,
 } from "./scripts";
-import { URL } from "./config";
-
-const TELUS_ORIGIN_MATCH_PATTERN = new MatchPattern(URL.TELUS_ORIGIN);
+import { PORTAL, isPortalUrl } from "./config";
 
 export default defineBackground({
   type: "module",
@@ -25,7 +22,7 @@ export default defineBackground({
 
     browser.runtime.onInstalled?.addListener(async () => {
       const telusTabs = await browser.tabs.query({
-        url: URL.TELUS_ORIGIN,
+        url: PORTAL.MATCHES,
       });
       for (const tab of telusTabs) {
         if (tab.id) await setTelusSidePanel(tab.id, true);
@@ -35,16 +32,13 @@ export default defineBackground({
     browser.tabs.onUpdated?.addListener(async (tabId, changeInfo) => {
       if (!changeInfo.url) return;
 
-      await setTelusSidePanel(
-        tabId,
-        TELUS_ORIGIN_MATCH_PATTERN.includes(changeInfo.url)
-      );
+      await setTelusSidePanel(tabId, isPortalUrl(changeInfo.url));
     });
 
     browser.action.onClicked?.addListener(async () => {
       try {
         const [telusTab] = await browser.tabs.query({
-          url: URL.TELUS_ORIGIN,
+          url: PORTAL.MATCHES,
         });
 
         if (telusTab) return await focusTabAndEnableSidePanel(telusTab);
@@ -52,15 +46,15 @@ export default defineBackground({
         const [blankActiveTab] = await browser.tabs.query({
           active: true,
           lastFocusedWindow: true,
-          url: URL.NEW_TABS,
+          url: PORTAL.NEW_TABS,
         });
         if (blankActiveTab?.id)
           return browser.tabs.update(blankActiveTab.id, {
-            url: URL.PROVIDER_PORTAL,
+            url: PORTAL.HOME,
           });
 
         const newTab = await browser.tabs.create({
-          url: URL.PROVIDER_PORTAL,
+          url: PORTAL.HOME,
         });
         if (newTab?.id) await setTelusSidePanel(newTab.id, true);
       } catch (error) {

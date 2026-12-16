@@ -5,6 +5,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { browser, type Browser } from "wxt/browser";
 import { handleMessage, openSidePanel } from "@/entrypoints/background/scripts";
+import { PORTAL, isPortalUrl } from "@/entrypoints/background/config";
+import contentScript from "@/entrypoints/content";
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -51,5 +53,22 @@ describe("handleMessage", () => {
     handleMessage("openSidePanel", fromTab);
     handleMessage({ type: "openSidePanel" }, {});
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe("portal hosts", () => {
+  it("knows the portal's two hosts and nothing else", () => {
+    expect(
+      isPortalUrl("https://providerportal.telushealth.com/disclaimer")
+    ).toBe(true);
+    expect(
+      isPortalUrl("https://hsmportal.telushealth.com/reports/GenericForm.do")
+    ).toBe(true);
+    expect(isPortalUrl("https://www.telushealth.com/")).toBe(false);
+    expect(isPortalUrl("chrome://newtab/")).toBe(false);
+  });
+
+  it("runs the content script on the portal's hosts only", () => {
+    expect(contentScript.matches).toEqual(PORTAL.MATCHES);
   });
 });

@@ -3,7 +3,7 @@ import { storageConfig } from "@/shared/storage";
 import { defineFeature } from "./define";
 
 const disclaimerUrlPattern = new MatchPattern(
-  "*://*.telushealth.com/disclaimer*"
+  "https://providerportal.telushealth.com/disclaimer*"
 );
 
 export async function findAndClickDisclaimerButton() {
