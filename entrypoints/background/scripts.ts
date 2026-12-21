@@ -1,4 +1,6 @@
 import { browser, type Browser } from "wxt/browser";
+import { isAddressRequest } from "@/shared/address";
+import { answerAddressRequest } from "./places";
 
 export async function setTelusSidePanel(tabId: number, enabled: boolean) {
   try {
@@ -39,11 +41,21 @@ export async function openSidePanel(tabId: number) {
   }
 }
 
-/** Messages from the content script (see features/profile-picker.ts). */
+/**
+ * Messages from the content script (see features/profile-picker.ts and
+ * features/employer-address.ts). Returns whether `sendResponse` will be
+ * called later: Chrome then keeps the channel open.
+ */
 export function handleMessage(
   message: unknown,
-  sender: Browser.runtime.MessageSender
-) {
+  sender: Browser.runtime.MessageSender,
+  sendResponse: (response: unknown) => void = () => {}
+): boolean {
+  if (isAddressRequest(message)) {
+    void answerAddressRequest(message).then(sendResponse);
+    return true;
+  }
+
   const tabId = sender.tab?.id;
   if (
     typeof message === "object" &&
@@ -54,4 +66,5 @@ export function handleMessage(
   ) {
     void openSidePanel(tabId);
   }
+  return false;
 }

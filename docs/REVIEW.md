@@ -108,6 +108,10 @@ Settled with the owner; don't reopen them without asking.
 - The portal's JavaScript is quoted in excerpts only, in
   `docs/portal-scripts.md`, not copied whole.
 - WXT stays.
+- **Address suggestions are for employers only** (2026-12-21). The patient's
+  address never leaves the browser; its province comes from the postal code,
+  worked out locally. See
+  `docs/superpowers/specs/2026-12-21-employer-address-design.md`.
 
 Two findings from the review were checked and withdrawn; don't raise them
 again without new evidence:

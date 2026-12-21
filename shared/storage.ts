@@ -81,6 +81,13 @@ export const storageConfig = {
     version: 1,
   }),
   /**
+   * The user's own key for employer address suggestions (see
+   * entrypoints/background/places.ts). Never put it in a backup.
+   */
+  googlePlacesKey: storage.defineItem<string>("local:googlePlacesKey", {
+    fallback: "",
+  }),
+  /**
    * Feature on/off switches by feature id. Missing ids use the feature's own
    * default (see `isEnabled` in features/define.ts), so new features don't
    * need a storage migration.

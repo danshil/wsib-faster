@@ -6,6 +6,7 @@ import ErrorFallback from "@/components/ErrorFallback";
 import Features from "@/components/Features";
 import ThemeProvider from "@/components/ui/theme-provider";
 import { ModeToggle } from "@/components/ui/mode-toggle";
+import AddressSuggestions from "./AddressSuggestions";
 import DataManagement from "./DataManagement";
 import Medications from "./Medications";
 import ProfileList from "./ProfileList";
@@ -65,6 +66,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               />
             </SettingsSection>
             <Medications />
+            <AddressSuggestions />
             <DataManagement />
             <About />
           </main>

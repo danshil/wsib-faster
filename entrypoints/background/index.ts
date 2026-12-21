@@ -16,9 +16,9 @@ export default defineBackground({
     });
 
     // Not async: the side panel must open while the user's click still counts.
-    browser.runtime.onMessage.addListener((message, sender) => {
-      handleMessage(message, sender);
-    });
+    browser.runtime.onMessage.addListener((message, sender, sendResponse) =>
+      handleMessage(message, sender, sendResponse)
+    );
 
     browser.runtime.onInstalled?.addListener(async () => {
       const telusTabs = await browser.tabs.query({

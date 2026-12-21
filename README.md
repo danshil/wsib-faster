@@ -28,6 +28,6 @@ Agentic AI was used extensively in professionalizing and improving this technolo
 
 - This extension does not store, log, or transmit any patient personal health information (PHI).
 - The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
-- The extension does not make any external network requests and no data in the extension leaves the browser.
+- The extension makes no external network requests, with one exception that is off by default: employer address suggestions. If you turn them on and add your own Google API key, the text you type in the employer's address box on the FAF, and the suggestion you choose, are sent to Google. The patient's address and other details are never sent.
 - Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
 - Saved medications hold only the medication, dose, frequency and duration that you choose to save, never anything about the patient.

@@ -18,6 +18,8 @@ import profilePicker from "./profile-picker";
 import selectAction from "./select-action";
 import invalidCharacters from "./invalid-characters";
 import textboxes from "./textboxes";
+import employerAddress from "./employer-address";
+import provinceFromPostalCode from "./province-from-postal-code";
 import { isEnabled, type FeatureContext } from "./define";
 import { hasEditableField } from "@/portal/fields";
 
@@ -32,6 +34,8 @@ export const features = [
   countryOrder,
   dateShortcuts,
   defaultValues,
+  provinceFromPostalCode,
+  employerAddress,
   savedMedications,
   shortcutTitles,
   selectAction,
@@ -50,6 +54,8 @@ export const featuresForDisplay = [
   defaultValues,
   dateShortcuts,
   savedMedications,
+  provinceFromPostalCode,
+  employerAddress,
   countryOrder,
   functionalAbilities,
   discussedRtw,

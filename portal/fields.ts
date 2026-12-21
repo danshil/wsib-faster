@@ -40,6 +40,25 @@ export const defaultFieldValues: [string, string][] = [
   [dataElement("followupAppointment"), "followupAppointment_AsNeeded"],
 ];
 
+/** FAF: the employer's address, as `dataElements(...)` suffixes. */
+export const employerAddressFields = {
+  street: "employerStreet",
+  city: "employerCity",
+  country: "employerCountryCode",
+  province: "employerProvince",
+  postalCode: "employerPostalCode",
+};
+
+/** The patient's postal code, country and province: Form 8, then the FAF. */
+export const patientAddressFields = [
+  { postalCode: "postalCode", country: "countryCode", province: "province" },
+  {
+    postalCode: "workerPostalCode",
+    country: "workerCountryCode",
+    province: "workerProvince",
+  },
+];
+
 /** `id`s of the country `<select>`s (Canada and USA are moved to the top). */
 export const countrySelectIds = [
   "countrySelectId",

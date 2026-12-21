@@ -10,7 +10,7 @@ export default defineConfig({
   manifest: () => ({
     name: "WSIB Faster",
     permissions: ["sidePanel", "storage", "tabs"],
-    host_permissions: ["https://maps.googleapis.com/*"],
+    host_permissions: ["https://places.googleapis.com/*"],
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission),
   }),
   vite: () => ({
@@ -47,6 +47,15 @@ export default defineConfig({
             {
               name: "browser-api",
               test: /node_modules[\\/](wxt|@wxt-dev|@webext-core)[\\/]/,
+              priority: 3,
+            },
+            // Our own code the background shares with the pages. Without
+            // this it lands in "shared-ui", which loads React, and the
+            // background crashes on start. Add any other module of ours
+            // that entrypoints/background/ imports.
+            {
+              name: "shared-data",
+              test: /[\\/]shared[\\/](storage|address|types)\.ts$/,
               priority: 3,
             },
             { name: "vendor", test: /node_modules/, priority: 2 },
