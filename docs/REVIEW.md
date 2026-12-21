@@ -206,27 +206,63 @@ Open:
 `test/autofill.test.ts`. Item 1 needs the same record of what was filled, so
 build it to be reused.
 
-### B. Unsaved or newer changes are lost between open editors
+### B. Editing saved profiles loses changes
 
-One cause: the side panel, the settings page and the import dialog each hold
-a copy of the data, and only the settings page's `ProfileEditor` warns when
-the stored one changes. Found by reading the code, not yet reproduced:
+**Not started: the owner has asked for no fix yet.** Rewritten on 2026-12-21
+after replaying each case in Chromium with the built extension, except where
+a line says otherwise. This is about the side panel and the settings page,
+not the WSIB form, so none of it needs the portal's code.
 
-- **Side panel** (`ProfileManager.tsx`): choosing a profile on the form page
-  discards a half-typed one without asking.
-- **Side panel:** "Update" saves over a newer version of the same profile
-  without the warning the settings page shows.
-- **Settings page** (`ManagedList.tsx`): an open editor closes, losing its
-  changes, when its entry is renamed or deleted elsewhere. The same goes for
-  saved medications.
-- **Import** (`DataManagement.tsx`): "Import and replace" writes lists read
-  when the file was chosen, undoing anything saved while the dialog was open.
+**Typed changes disappear without a warning** when the user:
 
-- **Proposed:** one rule everywhere: keep the draft, say that the entry
-  changed elsewhere, and read storage again just before saving. The import
-  fix is separate and small: redo the merge inside `apply`.
-- **First step:** the import fix. Then decide whether item 6 (one profile
-  editor) comes first, since it would replace the side panel's half of this.
+1. picks another profile in the side panel's own menu (`handleProfileSelect`
+   in `ProfileManager.tsx`);
+2. clicks Edit on another profile on the settings page, even while adding a
+   new one (`ManagedList.tsx` keeps one editor open at a time);
+3. picks a profile in the bar on the WSIB form while typing in the side
+   panel;
+4. renames or deletes the profile in the other editor. The side panel moves
+   to the new name or goes blank; the settings page closes its editor.
+
+The first two need only one window, so they are the likeliest. Saved
+medications use the same list, so 2 and 4 should apply to them too (from
+reading the code).
+
+**Old details replace newer ones.** This is the more serious half: the old
+values are saved, and then filled into forms.
+
+5. Update in the side panel saves every box, not only those the user
+   changed. With B's name half-changed there, correcting B's invoice number
+   on the settings page is undone by Update. Nothing in the side panel says
+   that B changed.
+6. "Reset Provider" then brings back the old values, not the newest.
+7. "Set as Default" is one of those boxes. If the profile being edited was
+   the default and another is made the default elsewhere, Update switches the
+   default back.
+8. The settings page warns in case 5, but Save still replaces the newer
+   values.
+9. "Import and replace" (`DataManagement.tsx`) writes lists worked out when
+   the file was chosen. A provider added while the question was open is gone
+   after confirming.
+
+**Why:** each editor works on its own copy and saves all of it. The side
+panel's menu also does two jobs: it chooses the profile that fills the form
+and the one being edited. That is behind 3, and behind "Create New" changing
+the open form (item A, case 3).
+
+Proposed, not yet approved:
+
+- Save only the boxes the user changed, on top of the newest saved version,
+  and check the result against the schema. If the same box was changed in
+  both places, ask. A warning alone is not enough (case 8).
+- Ask before discarding anything typed.
+- Separate the two jobs of the side panel's menu, so choosing a profile for
+  the form never touches the one being edited.
+- Import: read storage again and redo the merge inside `apply`.
+
+**First step:** the owner's go-ahead. The import fix is small and stands
+alone. Decide item 6 (one profile editor) before the side panel work, since
+it may replace that editor.
 
 ### C. The disclaimer is missed when it loads slowly
 
@@ -326,7 +362,8 @@ any code (use `docs/superpowers/specs/`).
 ### 6. One profile editor (back burner)
 
 - **Decided:** later. The side panel and the settings page both edit
-  profiles, in different ways. Item B lists what that costs today.
+  profiles, in different ways. Item B lists what that costs today,
+  and should be decided together with this.
 - **Open:** which editor stays; whether the side panel becomes a picker that
   opens the shared editor.
 - **First step:** compare `components/SelectionPage.tsx` /
