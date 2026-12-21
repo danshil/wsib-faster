@@ -18,8 +18,8 @@ The script:
     disclaimer) from each capture,
   * inlines/localizes stylesheets and small images and drops scripts, fonts and
     other external resources, so pages open offline and never call the portal,
-  * applies the replacements (case-insensitive), then fails if any "forbidden"
-    pattern is still present anywhere in the output.
+  * applies the replacements, then fails if any "forbidden" pattern is still
+    present anywhere in the output. Both ignore case.
 
 Patient fields should already be empty in the capture: save pages before
 entering any patient data, and redact search results (as was done here).
@@ -93,15 +93,15 @@ for fname, outname, which in PAGES:
     open(f"{OUT}/{outname}", "w", encoding="utf-8").write(s)
 
 for f in os.listdir(f"{OUT}/css"):
-    p = f"{OUT}/css/{f}"; text = open(p, encoding="utf-8", errors="replace").read(); open(p, "w").write(scrub(text))
+    p = f"{OUT}/css/{f}"; text = open(p, encoding="utf-8", errors="replace").read(); open(p, "w", encoding="utf-8").write(scrub(text))
 
 # verify
 bad = []
 for root, _, files in os.walk(OUT):
     for f in files:
-        data = open(os.path.join(root, f), "rb").read().decode("latin-1").lower()
+        data = open(os.path.join(root, f), "rb").read().decode("utf-8", "replace")
         for pat in FORBIDDEN:
-            if re.search(pat, data): bad.append((f, pat))
+            if re.search(pat, data, re.I): bad.append((f, pat))
 if bad:
     print("FORBIDDEN VALUES STILL PRESENT:", bad); sys.exit(1)
 print(f"OK: wrote {OUT}; no forbidden values found")
