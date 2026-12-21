@@ -2,7 +2,7 @@
   "name": "wsib-faster",
   "description": "A browser extension to accelerate field completion on the Telus WSIB portal",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",

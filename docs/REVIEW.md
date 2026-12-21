@@ -104,7 +104,7 @@ and CI were added. The git history has the details.
 
 Settled with the owner; don't reopen them without asking.
 
-- The version stays `0.0.0` until the extension is public.
+- The version is `0.1.0` since 2026-12-21, when the repository was public.
 - "Report an issue" links stay. The repository is public now, and the link
   works (checked 2026-12-21; GitHub ignores the double slash in its path).
 - Date-shortcut buttons keep their tab stops.
