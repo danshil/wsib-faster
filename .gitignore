@@ -28,3 +28,10 @@ web-ext.config.ts
 *.local
 .script
 .ai
+# Real values used to anonymize portal captures (never commit)
+scripts/fixture-replacements.local.json
+.env
+.env.*
+
+# Plan-execution scratch (superpowers)
+.superpowers/

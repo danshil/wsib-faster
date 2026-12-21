@@ -1,6 +1,6 @@
 import { useFormContext, useWatch, Controller } from "react-hook-form";
-import type { Provider } from "@/assets/schemas";
-import { DesignationOptions } from "@/assets/types";
+import { MaxLength, type Provider } from "@/shared/schemas";
+import { DesignationOptions } from "@/shared/types";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import {
@@ -12,12 +12,13 @@ import {
 } from "./ui/select";
 
 export default function ProviderFields() {
-  const { setValue } = useFormContext<Provider>();
-  const watchDesignation = useWatch({ name: "designation" });
+  const { control, setValue } = useFormContext<Provider>();
+  const watchDesignation = useWatch({ control, name: "designation" });
 
   return (
     <>
       <Controller
+        control={control}
         name="providerName"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -37,6 +38,7 @@ export default function ProviderFields() {
         )}
       />
       <Controller
+        control={control}
         name="designation"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -75,6 +77,7 @@ export default function ProviderFields() {
       />
       {watchDesignation === "Other" && (
         <Controller
+          control={control}
           name="otherDesignation"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -96,6 +99,7 @@ export default function ProviderFields() {
         />
       )}
       <Controller
+        control={control}
         name="invoiceNum"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
@@ -108,8 +112,8 @@ export default function ProviderFields() {
                 id={field.name}
                 aria-invalid={fieldState.invalid}
                 type="text"
-                inputMode="numeric"
-                placeholder="e.g., 123456789"
+                maxLength={MaxLength.invoiceNum}
+                placeholder="Your own reference, e.g. INV0001"
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </div>{" "}
@@ -117,6 +121,7 @@ export default function ProviderFields() {
         )}
       />
       <Controller
+        control={control}
         name="hstNumber"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>

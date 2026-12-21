@@ -1,6 +1,4 @@
-import { Controller } from "react-hook-form";
-import type { Provider, Location } from "@/assets/schemas";
-import { Input } from "./ui/input";
+import toCapitalize from "@/utils/toCapitalize";
 import {
   Select,
   SelectContent,
@@ -8,35 +6,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { Checkbox } from "./ui/checkbox";
-import { Field, FieldError, FieldGroup, FieldLabel } from "./ui/field";
+import { Field, FieldLabel } from "./ui/field";
+import ProfileIdentityFields from "./ProfileIdentityFields";
 
-interface ProfileSelectorProps<T> {
-  profiles: T[];
+interface ProfileSelectorProps {
+  /** Lower-case noun used for ids and labels, e.g. "provider". */
+  profileType: string;
+  /** Only the names are needed here, so accept anything that has one. */
+  profiles: { profileName: string }[];
   selectedProfile?: string;
   onSelectProfile: (profile?: string) => void;
 }
 
-interface ProviderProfileSelectorProps extends ProfileSelectorProps<Provider> {
-  profileType: "provider";
-}
-
-interface LocationProfileSelectorProps extends ProfileSelectorProps<Location> {
-  profileType: "location";
-}
-
-export default function ProfileSelector(
-  props: ProviderProfileSelectorProps
-): React.ReactElement;
-export default function ProfileSelector(
-  props: LocationProfileSelectorProps
-): React.ReactElement;
 export default function ProfileSelector({
   profileType,
   profiles,
   selectedProfile,
   onSelectProfile,
-}: ProviderProfileSelectorProps | LocationProfileSelectorProps) {
+}: ProfileSelectorProps) {
   const label = toCapitalize(profileType);
 
   return (
@@ -71,51 +58,7 @@ export default function ProfileSelector({
           </SelectContent>
         </Select>
       </Field>
-      <Controller
-        name="profileName"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid} orientation={"horizontal"}>
-            <FieldLabel
-              htmlFor={profileType + field.name}
-              className="min-w-1/4"
-            >
-              Profile Label
-            </FieldLabel>
-            <div className="w-full flex-col">
-              <Input
-                {...field}
-                id={profileType + field.name}
-                aria-invalid={fieldState.invalid}
-                placeholder={`Enter a unique name for this profile`}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </div>
-          </Field>
-        )}
-      />
-      <Controller
-        name="isDefault"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldGroup data-slot="checkbox-group" className="flex-row">
-              <FieldLabel
-                htmlFor={profileType + field.name}
-                className="min-w-1/4"
-              >
-                Set as Default
-              </FieldLabel>
-              <Checkbox
-                name={profileType + field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                aria-invalid={fieldState.invalid}
-                className="ml-2"
-              />
-            </FieldGroup>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
+      <ProfileIdentityFields profileType={profileType} />
     </>
   );
 }

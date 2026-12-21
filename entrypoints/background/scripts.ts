@@ -1,3 +1,5 @@
+import { browser, type Browser } from "wxt/browser";
+
 export async function setTelusSidePanel(tabId: number, enabled: boolean) {
   try {
     await browser.sidePanel.setOptions({
@@ -20,5 +22,36 @@ export async function focusTabAndEnableSidePanel(tab: Browser.tabs.Tab) {
     await setTelusSidePanel(tab.id, true);
   } catch (error) {
     console.error("Error focusing tab and enabling side panel:", error);
+  }
+}
+
+/**
+ * Opens the side panel on `tabId`, or the settings page if Chrome refuses
+ * (e.g. the panel is not enabled on that tab). Chrome only opens the panel
+ * while handling a user's click, so call this before awaiting anything else.
+ */
+export async function openSidePanel(tabId: number) {
+  try {
+    await browser.sidePanel.open({ tabId });
+  } catch (error) {
+    console.warn("Could not open the side panel; opening settings.", error);
+    await browser.runtime.openOptionsPage();
+  }
+}
+
+/** Messages from the content script (see features/profile-picker.ts). */
+export function handleMessage(
+  message: unknown,
+  sender: Browser.runtime.MessageSender
+) {
+  const tabId = sender.tab?.id;
+  if (
+    typeof message === "object" &&
+    message !== null &&
+    "type" in message &&
+    message.type === "openSidePanel" &&
+    tabId !== undefined
+  ) {
+    void openSidePanel(tabId);
   }
 }

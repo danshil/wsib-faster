@@ -1,0 +1,233 @@
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=10">
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+	
+
+
+	
+
+
+
+
+
+
+
+
+
+	
+		
+
+
+
+
+
+
+
+<link rel="stylesheet" href="css/wsib_on_default_10001_white_medium.css">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/bootstrap-datepicker3.css">
+<link rel="stylesheet" href="css/bootstrap.css">
+
+		<meta http-equiv="X-UA-Compatible" content="IE=10">
+		
+		
+		
+		
+		
+		
+		
+		<title>Search</title>
+	</head>
+	<body>
+		
+
+
+
+
+
+
+<link rel="stylesheet" href="css/ChangePrivder.css">
+<table width="100%" class="headerimagetable" border="0" cellspacing="0" cellpadding="0">
+	<tbody><tr>
+	    <td width="160" rowspan="2">
+		<img src="img/wsiblogo.gif" style="
+    padding-top: 5px;
+    padding-bottom: 5px;"></td> 
+	    <td valign="top">
+	    
+	     </td>
+	     <td width="2" rowspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+	     <td valign="bottom" width="30%">
+	 		<div align="left">
+	 		        <span align="left">
+				       <input name="createViewButton" class="button" style="width: 128px;" type="button" value="Create a new Form">
+			     	</span>
+	 				<span align="right" style="margin-left: 10px;">
+						<input name="viewButton" class="button" style="width: 128px;" type="button" value="View/Edit Forms">
+			    	</span>
+	 		</div>
+	 		
+	     </td>
+	     <td valign="bottom">	      		
+		    <div align="right">
+		    &nbsp;&nbsp;
+							
+					    <i>Service Location</i>
+						&nbsp;&nbsp;&nbsp;
+						<div class="ChangePrivderDropDown">
+			
+				 				<a class="ChangePrivderDropBtn" href="https://hsmportal.telushealth.com/reports/SelectProfileAction.do?currentDropDownSelectedIndex=5&amp;userAction=create&amp;GET_WORK_LOCATION=1000001&amp;GET_LOCATION_ROLE=067&amp;GET_LOCATION_REFERRAL=No+Program&amp;GET_WSIB_LOCATION_ID=100000001#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+								    100 EXAMPLE ST UNIT 1 TORONTO ON A1A 1A1 CANADA <img src="img/ArrowDown.png" width="15" height="10">
+								</a>
+								<div class="ChangePrivderDropDown-content" align="center" aria-labelledby="dropdownMenuLink">
+					   				<a class="ChangePrivderDropDown-item" id="changeProviderLink" href="https://hsmportal.telushealth.com/reports/SelectProfileAction.do?userAction=resetProfile">Change Profile</a>
+								</div>
+								
+						</div>
+			  
+			</div>
+    	</td>
+	</tr>
+</tbody></table>
+		<table width="100%" border="0" cellspacing="0" cellpadding="0" class="green">
+  <tbody><tr> 
+	<td align="right"> 
+    </td>
+  </tr>
+</tbody></table>
+		
+		 
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" class="lighttexttable" height="20">
+  <tbody><tr> 
+    <td align="right"><a class="main_tab" href="https://hsmportal.telushealth.com/reports/web/guide/eReportUserGuide.pdf" target="blank">User Guide</a>
+    </td>
+  </tr>
+</tbody></table>
+
+
+             
+
+
+
+
+<span class="defaulttext_red_bold"><b>
+</b></span>
+<form name="formsSearchForm" method="post" action="https://hsmportal.telushealth.com/reports/FormSearchAction.do">
+
+
+
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tbody><tr>
+ <td width="1%">&nbsp;&nbsp;</td>
+ <td align="left" width="99%"><span class="defaulttext_bold">Create a new Form<br><br></span></td> 
+</tr>
+<tr>
+  <td width="1%">&nbsp;&nbsp;</td>
+ <td align="left" width="99%"><span class="defaulttext">TO CREATE:<br><br></span></td> 
+</tr>
+<tr>
+  <td width="1%">&nbsp;&nbsp;</td>
+ <td align="left" width="99%"><span class="defaulttext">Forms can only be created for active profiles.<br><br>If you wish to create a form, you must enter a valid Claim Number and specific Form Type.<br><br>Some forms will allow you to create the form even if you don't know the Claim Number. If you do not know the Claim Number you may enter "NOCLAIM" in the Claim Number field. The Form Type is always required to create a new form.<br><br></span></td> 
+</tr>
+</tbody></table>
+<br>
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+ <tbody><tr>    
+    <td width="13%" align="center" class="defaulttext_bold">Claim Number:</td>
+    <td width="10%" align="left" class="defaulttext_bold">Form Type:</td>
+    <td width="14%" align="left" class="defaulttext_bold">Invoice Number:</td>       
+    <td width="18%" align="left" class="defaulttext_bold">Last Name:</td>
+    <td width="15%" align="left" class="defaulttext_bold">First Name:</td>
+    <td width="15%" align="left" class="defaulttext_bold">Create Start Date:</td>       
+    <td width="15%" align="left" class="defaulttext_bold">Create End Date:</td>       
+
+ </tr>
+ <tr>
+  <td align="center" class="defaulttext"><input type="text" name="claimNumber" maxlength="8" size="10" value="" class="defaulttext"></td>
+  <td align="left" class="defaulttext">
+   <select name="formType" class="defaulttext"><option value="" selected="selected"></option>
+	<option value="Form8">Form 8</option>
+<option value="Form26">Form 26</option>
+<option value="FAF">FAF</option>
+ 
+	<option value="ALL">ALL</option></select>
+ </td>
+ <td align="left" class="defaulttext"><input type="text" name="invoiceNum" maxlength="15" size="16" value="" class="defaulttext"></td>
+
+ <td align="left" class="defaulttext"><input type="text" name="lastName" maxlength="25" size="25" value="" class="defaulttext"></td>
+ <td align="left" class="defaulttext"><input type="text" name="firstName" maxlength="15" size="15" value="" class="defaulttext"></td>
+ 
+ 						 
+ <td align="left" class="defaulttext">
+   <input id="createStartDate" name="createStartDate">
+
+ </td>
+ <td align="left">
+   <input id="createEndDate" name="createEndDate">
+ </td> 
+  
+ </tr>
+</tbody></table><br>
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+ <tbody><tr>	
+ <td width="2%" align="left">&nbsp;</td>
+  <td width="98%" align="left"><br> 
+   <button name="searchButton" class="button" accesskey="S"><u>S</u>EARCH</button>
+    &nbsp;&nbsp;<button name="resetButton" class="button" accesskey="R"><u>R</u>ESET</button>     	     
+  </td>  
+ </tr>  	
+</tbody></table>
+
+</form>
+
+
+
+
+
+		
+	
+	
+		
+	
+		
+
+		
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+	<tbody><tr>
+    	<td align="center">
+      <div align="center">
+        <br>
+        </div>
+    </td>
+  	</tr>
+</tbody></table>
+	
+
+
+
+
+
+
+
+</body></html>

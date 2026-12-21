@@ -1,6 +1,8 @@
 /// <reference types="google.maps" />
 
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
+import { defineContentScript } from "wxt/utils/define-content-script";
+import { PORTAL } from "@/entrypoints/background/config";
 
 /**
  * This content script runs in the MAIN world (the TELUS page's own JS
@@ -10,7 +12,7 @@ import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
  * cannot see objects created by a <script> tag injected into the page.
  */
 export default defineContentScript({
-  matches: ["https://*.telushealth.com/*"],
+  matches: PORTAL.MATCHES,
   allFrames: true,
   world: "MAIN",
   async main() {

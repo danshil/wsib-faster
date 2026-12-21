@@ -1,0 +1,235 @@
+# WSIB Faster: state of the project and to-do list
+
+Last updated 2026-12-16. This page is for whoever works on the project next,
+person or AI. Read it with `AGENTS.md` (rules and layout) and
+`docs/portal-scripts.md` (the portal code the extension works around).
+
+## Current state
+
+WSIB Faster is a Chrome (MV3) extension built with WXT, React and
+TypeScript. One content script runs the features in `features/` in every
+frame of the portal's two hosts: `providerportal.telushealth.com` (the outer
+single-page app) and `hsmportal.telushealth.com` (the Struts forms in the
+iframe `#external-app-iFrame`). The side panel and the settings page edit
+provider and location profiles, kept in `chrome.storage`.
+
+How it was checked on 2026-12-16:
+
+- `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
+  tests too.
+- `npx vitest run`: 239 tests in 12 files pass. Most run the features against
+  the anonymized portal pages in `test/fixtures/portal/`.
+- `npm run build` passes. The build is about 840 kB: the content script is
+  125 kB (it bundles Zod, see the to-do list). The side panel and settings
+  page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 41 kB
+  `shared-ui` chunk; the background loads only the 13 kB `browser-api`
+  chunk. `wxt.config.ts` names these chunks and sets the size warning to
+  700 kB (Vite's 500 kB default is meant for websites).
+- The same checks pass on Node 26.15.0, which CI now uses (`.nvmrc`).
+- In Chromium, with the built extension and saved pages served locally
+  (the real portal was never contacted): the profile bar's "Add provider"
+  button opens the side panel, and saving a profile shows one message.
+
+## What changed in this round
+
+1. **"Open new forms directly" is gone.** It clicked the "Create a new
+   Form" button (`createViewButton`) after you chose "Create a new Form" in
+   the "Please select a function" menu. The owner never wanted that click.
+   "Start a new form by default" stays: it only picks the menu option.
+2. **The disclaimer** is remembered only when you click Accept, and is
+   accepted automatically only if its text is the same as last time.
+   Before, it was remembered the first time it was shown.
+3. **Profiles that break the rules never fill the form** (e.g. a
+   40-character name from an old backup, where the portal takes 25). The
+   profile bar lists them as "(needs fixing)". If the chosen profile needs
+   fixing, nothing is filled: never the default instead, which would put
+   someone else's details on the form. An imported file that repeats a
+   label keeps the last one.
+4. **The profile bar is never empty.** With no providers or locations it
+   shows "Add provider" / "Add location", which open the side panel (or the
+   settings page if Chrome refuses). Before, it tried to hide and showed as
+   an empty bar.
+5. **The side panel shows each message once** (there were two toast
+   containers).
+6. **The form buttons copied above the form** now have their own ids
+   (`wsib-faster-top-…`) and follow the originals' disabled state. Before,
+   they had the portal's ids and came first, so the portal disabled the
+   copies, not its own buttons, while it saved.
+7. **"Discussed return to work" = Yes** also fires `focus`, so the FAF
+   hides its "If no, when" date (its handler runs on focus).
+8. **Text limits** are the portal's own: 120 (`understandingDesc`), 55
+   (`diagnosis`), 90 (`treatmentPlanDetails`), from its `check_length` calls.
+   They were 121, 56 and 91.
+9. **Shortcut titles** say "Control + Option + S" on a Mac, "Alt + S"
+   elsewhere.
+10. **The extension runs only on the portal's two hosts**, not on every
+    `telushealth.com` site.
+11. Small fixes: the background's `URL` constant is now `PORTAL` (it hid the
+    built-in `URL`); the disclaimer's storage item is in `storageConfig`; a
+    misplaced comment in `shared/storage.ts` is in the right place.
+12. CI uses Node 26 and ESLint checks the tests.
+13. **The Submit Confirmation page** (for review only) no longer gets the
+    "Select 'Able to' for all" button: it is left out when every ability
+    is disabled. Its scrolling review area, which "Taller form area" set to
+    75vh, is now sized to the window (at least 200 px, again on resize), so
+    CONFIRM SUBMIT stays in view on short screens. There is no fixture of
+    this page (the only capture holds a real form's answers); the tests use
+    a small hand-written copy.
+14. **Read-only pages get no WSIB Faster controls.** Features that fill in
+    the form or add controls to it say `editsForm: true`, and `runFeatures`
+    (`features/index.ts`) skips them when no field on the page can be edited,
+    as on the Submit Confirmation page or a submitted form. That one check
+    covers the "Able to" button, the profile bar, the medication menus and
+    Save buttons, the date buttons and the character counters. The
+    one-field checks that remain (`autoFill`, the Sign and date buttons…)
+    are for single fields the portal disables on a page that can be edited.
+
+Earlier in December: WXT auto-imports were turned off, the content scripts
+became one script with a feature per file, field names moved to
+`portal/fields.ts`, the side panel took the portal's colours, unused
+dependencies went, and tests against saved portal pages, a pre-commit hook
+and CI were added. The git history has the details.
+
+## Decisions that stand
+
+Settled with the owner; don't reopen them without asking.
+
+- The version stays `0.0.0` until the extension is public.
+- "Report an issue" links stay. The repository is private for now, so they
+  lead to a 404 for anyone else; when it goes public, check the link in
+  `components/ErrorFallback.tsx` (its path has a double slash).
+- Date-shortcut buttons keep their tab stops.
+- `toCapitalize` keeps its simple rules.
+- "Discussed return to work" is answered Yes automatically. Functional
+  abilities get a "Select 'Able to' for all" button and the worker's
+  signature a "Sign" button: the clinician clicks those.
+- WSIB Faster never clicks "Create a new Form" (`createViewButton`) or any
+  other navigation button for the user.
+- The portal's JavaScript is quoted in excerpts only, in
+  `docs/portal-scripts.md`, not copied whole.
+- WXT stays.
+
+Two findings from the review were checked and withdrawn; don't raise them
+again without new evidence:
+
+- _Storage watchers are not removed when the extension reloads._ When an
+  extension reloads, Chrome cuts off the old content scripts: they stop
+  getting storage events, so a leftover watcher does nothing.
+- _Content scripts can't read `session:` keys._ The background calls
+  `storage.session.setAccessLevel("TRUSTED_AND_UNTRUSTED_CONTEXTS")` on start,
+  before any portal page can ask.
+
+## To do
+
+Each entry says what is decided, what is still open, and the first step.
+Items 1 to 3 need a short design document, approved by the owner, before
+any code (use `docs/superpowers/specs/`).
+
+### 1. Show what WSIB Faster filled, and handle conflicts
+
+- **Decided:** fields WSIB Faster fills get a highlight in a distinct colour
+  and a small icon after the field. On a form's first visit, the profile
+  replaces what the portal pre-filled, marked, with an undo icon. WSIB
+  Faster remembers which Form IDs it has filled for the browser session
+  only (session storage). On later visits it never overwrites: a field that
+  differs from the profile is highlighted, with a load icon whose tooltip
+  explains it; clicking it fills the stored value and turns it into an undo
+  icon that puts the previous value back.
+- **Open:** the colours (they must work on the portal's backgrounds and for
+  colour-blind users); the icons (the content script has no React or
+  lucide, so small inline SVGs); where the Form ID is read from; how this
+  meets the profile bar's choices.
+- **First step:** a design document. Read `features/provider-location.ts`,
+  `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
+  identifiers: keep them in session storage only, and never log, export or
+  commit them.
+
+### 2. Tell the user when the portal changed
+
+- **Decided:** when a feature finds none of its fields on a page where it
+  should, say so quietly (in the side panel or the profile bar), with a
+  "Copy diagnostic info" button, since users can't see the console or open
+  issues on a private repository.
+- **Open:** how a feature declares where it should find its fields (depends
+  on item 4); what the diagnostic holds. It must hold no patient data: the
+  page's path and number, the feature id, the extension version and the
+  missing selectors, never field values or query strings.
+- **First step:** a design document, after item 4.
+
+### 3. Faster keyboard entry
+
+- **Decided:** worth doing: e.g. `t` (today) and `y` (yesterday) in date
+  fields, and offering to change "&" to "and" instead of only warning.
+- **Open:** which keys, without getting in the way of typing a date; whether
+  "&" is fixed by a button or as you type.
+- **First step:** a design document; tests go in `test/content.test.ts`
+  against the saved pages.
+
+### 4. Run each feature only on its pages, and rethink the iframe
+
+- **Decided:** features should declare the pages they work on (URL and page
+  number) instead of each one probing every frame. Running inside the
+  portal's iframe has caused trouble and may need to change.
+- **Open:** the exact URLs for each page, which only a walk through the live
+  portal can give.
+- **The walkthrough rule:** the owner gives a session browser control of the
+  live portal. That session collects no patient information: only URLs
+  (paths, no query strings), page titles and element names and ids, never
+  field values or screenshots of patient details. Patient details appear on
+  one screen. A session that cannot get past it without collecting them
+  stops there and tells the owner, and does not carry on.
+- **First step:** ask the owner for the walkthrough. Then give features an
+  `appliesTo` (see `features/define.ts`) and narrow the content script's
+  `matches` (`PORTAL.MATCHES` in `entrypoints/background/config.ts`).
+
+### 5. Review the `tabs` permission
+
+- **Decided:** kept for now. The toolbar button uses it to switch to a
+  portal tab that is already open.
+- **Open:** whether host access to the two portal hosts is enough for
+  `tabs.query({ url })` without `tabs`. If so, `tabs` and its install
+  warning ("Read your browsing history") can go.
+- **First step:** try it in Chromium with `tabs` removed from
+  `wxt.config.ts`.
+
+### 6. One profile editor (back burner)
+
+- **Decided:** later. The side panel and the settings page both edit
+  profiles, in different ways.
+- **Open:** which editor stays; whether the side panel becomes a picker that
+  opens the shared editor.
+- **First step:** compare `components/SelectionPage.tsx` /
+  `ProfileManager.tsx` with `components/ProfileList.tsx`.
+
+### 7. Browser tests
+
+- **Decided:** worth having. Load the built extension in Chromium and serve
+  the saved pages in place of the portal, never contacting the real one.
+- **What works:** with `ext` the path to `.output/chrome-mv3`:
+
+  ```js
+  const context = await chromium.launchPersistentContext("", {
+    headless: true,
+    channel: "chromium", // the headless shell does not load extensions
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+  });
+  ```
+
+  Then `context.route()` answers `https://hsmportal.telushealth.com/**`
+  with a saved page. In the service worker, `chrome.runtime.getContexts()`
+  with `contextTypes: ["SIDE_PANEL"]` shows whether the side panel opened.
+
+- **Open:** whether CI should run them (it would need
+  `npx playwright install chromium`).
+- **First step:** turn this round's two manual checks (the "Add provider"
+  button opens the side panel; one message per save) into tests.
+
+### 8. A smaller content script
+
+- **Decided:** not urgent. Checking profiles with Zod (change 3) brought
+  Zod into the content script, which grew from 35 kB to 125 kB, and it
+  loads in every portal frame.
+- **Open:** `zod/mini`, or saving whether each profile is valid when it is
+  saved so the content script only reads a flag.
+- **First step:** measure how long the content script takes to start on a
+  slow machine before changing anything.

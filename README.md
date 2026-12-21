@@ -1,10 +1,10 @@
 # wsib-faster
 
-_A browser extensions to accelerate field completion on the [Telus WSIB portal](https://www.wsib.ca/en/online-services-health-care-providers)_
+_A browser extension to accelerate field completion on the [Telus WSIB portal](https://www.wsib.ca/en/online-services-health-care-providers)_
 
 ## 🙋‍♂️ Author
 
-This extension was created by [danshil](https://github.com/danshil/) as a UX project to learn web technologies and create a more pleasent data entry experience for providers who serve the people of Ontario, Canada.
+This extension was created by [danshil](https://github.com/danshil/) as a UX project to learn web technologies and create a more pleasant data entry experience for providers who serve the people of Ontario, Canada.
 
 It is not affiliated with Telus or WSIB. (If you work for either organization and want to learn more, please reach out.)
 
@@ -22,11 +22,7 @@ The following tools were used in the development of this extension:
 
 ### 🤖 AI
 
-The following robots helped, too:
-
-[![ChatGPT](https://img.shields.io/badge/ChatGPT-000?style=flat&logo=openai&logoColor=412991)](https://chatgpt.com/)
-[![Gemini](https://img.shields.io/badge/Google%20Gemini-000?style=flat&logo=googlegemini&logoColor=8E75B2)](https://gemini.google.com/app)
-[![Claude](https://img.shields.io/badge/Claude-000?style=flat&logo=claude&logoColor=D97757)](https://claude.ai/)
+Agentic AI was used extensively in professionalizing and improving this technology.
 
 ## 🔏 Privacy Information
 
@@ -34,3 +30,4 @@ The following robots helped, too:
 - The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
 - The extension does not make any external network requests and no data in the extension leaves the browser.
 - Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
+- Saved medications hold only the medication, dose, frequency and duration that you choose to save, never anything about the patient.

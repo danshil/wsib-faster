@@ -1,8 +1,10 @@
+import type { WxtStorageItem } from "wxt/utils/storage";
+import toCapitalize from "@/utils/toCapitalize";
 import React, { useState, useEffect } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Provider, Location } from "@/assets/schemas";
-import { storageConfig } from "@/assets/config";
+import type { Provider, Location } from "@/shared/schemas";
+import type { z } from "zod";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,51 +15,58 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ProviderSchema, LocationSchema } from "@/assets/schemas";
 import { FieldGroup, FieldTitle } from "./ui/field";
 import { Button, buttonVariants } from "./ui/button";
 import {
   ButtonGroup,
   ButtonGroupSeparator,
 } from "@/components/ui/button-group";
-import { Toaster } from "./ui/sonner";
 import { toast } from "sonner";
 import ProfileSelector from "./ProfileSelector";
+import { saveProfile } from "@/shared/profiles";
 
-interface ProfileManagerProps<T> {
+type Profile = Provider | Location;
+
+interface ProfileManagerProps<T extends Profile> {
+  /** Singular, lower-case noun used in labels and messages, e.g. "provider". */
+  profileType: T["type"];
+  schema: z.ZodType<T, T>;
+  /** Persisted list of saved profiles of this type. */
+  profilesStorage: WxtStorageItem<T[], Record<string, unknown>>;
+  /** Session-scoped name of the profile last selected in the side panel. */
+  lastProfileNameStorage: WxtStorageItem<
+    string | undefined,
+    Record<string, unknown>
+  >;
   initialProfiles: T[];
   initialSelectedProfileName?: string;
+  /** Starting values for "Create New" (it must carry `type`). */
+  emptyProfile: T;
   children: React.ReactNode;
 }
 
-interface ProviderProfileManagerProps extends ProfileManagerProps<Provider> {
-  profileType: "provider";
-  schema: typeof ProviderSchema;
-}
-
-interface LocationProfileManagerProps extends ProfileManagerProps<Location> {
-  profileType: "location";
-  schema: typeof LocationSchema;
-}
-
-export default function ProfileManager(
-  props: LocationProfileManagerProps
-): React.ReactElement;
-export default function ProfileManager(
-  props: ProviderProfileManagerProps
-): React.ReactElement;
-export default function ProfileManager(
-  props: ProviderProfileManagerProps | LocationProfileManagerProps
-) {
-  const {
-    profileType,
-    initialProfiles,
-    initialSelectedProfileName,
-    schema,
-    children,
-  } = props;
-
-  const [profiles, setProfiles] = useState(initialProfiles);
+/**
+ * Generic CRUD UI for one kind of profile.
+ *
+ * Everything that differs between providers and locations is passed in
+ * (schema, storage items), so TypeScript only ever sees a single `T` here.
+ * The previous version took a `ProviderProps | LocationProps` union and then
+ * destructured it, which loses the link between `schema`, `initialProfiles`
+ * and the storage item, and caused the "Type 'provider' is not assignable to
+ * type 'location'" errors.
+ */
+export default function ProfileManager<T extends Profile>({
+  profileType,
+  schema,
+  profilesStorage,
+  lastProfileNameStorage,
+  initialProfiles,
+  initialSelectedProfileName,
+  emptyProfile,
+  children,
+}: ProfileManagerProps<T>) {
+  const blank = emptyProfile as DefaultValues<T>;
+  const [profiles, setProfiles] = useState<T[]>(initialProfiles);
   const [selectedProfileName, setSelectedProfileName] = useState<
     string | undefined
   >(() => {
@@ -74,47 +83,79 @@ export default function ProfileManager(
 
   const capitalizedProfileType = toCapitalize(profileType);
 
-  const profilesStorage =
-    profileType === "provider"
-      ? storageConfig.savedProviders
-      : storageConfig.savedLocations;
-  const lastProfileNameStorage =
-    profileType === "provider"
-      ? storageConfig.lastProviderName
-      : storageConfig.lastLocationName;
-
-  const form = useForm<(typeof profiles)[number]>({
+  const form = useForm<T>({
     resolver: zodResolver(schema),
-    defaultValues: profiles.find((p) => p.profileName === selectedProfileName),
+    defaultValues: findProfile(profiles, selectedProfileName) ?? blank,
   });
 
   const { handleSubmit, reset, formState } = form;
+  const { isDirty } = formState;
 
   const handleProfileSelect = (newProfileName?: string) => {
     setSelectedProfileName(newProfileName);
     lastProfileNameStorage.setValue(newProfileName);
-    reset(profiles.find((p) => p.profileName === newProfileName));
+    reset(findProfile(profiles, newProfileName) ?? blank);
   };
 
   useEffect(() => {
-    const onStorageChange = (newProfiles: typeof initialProfiles) => {
+    const onStorageChange = async (newProfiles: T[] | null) => {
       const profilesToSet = newProfiles || [];
       setProfiles(profilesToSet);
+      if (!selectedProfileName) return;
 
-      if (
-        selectedProfileName &&
-        !profilesToSet.find((p) => p.profileName === selectedProfileName)
-      ) {
-        lastProfileNameStorage.removeValue();
-        setSelectedProfileName(undefined);
-        reset();
+      // Saved elsewhere (e.g. the settings page): show it, unless the user
+      // is part-way through changing it here.
+      const current = findProfile(profilesToSet, selectedProfileName);
+      if (current) {
+        if (!isDirty) reset(current);
+        return;
       }
+
+      // Renamed elsewhere: follow the new label if it is still the choice.
+      const chosen = findProfile(
+        profilesToSet,
+        await lastProfileNameStorage.getValue()
+      );
+      if (chosen) {
+        setSelectedProfileName(chosen.profileName);
+        reset(chosen);
+        return;
+      }
+
+      lastProfileNameStorage.removeValue();
+      setSelectedProfileName(undefined);
+      reset(blank);
     };
 
     const unwatch = profilesStorage.watch(onStorageChange);
 
     return () => unwatch();
-  }, [profilesStorage, selectedProfileName, lastProfileNameStorage, reset]);
+  }, [
+    profilesStorage,
+    selectedProfileName,
+    lastProfileNameStorage,
+    reset,
+    blank,
+    isDirty,
+  ]);
+
+  // Show what needs fixing as soon as a saved profile is opened (e.g. one
+  // imported from an older backup), not only after "Update" is pressed.
+  const { trigger } = form;
+  useEffect(() => {
+    if (selectedProfileName) trigger();
+  }, [selectedProfileName, trigger]);
+
+  // Follow a profile chosen elsewhere (e.g. the picker on the portal page).
+  useEffect(() => {
+    return lastProfileNameStorage.watch((name) => {
+      if (!name || name === selectedProfileName) return;
+      const profile = findProfile(profiles, name);
+      if (!profile) return;
+      setSelectedProfileName(name);
+      reset(profile);
+    });
+  }, [lastProfileNameStorage, profiles, selectedProfileName, reset]);
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
@@ -145,10 +186,10 @@ export default function ProfileManager(
       ]);
       setSelectedProfileName(backupProfile?.profileName);
       setProfiles(remainingProfiles);
-      reset(backupProfile);
+      reset((backupProfile as DefaultValues<T> | undefined) ?? blank);
 
       toast.success(
-        `${capitalizedProfileType} "${selectedProfileName}" deleted successfully`
+        `${capitalizedProfileType} “${selectedProfileName}” deleted.`
       );
     } catch (error) {
       console.error(`Error deleting ${capitalizedProfileType}:`, error);
@@ -158,33 +199,13 @@ export default function ProfileManager(
     }
   };
 
-  const onProfileSubmit = async (newProfile: Provider | Location) => {
-    if (
-      selectedProfileName !== newProfile.profileName &&
-      profiles.find((p) => p.profileName === newProfile.profileName)
-    ) {
-      toast.warning(
-        `A profile with the name "${newProfile.profileName}" already exists.`
-      );
+  const onProfileSubmit = async (newProfile: T) => {
+    const result = saveProfile(profiles, selectedProfileName, newProfile);
+    if ("error" in result) {
+      toast.warning(result.error);
       return;
     }
-
-    const updatedProfiles = selectedProfileName
-      ? profiles.filter((p) => p.profileName !== selectedProfileName)
-      : [...profiles];
-
-    if (newProfile.isDefault) {
-      updatedProfiles.forEach((p) => (p.isDefault = false));
-    }
-
-    updatedProfiles.push(newProfile);
-
-    updatedProfiles.sort((a, b) =>
-      a.profileName.localeCompare(b.profileName, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      })
-    );
+    const updatedProfiles = result.list;
 
     try {
       await Promise.all([
@@ -196,7 +217,7 @@ export default function ProfileManager(
       reset(newProfile);
 
       toast.success(
-        `${capitalizedProfileType} "${newProfile.profileName}" saved`
+        `${capitalizedProfileType} “${newProfile.profileName}” saved.`
       );
     } catch (error) {
       console.error(`Error saving ${profileType}:`, error);
@@ -252,7 +273,6 @@ export default function ProfileManager(
           </FieldGroup>
         </form>
       </FormProvider>
-      <Toaster position="bottom-center" />
       <AlertDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
@@ -277,4 +297,11 @@ export default function ProfileManager(
       </AlertDialog>
     </>
   );
+}
+
+function findProfile<T extends Profile>(profiles: T[], name?: string) {
+  if (!name) return undefined;
+  // `DefaultValues<T>` is a deep-partial of T; a full T always satisfies it.
+  return profiles.find((p) => p.profileName === name) as
+    DefaultValues<T> | undefined;
 }

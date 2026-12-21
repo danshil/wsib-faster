@@ -1,0 +1,12 @@
+{
+  "replace": {
+    "YOUR NAME": "ALEX SAMPLE",
+    "YOURSURNAME": "SAMPLE",
+    "123 YOUR CLINIC ST UNIT 1": "100 EXAMPLE ST UNIT 1",
+    "A9A 9A9": "A1A 1A1",
+    "YOUR WSIB PROVIDER ID": "100000001",
+    "YOUR WORK LOCATION CODE": "1000001",
+    "A REAL FORM ID": "1000080"
+  },
+  "forbidden": ["yoursurname", "your clinic", "a9a\\s?9a9"]
+}
