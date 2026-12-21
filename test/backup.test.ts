@@ -64,6 +64,9 @@ describe("createBackup", () => {
     expect(Object.keys(createBackup("medications", all).snapshot)).toEqual([
       "savedMedications",
     ]);
+    expect(Object.keys(createBackup("features", all).snapshot)).toEqual([
+      "settings",
+    ]);
     expect(Object.keys(createBackup("snapshot", all).snapshot).sort()).toEqual([
       "savedLocations",
       "savedMedications",
@@ -76,6 +79,16 @@ describe("createBackup", () => {
     const file = JSON.parse(JSON.stringify(createBackup("medications", all)));
     expect(readBackup(file)).toEqual({
       medications: all.medications,
+      needsFixing: [],
+      skipped: 0,
+      skippedMedications: 0,
+    });
+  });
+
+  it("round-trips feature settings on their own", () => {
+    const file = JSON.parse(JSON.stringify(createBackup("features", all)));
+    expect(readBackup(file)).toEqual({
+      settings: all.settings,
       needsFixing: [],
       skipped: 0,
       skippedMedications: 0,

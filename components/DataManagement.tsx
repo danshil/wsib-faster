@@ -1,5 +1,6 @@
 import { storage } from "wxt/utils/storage";
 import { storageConfig } from "@/shared/storage";
+import { features, isEnabled } from "@/features";
 import {
   createBackup,
   mergeByName,
@@ -119,7 +120,11 @@ export default function DataManagement() {
         providers,
         locations,
         medications,
-        settings,
+        // Every feature's on/off state, defaults included (storage keeps
+        // only the switches changed), so a restore sets them all.
+        settings: Object.fromEntries(
+          features.map((f) => [f.id, isEnabled(settings, f)])
+        ),
       });
       const day = backup.exportDate.split("T")[0];
       saveFile(
@@ -228,7 +233,7 @@ export default function DataManagement() {
       <SettingsGroup>
         <SettingsRow
           title="Back up"
-          description="Download your providers, locations or saved medications as a file. “Everything” has all three, plus your feature settings."
+          description="Download your providers, locations, saved medications or feature settings as a file. “Everything” has all four."
           control={
             <>
               <Button
@@ -249,6 +254,12 @@ export default function DataManagement() {
               >
                 <Download /> Medications
               </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportData("features")}
+              >
+                <Download /> Features
+              </Button>
               <Button onClick={() => handleExportData("snapshot")}>
                 <Download /> Everything
               </Button>
@@ -257,7 +268,7 @@ export default function DataManagement() {
         />
         <SettingsRow
           title="Restore from a backup"
-          description="Adds the profiles and saved medications in the file. A profile with the same name as yours replaces it; your others are kept. You can also drop the file anywhere on this page."
+          description="Adds the profiles and saved medications in the file, and applies any feature settings in it. A profile with the same name as yours replaces it; your others are kept. You can also drop the file anywhere on this page."
           control={
             <>
               <input

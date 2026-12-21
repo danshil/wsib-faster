@@ -18,11 +18,15 @@ import {
 } from "@/shared/schemas";
 import { addMedication, type Medication } from "@/shared/medications";
 
-/** What a backup holds: one list, or everything ("snapshot"). */
+/**
+ * What a backup holds: one part ("features" is the feature settings), or
+ * everything ("snapshot").
+ */
 export const backupKinds = [
   "providers",
   "locations",
   "medications",
+  "features",
   "snapshot",
 ] as const;
 export type BackupKind = (typeof backupKinds)[number];
@@ -59,7 +63,7 @@ export function createBackup(
       ...(has("providers") && { savedProviders: data.providers }),
       ...(has("locations") && { savedLocations: data.locations }),
       ...(has("medications") && { savedMedications: data.medications }),
-      ...(kind === "snapshot" && { settings: data.settings }),
+      ...(has("features") && { settings: data.settings }),
     },
   };
 }
