@@ -1,6 +1,6 @@
 # WSIB Faster: state of the project and to-do list
 
-Last updated 2026-12-16. This page is for whoever works on the project next,
+Last updated 2026-12-21. This page is for whoever works on the project next,
 person or AI. Read it with `AGENTS.md` (rules and layout) and
 `docs/portal-scripts.md` (the portal code the extension works around).
 
@@ -13,20 +13,20 @@ single-page app) and `hsmportal.telushealth.com` (the Struts forms in the
 iframe `#external-app-iFrame`). The side panel and the settings page edit
 provider and location profiles, kept in `chrome.storage`.
 
-How it was checked on 2026-12-16:
+How it was checked on 2026-12-21, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 239 tests in 12 files pass. Most run the features against
+- `npx vitest run`: 254 tests in 12 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
-  125 kB (it bundles Zod, see the to-do list). The side panel and settings
+  125 kB (it bundles Zod, see item 8). The side panel and settings
   page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 41 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
   chunk. `wxt.config.ts` names these chunks and sets the size warning to
   700 kB (Vite's 500 kB default is meant for websites).
-- The same checks pass on Node 26.15.0, which CI now uses (`.nvmrc`).
-- In Chromium, with the built extension and saved pages served locally
+- CI runs the same checks on Node 26 (`.nvmrc`) and passes on `main`.
+- On 2026-12-16, in Chromium, with the built extension and saved pages served locally
   (the real portal was never contacted): the profile bar's "Add provider"
   button opens the side panel, and saving a profile shows one message.
 
@@ -83,6 +83,14 @@ How it was checked on 2026-12-16:
     Save buttons, the date buttons and the character counters. The
     one-field checks that remain (`autoFill`, the Sign and date buttons…)
     are for single fields the portal disables on a page that can be edited.
+    It also skips the search page by mistake: see to-do item A.
+15. **Backups can hold one kind of data**: saved medications and feature
+    settings have their own buttons, beside providers and locations. A
+    settings backup holds every feature's on/off state, defaults included.
+16. **The fixture script's check for personal data** ignores case and reads
+    accented letters. Before, a `forbidden` pattern with a capital or an
+    accent never matched, so the script could report "OK" with the value
+    still in the output.
 
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
@@ -95,9 +103,8 @@ and CI were added. The git history has the details.
 Settled with the owner; don't reopen them without asking.
 
 - The version stays `0.0.0` until the extension is public.
-- "Report an issue" links stay. The repository is private for now, so they
-  lead to a 404 for anyone else; when it goes public, check the link in
-  `components/ErrorFallback.tsx` (its path has a double slash).
+- "Report an issue" links stay. The repository is public now, and the link
+  works (checked 2026-12-21; GitHub ignores the double slash in its path).
 - Date-shortcut buttons keep their tab stops.
 - `toCapitalize` keeps its simple rules.
 - "Discussed return to work" is answered Yes automatically. Functional
@@ -119,7 +126,83 @@ again without new evidence:
   `storage.session.setAccessLevel("TRUSTED_AND_UNTRUSTED_CONTEXTS")` on start,
   before any portal page can ask.
 
-## To do
+## To do first: bugs
+
+These are bugs in what is already there, found by a code review on
+2026-12-21. Fix them before starting the later work.
+
+### A. The search page lost its defaults (regression)
+
+- **Bug:** "NOCLAIM" and "Form8" are no longer filled in on the form search
+  page, and its text boxes are not sized or checked for <, > and &.
+  `hasEditableField` (`portal/fields.ts`) looks only for `dataElements(...)`
+  fields, but this page names its fields `claimNumber` and `formType`, so
+  `runFeatures` treats it as read-only. Broken since change 14. Reproduced.
+- **Fix:** count those two names as well. The search results pages show them
+  disabled, so those pages stay read-only.
+- **First step:** a `runFeatures` test on the `formSearch` page. The tests
+  for this page call the features directly, which is why they missed this.
+
+### B. Re-filling an open form puts wrong details on it
+
+One cause: `fillFieldsFromStorage` (`features/provider-location.ts`) runs on
+every change to the stored profiles, fills everything again with
+`overwrite: true`, and does not know what it filled before. All reproduced:
+
+- **Mixed profiles:** a field the new profile leaves blank keeps the last
+  profile's value, e.g. provider A's HST number under provider B's name.
+- **Falls back to the default:** "Create New" in the side panel, or deleting
+  the profile in use, fills the open form with the default provider. A rename
+  on the settings page does so for a moment (`storeProfile` saves the name
+  before the list), which can leave the default's values in blank fields.
+- **Hand-typed corrections are lost** when any profile changes, even one that
+  is not in use.
+- **Designation "Other" on Form 8:** its list has no such option, so the
+  required answer chosen by hand is blanked on every page load.
+
+- **Proposed:** remember which profile filled the form and with what. Fill
+  again only when the user picks another profile or edits the one in use, and
+  then clear fields that still hold the old profile's value. Never move an
+  open form to the default. Keep "Create New" inside the side panel. In
+  `autoFill`, skip a menu that lacks the option.
+- **Open:** when the profile in use is edited, whether its new values replace
+  corrections typed on the form.
+- **First step:** a failing test for each case in `test/autofill.test.ts`.
+  Item 1 needs the same record of what was filled, so build it to be reused.
+
+### C. Unsaved or newer changes are lost between open editors
+
+One cause: the side panel, the settings page and the import dialog each hold
+a copy of the data, and only the settings page's `ProfileEditor` warns when
+the stored one changes. Found by reading the code, not yet reproduced:
+
+- **Side panel** (`ProfileManager.tsx`): choosing a profile on the form page
+  discards a half-typed one without asking.
+- **Side panel:** "Update" saves over a newer version of the same profile
+  without the warning the settings page shows.
+- **Settings page** (`ManagedList.tsx`): an open editor closes, losing its
+  changes, when its entry is renamed or deleted elsewhere. The same goes for
+  saved medications.
+- **Import** (`DataManagement.tsx`): "Import and replace" writes lists read
+  when the file was chosen, undoing anything saved while the dialog was open.
+
+- **Proposed:** one rule everywhere: keep the draft, say that the entry
+  changed elsewhere, and read storage again just before saving. The import
+  fix is separate and small: redo the merge inside `apply`.
+- **First step:** the import fix. Then decide whether item 6 (one profile
+  editor) comes first, since it would replace the side panel's half of this.
+
+### D. The disclaimer is missed when it loads slowly
+
+- **Bug:** `features/disclaimer.ts` stops looking for the Accept button after
+  one second and does not notice a button that is enabled later. It then
+  neither accepts known text nor remembers text accepted by hand. The late
+  button is reproduced; the late enabling comes from reading the code.
+- **Fix:** also watch the `disabled` attribute, and keep watching until the
+  button is handled or the user leaves the page.
+- **First step:** a test that adds the button after more than a second.
+
+## To do later
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
@@ -138,7 +221,7 @@ any code (use `docs/superpowers/specs/`).
 - **Open:** the colours (they must work on the portal's backgrounds and for
   colour-blind users); the icons (the content script has no React or
   lucide, so small inline SVGs); where the Form ID is read from; how this
-  meets the profile bar's choices.
+  meets the profile bar's choices. Item B fixes today's re-fill bugs first.
 - **First step:** a design document. Read `features/provider-location.ts`,
   `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
   identifiers: keep them in session storage only, and never log, export or
@@ -148,8 +231,7 @@ any code (use `docs/superpowers/specs/`).
 
 - **Decided:** when a feature finds none of its fields on a page where it
   should, say so quietly (in the side panel or the profile bar), with a
-  "Copy diagnostic info" button, since users can't see the console or open
-  issues on a private repository.
+  "Copy diagnostic info" button, since users can't see the console.
 - **Open:** how a feature declares where it should find its fields (depends
   on item 4); what the diagnostic holds. It must hold no patient data: the
   page's path and number, the feature id, the extension version and the
@@ -195,7 +277,7 @@ any code (use `docs/superpowers/specs/`).
 ### 6. One profile editor (back burner)
 
 - **Decided:** later. The side panel and the settings page both edit
-  profiles, in different ways.
+  profiles, in different ways. Item C lists what that costs today.
 - **Open:** which editor stays; whether the side panel becomes a picker that
   opens the shared editor.
 - **First step:** compare `components/SelectionPage.tsx` /
