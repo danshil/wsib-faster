@@ -31,4 +31,3 @@ Agentic AI was used extensively in professionalizing and improving this technolo
 - The extension does not make any external network requests and no data in the extension leaves the browser.
 - Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
 - Saved medications hold only the medication, dose, frequency and duration that you choose to save, never anything about the patient.
-- 
