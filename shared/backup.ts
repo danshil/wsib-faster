@@ -18,7 +18,14 @@ import {
 } from "@/shared/schemas";
 import { addMedication, type Medication } from "@/shared/medications";
 
-export type BackupKind = "providers" | "locations" | "snapshot";
+/** What a backup holds: one list, or everything ("snapshot"). */
+export const backupKinds = [
+  "providers",
+  "locations",
+  "medications",
+  "snapshot",
+] as const;
+export type BackupKind = (typeof backupKinds)[number];
 
 export interface BackupContents {
   providers?: Provider[];
@@ -44,16 +51,15 @@ export function createBackup(
   data: Required<BackupContents>,
   now = new Date()
 ): BackupFile {
+  const has = (part: BackupKind) => kind === part || kind === "snapshot";
   return {
     type: kind,
     exportDate: now.toISOString(),
     snapshot: {
-      ...(kind !== "locations" && { savedProviders: data.providers }),
-      ...(kind !== "providers" && { savedLocations: data.locations }),
-      ...(kind === "snapshot" && {
-        savedMedications: data.medications,
-        settings: data.settings,
-      }),
+      ...(has("providers") && { savedProviders: data.providers }),
+      ...(has("locations") && { savedLocations: data.locations }),
+      ...(has("medications") && { savedMedications: data.medications }),
+      ...(kind === "snapshot" && { settings: data.settings }),
     },
   };
 }
@@ -183,7 +189,7 @@ function medicationsFrom(
 export function readBackup(file: unknown): ReadBackup {
   const parsed = z
     .object({
-      type: z.enum(["providers", "locations", "snapshot"]),
+      type: z.enum(backupKinds),
       snapshot: z.record(z.string(), z.unknown()),
     })
     .safeParse(file);

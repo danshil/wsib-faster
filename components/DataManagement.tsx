@@ -228,7 +228,7 @@ export default function DataManagement() {
       <SettingsGroup>
         <SettingsRow
           title="Back up"
-          description="Download your profiles as a file. “Everything” adds your saved medications and feature settings."
+          description="Download your providers, locations or saved medications as a file. “Everything” has all three, plus your feature settings."
           control={
             <>
               <Button
@@ -243,6 +243,12 @@ export default function DataManagement() {
               >
                 <Download /> Locations
               </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportData("medications")}
+              >
+                <Download /> Medications
+              </Button>
               <Button onClick={() => handleExportData("snapshot")}>
                 <Download /> Everything
               </Button>
@@ -251,7 +257,7 @@ export default function DataManagement() {
         />
         <SettingsRow
           title="Restore from a backup"
-          description="Adds the profiles in the file. One with the same name as yours replaces it; your others are kept. You can also drop the file anywhere on this page."
+          description="Adds the profiles and saved medications in the file. A profile with the same name as yours replaces it; your others are kept. You can also drop the file anywhere on this page."
           control={
             <>
               <input
