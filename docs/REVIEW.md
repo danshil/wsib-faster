@@ -116,6 +116,10 @@ Settled with the owner; don't reopen them without asking.
   other navigation button for the user.
 - The portal's JavaScript is quoted in excerpts only, in
   `docs/portal-scripts.md`, not copied whole.
+- Check the portal's own JavaScript before writing code that depends on how
+  a page behaves, whenever it can be had; ask the owner for the page if it
+  is not in `docs/portal-scripts.md`. Don't add code for cases that have not
+  been shown to happen.
 - WXT stays.
 
 Two findings from the review were checked and withdrawn; don't raise them
@@ -184,13 +188,25 @@ the stored one changes. Found by reading the code, not yet reproduced:
 
 ### C. The disclaimer is missed when it loads slowly
 
-- **Bug:** `features/disclaimer.ts` stops looking for the Accept button after
-  one second and does not notice a button that is enabled later. It then
-  neither accepts known text nor remembers text accepted by hand. The late
-  button is reproduced; the late enabling comes from reading the code.
-- **Fix:** also watch the `disabled` attribute, and keep watching until the
-  button is handled or the user leaves the page.
-- **First step:** a test that adds the button after more than a second.
+**Don't edit `features/disclaimer.ts` until the owner has sent the page's own
+JavaScript** (asked for on 2026-12-21). The saved fixture shows only the
+finished page, with its scripts removed.
+
+- **Bug:** the feature stops looking for the Accept button after one second.
+  A later button is neither clicked for known text nor watched, so text
+  accepted by hand is not remembered. Reproduced with a made-up delay; how
+  long the real page takes is not known.
+- **Check in the page's JavaScript**, and handle only what it really does:
+  - whether the button can appear more than a second after the page changes;
+  - whether the button ever starts disabled (the feature does not notice it
+    being enabled);
+  - whether the text can appear after the button (the feature then gives up);
+  - whether the user can come back to the disclaimer without a page reload
+    (when it is the first page loaded, the feature does not watch for that).
+- **First step:** get the page from the owner: Chrome's "Webpage, Complete",
+  since "Single File" leaves the scripts out. Don't commit it. Quote the
+  parts that matter in `docs/portal-scripts.md`, then write a test for each
+  case that is real.
 
 ## To do later
 
