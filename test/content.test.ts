@@ -13,6 +13,7 @@ import {
   selectAbleToForAll,
 } from "@/features/functional-abilities";
 import { doubleNavigation } from "@/features/double-navigation";
+import { expandWorkingArea } from "@/features/expand-working-area";
 import { addSignButton, workerName } from "@/features/worker-signature";
 import { storageConfig } from "@/shared/storage";
 import { fixTextboxes } from "@/features/textboxes";
@@ -192,6 +193,12 @@ describe("functional abilities (Form 8, Treatment and RTW)", () => {
       expect(field(`ability${s}UnableTo`).checked, s).toBe(false);
     }
     expect(clicks).toHaveBeenCalledOnce(); // unticked by a real click
+  });
+
+  it("adds no button on the read-only Submit Confirmation page", () => {
+    loadSubmitConfirmation();
+    addAbleToAllButton();
+    expect(ableToAll()).toBeNull();
   });
 
   it("skips abilities the portal has disabled", () => {
@@ -457,5 +464,87 @@ describe("service location", () => {
     const select = loadWithTwoLocations();
     await selectServiceLocation();
     expect(select.value).toBe("1000001");
+  });
+});
+
+/**
+ * The Submit Confirmation page, cut down: the form's answers shown again,
+ * disabled, in a scrolling area, with CONFIRM SUBMIT below the form. Written
+ * by hand, as the only capture of it holds a real form's answers.
+ */
+function loadSubmitConfirmation() {
+  const abilities = functionalAbilities
+    .map(
+      (s) => `<tr>
+        <td><input type="checkbox" name="dataElements(ability${s}AbleTo)" disabled></td>
+        <td><input type="checkbox" name="dataElements(ability${s}UnableTo)" disabled></td>
+      </tr>`
+    )
+    .join("");
+  document.body.innerHTML = `
+    <form name="formsBaseForm">
+      <table><tr><td>Form 8 Submit Confirmation</td></tr></table>
+      <hr>
+      <div id="review" style="overflow-y: scroll; margin-bottom: 40px; height: 75vh; width: 100%;">
+        <table><tr>
+          <td><span>B. Worker Functional Abilities</span></td>
+          <td><table>${abilities}</table></td>
+        </tr></table>
+      </div>
+      <hr>
+    </form>
+    <div id="bodySection"><button name="confirmButton">CONFIRM SUBMIT</button></div>
+    <div id="waitSection" style="display:none"></div>`;
+  document.body.style.margin = "8px";
+}
+
+describe("expandWorkingArea on the Submit Confirmation page", () => {
+  const rect = (top: number, bottom: number) => ({ top, bottom }) as DOMRect;
+
+  beforeEach(() => {
+    vi.stubGlobal("innerHeight", 768);
+    return () => vi.unstubAllGlobals();
+  });
+
+  it("fits the review area to the window, keeping CONFIRM SUBMIT in view", () => {
+    loadSubmitConfirmation();
+    // jsdom does no layout: say where things are drawn.
+    $("#review").getBoundingClientRect = () => rect(60, 660);
+    $("form").getBoundingClientRect = () => rect(8, 702);
+    $("#bodySection").getBoundingClientRect = () => rect(702, 740);
+    $("#waitSection").getBoundingClientRect = () => rect(0, 0);
+
+    expandWorkingArea();
+
+    // 768 px window less 60 px above, 80 px below (margin, rule, buttons)
+    // and the body's 8 px margin.
+    expect($("#review").style.height).toBe("620px");
+  });
+
+  it("measures again when the window is resized", () => {
+    loadSubmitConfirmation();
+    expandWorkingArea();
+    $("#review").getBoundingClientRect = () => rect(100, 500);
+    $("#bodySection").getBoundingClientRect = () => rect(500, 600);
+    window.dispatchEvent(new Event("resize"));
+    expect($("#review").style.height).toBe("560px");
+  });
+
+  it("never makes it shorter than 200 px", () => {
+    loadSubmitConfirmation();
+    vi.stubGlobal("innerHeight", 300);
+    $("#review").getBoundingClientRect = () => rect(60, 660);
+    $("#bodySection").getBoundingClientRect = () => rect(702, 740);
+    expandWorkingArea();
+    expect($("#review").style.height).toBe("200px");
+  });
+
+  it("never makes it shorter than 200 px", () => {
+    loadSubmitConfirmation();
+    vi.stubGlobal("innerHeight", 300);
+    $("#review").getBoundingClientRect = () => rect(60, 660);
+    $("#bodySection").getBoundingClientRect = () => rect(702, 740);
+    expandWorkingArea();
+    expect($("#review").style.height).toBe("200px");
   });
 });

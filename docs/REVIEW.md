@@ -68,6 +68,13 @@ How it was checked on 2026-12-16:
     built-in `URL`); the disclaimer's storage item is in `storageConfig`; a
     misplaced comment in `shared/storage.ts` is in the right place.
 12. CI uses Node 26 and ESLint checks the tests.
+13. **The Submit Confirmation page** (for review only) no longer gets the
+    "Select 'Able to' for all" button: it is left out when every ability
+    is disabled. Its scrolling review area, which "Taller form area" set to
+    75vh, is now sized to the window (at least 200 px, again on resize), so
+    CONFIRM SUBMIT stays in view on short screens. There is no fixture of
+    this page (the only capture holds a real form's answers); the tests use
+    a small hand-written copy.
 
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
