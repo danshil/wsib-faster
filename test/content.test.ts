@@ -23,7 +23,7 @@ import {
   selectUserAction,
 } from "@/features/select-action";
 import { functionalAbilities } from "@/portal/fields";
-import { features, isEnabled } from "@/features";
+import { runFeatures } from "@/features";
 import { findAndClickDisclaimerButton } from "@/features/disclaimer";
 import { shortcutLabel } from "@/features/shortcut-titles";
 import { loadPage, makeReadOnly } from "./portal";
@@ -82,13 +82,6 @@ describe("fixTextboxes", () => {
     diagnosis.value = "Lumbar strain";
     diagnosis.dispatchEvent(new Event("input"));
     expect(diagnosis.nextElementSibling?.textContent).toBe("13 / 55");
-  });
-
-  it("adds no counter to a box shown read-only", () => {
-    loadPage("form8Clinical");
-    makeReadOnly();
-    fixTextboxes();
-    expect(document.querySelectorAll("textarea + .smalltext")).toHaveLength(0);
   });
 
   it("limits the treatment plan on Treatment and RTW", () => {
@@ -200,12 +193,6 @@ describe("functional abilities (Form 8, Treatment and RTW)", () => {
       expect(field(`ability${s}UnableTo`).checked, s).toBe(false);
     }
     expect(clicks).toHaveBeenCalledOnce(); // unticked by a real click
-  });
-
-  it("adds no button on the read-only Submit Confirmation page", () => {
-    loadSubmitConfirmation();
-    addAbleToAllButton();
-    expect(ableToAll()).toBeNull();
   });
 
   it("skips abilities the portal has disabled", () => {
@@ -379,17 +366,7 @@ describe("create-a-new-form workflow", () => {
     const clicked = vi.fn();
     $('input[name="createViewButton"]').addEventListener("click", clicked);
 
-    // Run every feature the way entrypoints/content.ts does.
-    const settings = await storageConfig.settings.getValue();
-    for (const feature of features) {
-      if (!isEnabled(settings, feature)) continue;
-      if (feature.appliesTo && !feature.appliesTo(location)) continue;
-      try {
-        await feature.run({});
-      } catch {
-        // content.ts logs and carries on; so does this test.
-      }
-    }
+    await runFeatures(await storageConfig.settings.getValue());
 
     expect(clicked).not.toHaveBeenCalled();
   });
@@ -553,5 +530,60 @@ describe("expandWorkingArea on the Submit Confirmation page", () => {
     $("#bodySection").getBoundingClientRect = () => rect(702, 740);
     expandWorkingArea();
     expect($("#review").style.height).toBe("200px");
+  });
+});
+
+describe("runFeatures on pages shown read-only", () => {
+  const formPages = [
+    "form8WorkerDetails",
+    "form8HealthProfessional",
+    "form8Clinical",
+    "form8TreatmentAndRtw",
+    "fafWorkerDetails",
+    "fafHealthProfessional",
+    "fafTreatmentAndRtw",
+  ] as const;
+
+  /** What WSIB Faster adds to a form it may edit. */
+  const additions = () => ({
+    controls: document.querySelectorAll(
+      "#wsib-faster-able-to-all, [id^=wsib-faster-med-], #wsib-faster-profile-picker, #wsib-faster-sign"
+    ).length,
+    counters: document.querySelectorAll("textarea + .smalltext").length,
+    dateButtons: [...document.querySelectorAll("button")].filter((b) =>
+      ["TODAY", "YESTERDAY", "TOMORROW"].includes(b.textContent ?? "")
+    ).length,
+  });
+
+  it.each(formPages)(
+    "adds nothing to %s when every field is disabled",
+    async (page) => {
+      loadPage(page);
+      makeReadOnly();
+      const values = [
+        ...document.querySelectorAll("input, select, textarea"),
+      ].map((f) => (f as HTMLInputElement).value);
+
+      await runFeatures(await storageConfig.settings.getValue());
+
+      expect(additions()).toEqual({ controls: 0, counters: 0, dateButtons: 0 });
+      expect(
+        [...document.querySelectorAll("input, select, textarea")].map(
+          (f) => (f as HTMLInputElement).value
+        )
+      ).toEqual(values);
+    }
+  );
+
+  it("adds nothing to the Submit Confirmation page", async () => {
+    loadSubmitConfirmation();
+    await runFeatures(await storageConfig.settings.getValue());
+    expect(additions().controls).toBe(0);
+  });
+
+  it("still adds its controls to a form that can be edited", async () => {
+    loadPage("form8TreatmentAndRtw");
+    await runFeatures(await storageConfig.settings.getValue());
+    expect(additions().controls).toBeGreaterThan(0);
   });
 });

@@ -28,6 +28,7 @@ export default defineFeature({
   description: "Moves both to the top of country lists.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run() {
     countrySelectIds.forEach(changeCountrySelections);
   },

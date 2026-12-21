@@ -28,8 +28,7 @@ export function fixTextboxes() {
     area.rows = rows;
     if (cols) area.cols = cols;
     area.style.resize = "none";
-    // Nothing to count on a box shown read-only for review.
-    if (!area.disabled) addCharacterCounter(area, maxLength);
+    addCharacterCounter(area, maxLength);
   }
 }
 
@@ -57,5 +56,6 @@ export default defineFeature({
     "Sizes each box to what it accepts and counts characters in long answers.",
   group: "page",
   defaultEnabled: true,
+  editsForm: true,
   run: fixTextboxes,
 });

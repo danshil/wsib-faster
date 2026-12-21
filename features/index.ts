@@ -18,6 +18,8 @@ import profilePicker from "./profile-picker";
 import selectAction from "./select-action";
 import invalidCharacters from "./invalid-characters";
 import textboxes from "./textboxes";
+import { isEnabled, type FeatureContext } from "./define";
+import { hasEditableField } from "@/portal/fields";
 
 /** Run order (the order the old content script used). */
 export const features = [
@@ -58,5 +60,28 @@ export const featuresForDisplay = [
   textboxes,
   invalidCharacters,
 ];
+
+/**
+ * Runs each enabled feature that applies to this page. Features that edit
+ * the form are skipped when no field can be edited: WSIB Faster adds nothing
+ * to a page that is only for review.
+ */
+export async function runFeatures(
+  settings: Record<string, boolean>,
+  context: FeatureContext = {}
+) {
+  const editable = hasEditableField();
+  for (const feature of features) {
+    if (!isEnabled(settings, feature)) continue;
+    if (feature.appliesTo && !feature.appliesTo(location)) continue;
+    if (feature.editsForm && !editable) continue;
+    try {
+      await feature.run(context);
+    } catch (error) {
+      // One broken feature (e.g. after a portal change) must not stop the rest.
+      console.error(`WSIB Faster: feature "${feature.id}" failed`, error);
+    }
+  }
+}
 
 export { featureGroups, isEnabled, type Feature } from "./define";

@@ -66,6 +66,7 @@ export default defineFeature({
     "Adds TODAY and YESTERDAY (or TOMORROW) buttons beside date fields.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run() {
     dateFieldIds.forEach(adjustDateField);
   },

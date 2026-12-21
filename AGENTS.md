@@ -55,6 +55,9 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - The portal's own scripts set some rules that are not in the HTML (text
   limits, which handler runs on click or focus). They are quoted in
   `docs/portal-scripts.md`; check there before guessing.
+- A feature that fills in the form or adds controls to it sets
+  `editsForm: true`. `runFeatures` then skips it on pages shown read-only
+  (every field disabled); don't repeat that check inside the feature.
 - Never click the portal's navigation for the user, e.g. "Create a new
   Form" (`createViewButton`).
 

@@ -9,6 +9,7 @@ export default defineFeature({
     "Claim number, form type, Canada and Ontario, when those fields are empty.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run() {
     defaultFieldValues.forEach(([name, value]) =>
       autoFill(name, value, { overwrite: false })

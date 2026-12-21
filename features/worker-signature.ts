@@ -51,5 +51,6 @@ export default defineFeature({
     "Adds a button that fills in the worker’s name as their signature.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run: addSignButton,
 });

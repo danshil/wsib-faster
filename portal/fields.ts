@@ -14,11 +14,11 @@ export const byDataElement = (suffix: string) =>
   `[name="${dataElement(suffix)}"]`;
 
 /**
- * Whether `root` holds a form field the user can change. Pages shown for
- * review (Submit Confirmation, a submitted form) show every field disabled.
+ * Whether the page has a form field the user can change. Pages that show a
+ * form for review (Submit Confirmation, a submitted form) disable them all.
  */
-export const hasEditableField = (root: ParentNode = document) =>
-  root.querySelector(
+export const hasEditableField = (doc: Document = document) =>
+  doc.querySelector(
     '[name^="dataElements("]:not([type="hidden"]):not(:disabled)'
   ) !== null;
 

@@ -77,6 +77,7 @@ export default defineFeature({
     "Uses the profiles chosen in the side panel or on the form page.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run() {
     if (
       !document.querySelector(`[name="dataElements(invoiceNum)"]`) &&

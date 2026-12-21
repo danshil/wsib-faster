@@ -1,20 +1,14 @@
 import { browser } from "wxt/browser";
 import { defineFeature } from "./define";
-import { byDataElement, hasEditableField } from "@/portal/fields";
+import { byDataElement } from "@/portal/fields";
 import { loadActiveProfiles, watchProfiles } from "@/shared/active-profiles";
 import { storageConfig } from "@/shared/storage";
 
 const PICKER_ID = "wsib-faster-profile-picker";
 
-/**
- * Pages with provider details the user can change: Form 8 and FAF "Health
- * Professional", but not the same page shown read-only for review.
- */
-function hasProviderFields(form: Element) {
-  return (
-    document.querySelector(byDataElement("invoiceNum")) !== null &&
-    hasEditableField(form)
-  );
+/** Pages with provider details: Form 8 and FAF "Health Professional". */
+function hasProviderFields() {
+  return document.querySelector(byDataElement("invoiceNum")) !== null;
 }
 
 /**
@@ -89,7 +83,7 @@ function setOptions(
  */
 export async function addProfilePicker() {
   const form = document.querySelector('form[name="formsBaseForm"]');
-  if (!form || !hasProviderFields(form) || document.getElementById(PICKER_ID))
+  if (!form || !hasProviderFields() || document.getElementById(PICKER_ID))
     return;
 
   const bar = Object.assign(document.createElement("div"), {
@@ -153,5 +147,6 @@ export default defineFeature({
     "Adds provider and location menus above the Health Professional page.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run: addProfilePicker,
 });

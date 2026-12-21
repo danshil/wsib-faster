@@ -64,24 +64,17 @@ function flash(button: HTMLButtonElement, text: string, title = "") {
 
 /**
  * Adds a "Saved…" menu and a Save button to each row of the medication
- * table, except rows the portal shows read-only (every box disabled).
- * Returns a function that stops following the saved list.
+ * table. Returns a function that stops following the saved list.
  */
 export async function addMedicationControls(): Promise<() => void> {
   const rows = medicationRows();
-  const editable = (row: HTMLInputElement[]) =>
-    row.some((input) => !input.disabled);
-  if (
-    !rows.some(editable) ||
-    document.querySelector('[id^="wsib-faster-med-"]')
-  )
+  if (!rows.length || document.getElementById("wsib-faster-med-select-1"))
     return () => {};
 
   let saved = await storageConfig.savedMedications.getValue();
   const selects: HTMLSelectElement[] = [];
 
   rows.forEach((row, i) => {
-    if (!editable(row)) return;
     const n = i + 1;
     const [medicationInput, , , durationInput] = row;
 
@@ -148,6 +141,7 @@ export default defineFeature({
     "Adds a menu to fill each medication row on Form 8, and a button to save a row.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   async run({ ctx }) {
     const unwatch = await addMedicationControls();
     ctx?.onInvalidated(unwatch);

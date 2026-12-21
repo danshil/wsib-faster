@@ -26,6 +26,11 @@ export interface Feature {
   defaultEnabled: boolean;
   /** Optional page filter; the feature runs everywhere on the portal if omitted. */
   appliesTo?: (location: Location) => boolean;
+  /**
+   * Fills in the form or adds controls to it. Not run on pages that show the
+   * form read-only, for review (see `runFeatures`).
+   */
+  editsForm?: boolean;
   run: (context: FeatureContext) => void | Promise<void>;
 }
 

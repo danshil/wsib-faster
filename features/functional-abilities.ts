@@ -25,19 +25,13 @@ export function selectAbleToForAll() {
  * Adds a "Select 'Able to' for all" button beside the "Worker Functional
  * Abilities" heading. The answers are mandatory, so the clinician still makes
  * the choice, in one click instead of twelve.
- *
- * No button when every answer is disabled: the Submit Confirmation page shows
- * the same grid, read-only, for review.
  */
 export function addAbleToAllButton() {
-  const boxes = functionalAbilities.flatMap((ability) =>
-    [checkbox(ability, "AbleTo"), checkbox(ability, "UnableTo")].filter(
-      (box) => box !== null
-    )
-  );
-  const grid = boxes[0]?.closest("table");
+  const grid = functionalAbilities
+    .map((ability) => checkbox(ability, "AbleTo"))
+    .find(Boolean)
+    ?.closest("table");
   if (!grid || document.getElementById("wsib-faster-able-to-all")) return;
-  if (boxes.every((box) => box.disabled)) return;
 
   const button = Object.assign(document.createElement("button"), {
     id: "wsib-faster-able-to-all",
@@ -64,5 +58,6 @@ export default defineFeature({
     "Adds a button that answers every worker functional ability with “Able to”.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run: addAbleToAllButton,
 });

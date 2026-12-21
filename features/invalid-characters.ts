@@ -28,5 +28,6 @@ export default defineFeature({
     "The portal rejects these characters; a field turns pink as you type one.",
   group: "page",
   defaultEnabled: true,
+  editsForm: true,
   run: notifyIfInvalidCharacters,
 });

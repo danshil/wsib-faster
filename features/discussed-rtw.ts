@@ -34,5 +34,6 @@ export default defineFeature({
     "On Form 8 and the FAF, when the question has not been answered.",
   group: "fill",
   defaultEnabled: true,
+  editsForm: true,
   run: clickDiscussedRTWRadioButtons,
 });

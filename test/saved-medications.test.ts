@@ -9,7 +9,7 @@ import {
 import type { Medication } from "@/shared/medications";
 import { storageConfig } from "@/shared/storage";
 import { byDataElement } from "@/portal/fields";
-import { loadPage, makeReadOnly } from "./portal";
+import { loadPage } from "./portal";
 
 const naproxen: Medication = {
   medication: "Naproxen",
@@ -89,18 +89,6 @@ describe("addMedicationControls", () => {
     expect(rowValues(1)).toEqual(["", "", "", ""]);
     // Back to the placeholder, so the same entry can be chosen again.
     expect(select(2).selectedIndex).toBe(0);
-  });
-
-  it("adds nothing to rows the portal shows read-only", async () => {
-    await storageConfig.savedMedications.setValue([naproxen]);
-    makeReadOnly();
-    field("prescribedMedication4").disabled = false; // one row still open
-    await addMedicationControls();
-    expect(document.querySelectorAll("[id^=wsib-faster-med-]")).toHaveLength(2);
-    expect(select(1)).toBeNull();
-    expect(saveButton(1)).toBeNull();
-    expect(select(4)).not.toBeNull();
-    expect(saveButton(4)).not.toBeNull();
   });
 
   it("saves a row once", async () => {
