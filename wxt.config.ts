@@ -52,7 +52,8 @@ export default defineConfig({
             // Our own code the background shares with the pages. Without
             // this it lands in "shared-ui", which loads React, and the
             // background crashes on start. Add any other module of ours
-            // that entrypoints/background/ imports.
+            // that entrypoints/background/ imports
+            // (test/background-build.test.ts fails if one is missing).
             {
               name: "shared-data",
               test: /[\\/]shared[\\/](storage|address|types)\.ts$/,
