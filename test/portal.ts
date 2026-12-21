@@ -40,6 +40,16 @@ export function allPageFiles(): string[] {
   return readdirSync(FIXTURE_DIR).filter((f) => f.endsWith(".html"));
 }
 
+/**
+ * Disables every form field, as the portal does when it shows a form for
+ * review (e.g. a submitted form) instead of for editing.
+ */
+export function makeReadOnly(root: ParentNode = document) {
+  root
+    .querySelectorAll<HTMLInputElement>('[name^="dataElements("]')
+    .forEach((field) => (field.disabled = true));
+}
+
 /** Replace the test document with a saved portal page. */
 export function loadPage(name: PageName): Document {
   const parsed = new DOMParser().parseFromString(

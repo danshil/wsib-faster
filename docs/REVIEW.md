@@ -75,6 +75,12 @@ How it was checked on 2026-12-16:
     CONFIRM SUBMIT stays in view on short screens. There is no fixture of
     this page (the only capture holds a real form's answers); the tests use
     a small hand-written copy.
+14. **Read-only pages get no WSIB Faster controls.** When the portal shows a
+    form with its fields disabled (for review), the profile bar, the saved
+    medication menus and Save buttons, and the textarea character counters
+    are left out, as the "Able to" button already was. `hasEditableField()`
+    in `portal/fields.ts` tells such a page apart; the other features
+    already skipped disabled fields.
 
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to

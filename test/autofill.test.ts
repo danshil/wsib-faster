@@ -18,7 +18,7 @@ import {
   profileFieldValues,
 } from "@/features/provider-location";
 import { addProfilePicker } from "@/features/profile-picker";
-import { loadPage, parsePage, type PageName } from "./portal";
+import { loadPage, makeReadOnly, parsePage, type PageName } from "./portal";
 
 // Fictional test profiles.
 const provider: Provider = {
@@ -135,6 +135,13 @@ describe("profile picker on the form page", () => {
     await addProfilePicker();
     await storageConfig.lastLocationName.setValue("Branch");
     await vi.waitFor(() => expect(selects()[1]!.value).toBe("Branch"));
+  });
+
+  it("does not appear when the page is shown read-only", async () => {
+    loadPage("form8HealthProfessional");
+    makeReadOnly();
+    await addProfilePicker();
+    expect(picker()).toBeNull();
   });
 
   it("only appears on pages with provider details, once", async () => {

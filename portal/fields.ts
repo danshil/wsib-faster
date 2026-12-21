@@ -14,6 +14,15 @@ export const byDataElement = (suffix: string) =>
   `[name="${dataElement(suffix)}"]`;
 
 /**
+ * Whether `root` holds a form field the user can change. Pages shown for
+ * review (Submit Confirmation, a submitted form) show every field disabled.
+ */
+export const hasEditableField = (root: ParentNode = document) =>
+  root.querySelector(
+    '[name^="dataElements("]:not([type="hidden"]):not(:disabled)'
+  ) !== null;
+
+/**
  * Values filled in when a field is empty: [field name, value].
  * Keep each country before its province: choosing a country runs the
  * portal's `triggerProvinceChange`, which empties and refills the province

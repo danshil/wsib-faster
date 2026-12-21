@@ -26,7 +26,7 @@ import { functionalAbilities } from "@/portal/fields";
 import { features, isEnabled } from "@/features";
 import { findAndClickDisclaimerButton } from "@/features/disclaimer";
 import { shortcutLabel } from "@/features/shortcut-titles";
-import { loadPage } from "./portal";
+import { loadPage, makeReadOnly } from "./portal";
 
 const $ = <T extends Element = HTMLElement>(sel: string) =>
   document.querySelector<T>(sel)!;
@@ -82,6 +82,13 @@ describe("fixTextboxes", () => {
     diagnosis.value = "Lumbar strain";
     diagnosis.dispatchEvent(new Event("input"));
     expect(diagnosis.nextElementSibling?.textContent).toBe("13 / 55");
+  });
+
+  it("adds no counter to a box shown read-only", () => {
+    loadPage("form8Clinical");
+    makeReadOnly();
+    fixTextboxes();
+    expect(document.querySelectorAll("textarea + .smalltext")).toHaveLength(0);
   });
 
   it("limits the treatment plan on Treatment and RTW", () => {

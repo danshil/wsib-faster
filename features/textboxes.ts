@@ -28,7 +28,8 @@ export function fixTextboxes() {
     area.rows = rows;
     if (cols) area.cols = cols;
     area.style.resize = "none";
-    addCharacterCounter(area, maxLength);
+    // Nothing to count on a box shown read-only for review.
+    if (!area.disabled) addCharacterCounter(area, maxLength);
   }
 }
 
