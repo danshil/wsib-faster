@@ -27,7 +27,7 @@ How it was checked on 2026-12-21, except where a line says otherwise:
   700 kB (Vite's 500 kB default is meant for websites).
 - CI runs the same checks on Node 26 (`.nvmrc`) and passes on `main`.
 - On 2026-12-16, in Chromium, with the built extension and saved pages served locally
-  (the real portal was never contacted): the profile bar's "Add provider"
+  (the browser may still have tried to connect to the portal: see item 7): the profile bar's "Add provider"
   button opens the side panel, and saving a profile shows one message.
 
 ## What changed in this round
@@ -137,32 +137,74 @@ again without new evidence:
 These are bugs in what is already there, found by a code review on
 2026-12-21. Fix them before starting the later work.
 
-### A. Re-filling an open form puts wrong details on it
+### A. Filling puts wrong details on a form
 
-One cause: `fillFieldsFromStorage` (`features/provider-location.ts`) runs on
-every change to the stored profiles, fills everything again with
-`overwrite: true`, and does not know what it filled before. All reproduced:
+**Not started: the owner has asked for no fix yet.** Rewritten on 2026-12-21
+after replaying each case in Chromium with the built extension and the saved
+pages.
 
-- **Mixed profiles:** a field the new profile leaves blank keeps the last
-  profile's value, e.g. provider A's HST number under provider B's name.
-- **Falls back to the default:** "Create New" in the side panel, or deleting
-  the profile in use, fills the open form with the default provider. A rename
-  on the settings page does so for a moment (`storeProfile` saves the name
-  before the list), which can leave the default's values in blank fields.
-- **Hand-typed corrections are lost** when any profile changes, even one that
-  is not in use.
-- **Designation "Other" on Form 8:** its list has no such option, so the
-  required answer chosen by hand is blanked on every page load.
+`fillFieldsFromStorage` (`features/provider-location.ts`) runs each time a
+page with provider fields opens, and again on every change to the saved or
+chosen profiles. It writes every value the current profile has over whatever
+is there (`overwrite: true`) and skips the blank ones. It does not know
+whether the form is new, what the user typed, or which profile filled it.
 
-- **Proposed:** remember which profile filled the form and with what. Fill
-  again only when the user picks another profile or edits the one in use, and
-  then clear fields that still hold the old profile's value. Never move an
-  open form to the default. Keep "Create New" inside the side panel. In
-  `autoFill`, skip a menu that lacks the option.
-- **Open:** when the profile in use is edited, whether its new values replace
-  corrections typed on the form.
-- **First step:** a failing test for each case in `test/autofill.test.ts`.
-  Item 1 needs the same record of what was filled, so build it to be reused.
+What goes wrong. "Provider A" is the default, B another provider:
+
+1. **Opening a page overwrites it**, with no profile change. A corrected
+   invoice number goes back to the profile's when the page is opened again.
+   After Chrome restarts, which forgets the chosen profile, B's form is
+   filled with A. (Simulated by putting saved values in the page; that the
+   portal shows saved values again is assumed.)
+2. **Switching mixes two profiles.** A field that is blank in the new profile
+   keeps the old value: A's HST number stays on B's form, and one location's
+   fax number stays with another's address.
+3. **The form can switch to the default.** "Create New" in the side panel or
+   deleting the chosen profile fills in A. So does renaming the chosen
+   profile, for a moment (`storeProfile` saves the name before the list),
+   and A's HST number then stays.
+4. **Unrelated changes refill everything.** Editing a location that is not in
+   use, or switching only the location, erases a typed invoice number.
+5. **Every open tab changes.** The chosen profile is shared, so choosing B in
+   one tab also refills the form in another.
+6. **Designation "Other" blanks the menu.** Neither form's list has that
+   option. On Form 8 (page 4) a designation picked by hand is cleared each
+   time the page opens, and the browser then leaves the field out of what
+   the form sends. On the FAF, blank plus the "Other" text box is intended,
+   but the text stays after switching back to a listed designation.
+7. **Form 8 can carry two providers** (from reading the code). The invoice
+   and HST numbers are on page 2, the signature and designation on page 4, so
+   switching on page 4 leaves page 2 as it was.
+
+Proposed, not yet approved:
+
+- **Possible without the portal's code (2 to 5):** after a page has opened,
+  refill only when the user picks a profile for that form. Replace only what
+  WSIB Faster filled, clear what the new profile lacks, and keep what the
+  user typed. Never move an open form to the default. "Create New" stays
+  inside the side panel.
+- **Needs the portal's code first (1, and 6 when a page opens):** the owner
+  has decided that later visits never overwrite (item 1 under "To do
+  later"). That takes telling a new form from a reopened one, probably by
+  its Form ID. Ask the owner for Form 8 pages 2 and 4 and FAF page 2 as
+  "Webpage, Complete", with no patient details.
+- **Don't simply make `autoFill` skip a menu that lacks the option**, as this
+  item once said. Switching from a Physician to an "Other" provider would
+  leave "Physician" selected, which is worse than blank. Clear the menu on a
+  switch; leave it alone when a page opens.
+
+Open:
+
+- When the profile in use is edited, whether its new values replace what was
+  typed on the form (suggested: no).
+- Which form a choice made in the side panel applies to when several are open.
+- What to do about 7: warn, or refill page 2 when it is next opened.
+- When a location is cleared, whether the field goes blank or back to what
+  the portal pre-filled.
+
+**First step:** the owner's go-ahead, then a failing test for each case in
+`test/autofill.test.ts`. Item 1 needs the same record of what was filled, so
+build it to be reused.
 
 ### B. Unsaved or newer changes are lost between open editors
 
@@ -227,7 +269,8 @@ any code (use `docs/superpowers/specs/`).
 - **Open:** the colours (they must work on the portal's backgrounds and for
   colour-blind users); the icons (the content script has no React or
   lucide, so small inline SVGs); where the Form ID is read from; how this
-  meets the profile bar's choices. Item A fixes today's re-fill bugs first.
+  meets the profile bar's choices. Item A covers today's bugs in
+  filling and comes first.
 - **First step:** a design document. Read `features/provider-location.ts`,
   `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
   identifiers: keep them in session storage only, and never log, export or
@@ -293,13 +336,23 @@ any code (use `docs/superpowers/specs/`).
 
 - **Decided:** worth having. Load the built extension in Chromium and serve
   the saved pages in place of the portal, never contacting the real one.
+- **Serving saved pages is not enough to keep the browser away from the
+  portal.** Even with `context.route()` answering every request, Chromium
+  opened 42 connections to `hsmportal.telushealth.com` in one run
+  (2026-12-21; the network blocked them). `--proxy-server` below sends them
+  to a closed port on this machine instead. Always use it. Checked with a
+  logging proxy: none got past it, and the pages still load.
 - **What works:** with `ext` the path to `.output/chrome-mv3`:
 
   ```js
   const context = await chromium.launchPersistentContext("", {
     headless: true,
     channel: "chromium", // the headless shell does not load extensions
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+    args: [
+      `--disable-extensions-except=${ext}`,
+      `--load-extension=${ext}`,
+      "--proxy-server=http://127.0.0.1:9", // never reach the real portal
+    ],
   });
   ```
 
