@@ -17,7 +17,7 @@ How it was checked on 2026-12-21, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 254 tests in 12 files pass. Most run the features against
+- `npx vitest run`: 257 tests in 12 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -83,7 +83,9 @@ How it was checked on 2026-12-21, except where a line says otherwise:
     Save buttons, the date buttons and the character counters. The
     one-field checks that remain (`autoFill`, the Sign and date buttons…)
     are for single fields the portal disables on a page that can be edited.
-    It also skips the search page by mistake: see to-do item A.
+    The search page's plainly named fields (`claimNumber`, `formType`) count
+    too; for a few hours on 2026-12-21 they did not, and its defaults were
+    not filled in.
 15. **Backups can hold one kind of data**: saved medications and feature
     settings have their own buttons, beside providers and locations. A
     settings backup holds every feature's on/off state, defaults included.
@@ -131,19 +133,7 @@ again without new evidence:
 These are bugs in what is already there, found by a code review on
 2026-12-21. Fix them before starting the later work.
 
-### A. The search page lost its defaults (regression)
-
-- **Bug:** "NOCLAIM" and "Form8" are no longer filled in on the form search
-  page, and its text boxes are not sized or checked for <, > and &.
-  `hasEditableField` (`portal/fields.ts`) looks only for `dataElements(...)`
-  fields, but this page names its fields `claimNumber` and `formType`, so
-  `runFeatures` treats it as read-only. Broken since change 14. Reproduced.
-- **Fix:** count those two names as well. The search results pages show them
-  disabled, so those pages stay read-only.
-- **First step:** a `runFeatures` test on the `formSearch` page. The tests
-  for this page call the features directly, which is why they missed this.
-
-### B. Re-filling an open form puts wrong details on it
+### A. Re-filling an open form puts wrong details on it
 
 One cause: `fillFieldsFromStorage` (`features/provider-location.ts`) runs on
 every change to the stored profiles, fills everything again with
@@ -170,7 +160,7 @@ every change to the stored profiles, fills everything again with
 - **First step:** a failing test for each case in `test/autofill.test.ts`.
   Item 1 needs the same record of what was filled, so build it to be reused.
 
-### C. Unsaved or newer changes are lost between open editors
+### B. Unsaved or newer changes are lost between open editors
 
 One cause: the side panel, the settings page and the import dialog each hold
 a copy of the data, and only the settings page's `ProfileEditor` warns when
@@ -192,7 +182,7 @@ the stored one changes. Found by reading the code, not yet reproduced:
 - **First step:** the import fix. Then decide whether item 6 (one profile
   editor) comes first, since it would replace the side panel's half of this.
 
-### D. The disclaimer is missed when it loads slowly
+### C. The disclaimer is missed when it loads slowly
 
 - **Bug:** `features/disclaimer.ts` stops looking for the Accept button after
   one second and does not notice a button that is enabled later. It then
@@ -221,7 +211,7 @@ any code (use `docs/superpowers/specs/`).
 - **Open:** the colours (they must work on the portal's backgrounds and for
   colour-blind users); the icons (the content script has no React or
   lucide, so small inline SVGs); where the Form ID is read from; how this
-  meets the profile bar's choices. Item B fixes today's re-fill bugs first.
+  meets the profile bar's choices. Item A fixes today's re-fill bugs first.
 - **First step:** a design document. Read `features/provider-location.ts`,
   `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
   identifiers: keep them in session storage only, and never log, export or
@@ -277,7 +267,7 @@ any code (use `docs/superpowers/specs/`).
 ### 6. One profile editor (back burner)
 
 - **Decided:** later. The side panel and the settings page both edit
-  profiles, in different ways. Item C lists what that costs today.
+  profiles, in different ways. Item B lists what that costs today.
 - **Open:** which editor stays; whether the side panel becomes a picker that
   opens the shared editor.
 - **First step:** compare `components/SelectionPage.tsx` /

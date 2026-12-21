@@ -22,7 +22,7 @@ import {
   selectServiceLocation,
   selectUserAction,
 } from "@/features/select-action";
-import { functionalAbilities } from "@/portal/fields";
+import { functionalAbilities, hasEditableField } from "@/portal/fields";
 import { runFeatures } from "@/features";
 import { findAndClickDisclaimerButton } from "@/features/disclaimer";
 import { shortcutLabel } from "@/features/shortcut-titles";
@@ -586,4 +586,29 @@ describe("runFeatures on pages shown read-only", () => {
     await runFeatures(await storageConfig.settings.getValue());
     expect(additions().controls).toBeGreaterThan(0);
   });
+});
+
+describe("runFeatures on the search pages", () => {
+  const claimNumber = () => $<HTMLInputElement>('input[name="claimNumber"]');
+  const formType = () => $<HTMLSelectElement>('select[name="formType"]');
+
+  it("fills in the defaults and checks the text on the search page", async () => {
+    loadPage("formSearch");
+    formType().value = "";
+    await runFeatures(await storageConfig.settings.getValue());
+    expect(claimNumber().value).toBe("NOCLAIM");
+    expect(formType().value).toBe("Form8");
+
+    claimNumber().value = "A&B";
+    claimNumber().dispatchEvent(new Event("input"));
+    expect(claimNumber().style.backgroundColor).toBe("pink");
+  });
+
+  it.each(["formSearchResults", "formSearchResultsCreate"] as const)(
+    "treats %s, where both fields are disabled, as read-only",
+    (page) => {
+      loadPage(page);
+      expect(hasEditableField()).toBe(false);
+    }
+  );
 });

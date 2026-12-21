@@ -16,11 +16,13 @@ export const byDataElement = (suffix: string) =>
 /**
  * Whether the page has a form field the user can change. Pages that show a
  * form for review (Submit Confirmation, a submitted form) disable them all.
+ * The search page names its fields plainly, without `dataElements(...)`.
  */
 export const hasEditableField = (doc: Document = document) =>
-  doc.querySelector(
-    '[name^="dataElements("]:not([type="hidden"]):not(:disabled)'
-  ) !== null;
+  ['[name^="dataElements("]', '[name="claimNumber"]', '[name="formType"]'].some(
+    (field) =>
+      doc.querySelector(`${field}:not([type="hidden"]):not(:disabled)`) !== null
+  );
 
 /**
  * Values filled in when a field is empty: [field name, value].
