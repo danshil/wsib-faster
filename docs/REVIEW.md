@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 341 tests in 14 files pass. Most run the features against
+- `npx vitest run`: 347 tests in 14 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -160,6 +160,20 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     - Choosing a provider does not change "Health Professional Name", which the
       portal fills in and WSIB Faster does not touch.
 
+21. **The `tabs` permission is gone** (2026-12-22), and with it Chrome's "Read
+    your browsing history" warning. In its place are `host_permissions` for the
+    portal's two sites, which add no warning, and `activeTab`. Removing `tabs`
+    alone breaks the toolbar button: it no longer finds an open portal tab, and
+    the side panel is never allowed.
+    - The button works as before: it switches to an open portal tab, opens the
+      portal in a new or blank tab, opens a new tab from another site, and
+      opens the side panel on the portal. The one difference: on Chrome's own
+      pages, such as Settings, it opens the portal in that tab, because Chrome
+      does not tell them from a new tab.
+    - Checked in Chrome for Testing 158 by clicking the real toolbar button
+      (CDP `Extensions.triggerAction` on a target of type `tab`, with
+      `--enable-unsafe-extension-debugging`, under Xvfb).
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -270,13 +284,7 @@ any code (use `docs/superpowers/specs/`).
 
 ### 5. Review the `tabs` permission
 
-- **Decided:** kept for now. The toolbar button uses it to switch to a
-  portal tab that is already open.
-- **Open:** whether host access to the two portal hosts is enough for
-  `tabs.query({ url })` without `tabs`. If so, `tabs` and its install
-  warning ("Read your browsing history") can go.
-- **First step:** try it in Chromium with `tabs` removed from
-  `wxt.config.ts`.
+Done: see change 21.
 
 ### 6. One profile editor (back burner)
 

@@ -1,6 +1,7 @@
 import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
+import { PORTAL } from "./entrypoints/background/config";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -9,7 +10,11 @@ export default defineConfig({
   imports: false,
   manifest: () => ({
     name: "WSIB Faster",
-    permissions: ["sidePanel", "storage", "tabs"],
+    // Not "tabs": it lets an extension see every tab's address, and Chrome
+    // warns about browsing history. `activeTab` shows the page the toolbar
+    // button is clicked on; `host_permissions` shows which tabs are the portal.
+    permissions: ["sidePanel", "storage", "activeTab"],
+    host_permissions: PORTAL.MATCHES,
     action: {}, // required line to enable browser.action.onClicked event without defaulting to a popup (or if using activeTab permission),
   }),
   vite: () => ({

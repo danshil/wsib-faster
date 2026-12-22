@@ -29,13 +29,17 @@ export default defineBackground({
       }
     });
 
-    browser.tabs.onUpdated?.addListener(async (tabId, changeInfo) => {
-      if (!changeInfo.url) return;
+    browser.tabs.onUpdated?.addListener(async (tabId, changeInfo, tab) => {
+      if (!changeInfo.status) return;
 
-      await setTelusSidePanel(tabId, isPortalUrl(changeInfo.url));
+      // Chrome gives the address only for the portal's sites.
+      await setTelusSidePanel(
+        tabId,
+        tab.url !== undefined && isPortalUrl(tab.url)
+      );
     });
 
-    browser.action.onClicked?.addListener(async () => {
+    browser.action.onClicked?.addListener(async (clickedTab) => {
       try {
         const [telusTab] = await browser.tabs.query({
           url: PORTAL.MATCHES,
@@ -43,13 +47,10 @@ export default defineBackground({
 
         if (telusTab) return await focusTabAndEnableSidePanel(telusTab);
 
-        const [blankActiveTab] = await browser.tabs.query({
-          active: true,
-          lastFocusedWindow: true,
-          url: PORTAL.NEW_TABS,
-        });
-        if (blankActiveTab?.id)
-          return browser.tabs.update(blankActiveTab.id, {
+        // Chrome hides the address of its own pages, even with `activeTab`:
+        // a new or blank tab (or, rarely, one like Settings). Reuse it.
+        if (clickedTab.id && !clickedTab.url)
+          return await browser.tabs.update(clickedTab.id, {
             url: PORTAL.HOME,
           });
 

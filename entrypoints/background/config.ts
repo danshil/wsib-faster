@@ -11,7 +11,6 @@ export const PORTAL = {
     "https://providerportal.telushealth.com/*",
     "https://hsmportal.telushealth.com/*",
   ],
-  NEW_TABS: ["chrome://newtab/", "about:newtab", "about:blank"],
 };
 
 const portalPatterns = PORTAL.MATCHES.map((p) => new MatchPattern(p));
