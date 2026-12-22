@@ -333,22 +333,89 @@ describe("shortcut titles", () => {
 });
 
 describe("notifyIfInvalidCharacters", () => {
-  it("flags <, > and & while typing", () => {
+  /** Puts `typed` in a field, as typing or pasting its last part would. */
+  function enter(
+    field: HTMLInputElement | HTMLTextAreaElement,
+    typed: string,
+    caret = typed.length
+  ) {
+    field.value = typed;
+    field.setSelectionRange(caret, caret);
+    field.dispatchEvent(new Event("input"));
+  }
+  /** Whether the browser may add a typed space at the caret. */
+  const spaceAllowed = (field: HTMLInputElement) =>
+    field.dispatchEvent(
+      new InputEvent("beforeinput", { data: " ", cancelable: true })
+    );
+  function occupation() {
     loadPage("form8Clinical");
     notifyIfInvalidCharacters();
-    const occupation = field("occupation");
+    return field("occupation");
+  }
 
-    occupation.value = "Nurse & PSW";
-    occupation.dispatchEvent(new Event("input"));
-    expect(occupation.validationMessage).toMatch(/not allowed/);
+  it("flags < and > while typing", () => {
+    const box = occupation();
+    enter(box, "Nurse <");
+    expect(box.validationMessage).toMatch(/not allowed/);
+    expect(box.style.backgroundColor).toBe("pink");
 
-    expect(occupation.style.backgroundColor).toBe("pink");
-
-    occupation.value = "Nurse and PSW";
-    occupation.dispatchEvent(new Event("input"));
-    expect(occupation.validationMessage).toBe("");
+    enter(box, "Nurse");
+    expect(box.validationMessage).toBe("");
     // The highlight is removed, not replaced with white.
-    expect(occupation.style.backgroundColor).toBe("");
+    expect(box.style.backgroundColor).toBe("");
+  });
+
+  it.each([
+    ["Nurse & PSW", "Nurse and PSW"],
+    ["Nurse &PSW", "Nurse and PSW"],
+    ["R&R", "R and R"],
+    ["A & B & C", "A and B and C"],
+    ["& PSW", "and PSW"],
+    ["Nurse and PSW", "Nurse and PSW"],
+  ])("changes %j to %j", (typed, expected) => {
+    const box = occupation();
+    enter(box, typed);
+    expect(box.value).toBe(expected);
+    expect(box.validationMessage).toBe("");
+    expect(box.style.backgroundColor).toBe("");
+  });
+
+  it("adds one space after it, even if the user types one too", () => {
+    const box = occupation();
+    enter(box, "Nurse &");
+    expect(box.value).toBe("Nurse and ");
+    expect(spaceAllowed(box)).toBe(false);
+    expect(spaceAllowed(box)).toBe(true);
+  });
+
+  it("keeps the caret in place in the middle of the text", () => {
+    const box = occupation();
+    enter(box, "Nurse & PSW", "Nurse &".length);
+    expect(box.value).toBe("Nurse and PSW");
+    expect(box.selectionStart).toBe("Nurse and".length);
+    expect(spaceAllowed(box)).toBe(true);
+  });
+
+  it("tells the portal and the character counter", () => {
+    loadPage("form8Clinical");
+    fixTextboxes();
+    notifyIfInvalidCharacters();
+    const diagnosis = field<HTMLTextAreaElement>("diagnosis");
+    const change = vi.fn();
+    diagnosis.addEventListener("change", change);
+    enter(diagnosis, "R&R");
+    expect(change).toHaveBeenCalledOnce();
+    expect(diagnosis.nextElementSibling?.textContent).toBe("7 / 55");
+  });
+
+  it("only warns when the longer text would not fit", () => {
+    const box = occupation();
+    box.maxLength = 12;
+    enter(box, "Nurse & PSW");
+    expect(box.value).toBe("Nurse & PSW");
+    expect(box.validationMessage).toMatch(/not allowed/);
+    expect(box.style.backgroundColor).toBe("pink");
   });
 });
 
@@ -716,7 +783,7 @@ describe("runFeatures on the search pages", () => {
     expect(claimNumber().value).toBe("NOCLAIM");
     expect(formType().value).toBe("Form8");
 
-    claimNumber().value = "A&B";
+    claimNumber().value = "A<B";
     claimNumber().dispatchEvent(new Event("input"));
     expect(claimNumber().style.backgroundColor).toBe("pink");
   });

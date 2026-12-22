@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 385 tests in 15 files pass. Most run the features against
+- `npx vitest run`: 395 tests in 15 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 855 kB: the content script is
   131 kB (it bundles Zod, see item 8). The side panel and settings
@@ -186,6 +186,12 @@ How it was checked on 2026-12-22, except where a line says otherwise:
       known `npm audit` warnings, and are not in the extension. Also checked
       with real keys in Chromium on saved pages, with the portal's own files.
 
+23. **"&" becomes "and" as you type** (2026-12-22), or when pasted, with one
+    space on each side. The field still turns pink for `<` and `>`, and for an
+    "&" when "and" would go over the field's limit. Text already in the form,
+    or filled in from a profile, is not changed until the user types in that
+    field. The setting keeps its id, `notifyIfInvalidCharacters`.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -243,8 +249,8 @@ changes 17 to 20.
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
-any code (use `docs/superpowers/specs/`). Items 4 and 5 are closed: see
-"Decisions that stand" and change 21.
+any code (use `docs/superpowers/specs/`). Items 3, 4 and 5 are closed: see
+"Decisions that stand" and changes 21 to 23.
 
 ### 1. Show what WSIB Faster filled, and handle conflicts
 
@@ -276,14 +282,6 @@ any code (use `docs/superpowers/specs/`). Items 4 and 5 are closed: see
   page's path and number, the feature id, the extension version and the
   missing selectors, never field values or query strings.
 - **First step:** a design document.
-
-### 3. Offer to change "&" to "and"
-
-- **Decided:** worth doing, instead of only warning. (The date keys, the other
-  half of this item, are done: change 22.)
-- **Open:** whether "&" is fixed by a button or as you type.
-- **First step:** a design document; tests go in `test/content.test.ts`
-  against the saved pages.
 
 ### 6. One profile editor (back burner)
 
