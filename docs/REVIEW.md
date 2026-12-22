@@ -1,6 +1,6 @@
 # WSIB Faster: state of the project and to-do list
 
-Last updated 2026-12-21. This page is for whoever works on the project next,
+Last updated 2026-12-22. This page is for whoever works on the project next,
 person or AI. Read it with `AGENTS.md` (rules and layout) and
 `docs/portal-scripts.md` (the portal code the extension works around).
 
@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 281 tests in 13 files pass. Most run the features against
+- `npx vitest run`: 315 tests in 14 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -107,6 +107,26 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     rename or deletion elsewhere is shown and announced, and unsaved typing
     in that profile is lost.
 
+18. **Provider and location details are filled in only when they should be**
+    (2026-12-22):
+    - A page that was filled on an earlier visit is left alone. On the Health
+      Professional pages, that is when the invoice number, HST number, phone
+      or fax holds something; on Form 8's page 4, only blank fields are filled.
+      (If the portal itself ever pre-fills one of those four for someone, their
+      new forms are not filled until they choose a profile.)
+    - After that, only choosing a profile changes the form: in the bar, or in
+      the side panel for the tab beside it (`shared/profile-choice.ts`). Other
+      tabs, deleting, renaming, "Create New" and saving other profiles do not.
+      Saving the profile in use in the side panel does.
+    - Choosing one leaves nothing of the previous profile and keeps what was
+      typed, except that the address always changes as a whole. Choosing a
+      provider leaves the location's fields alone, and the other way round.
+    - Designation "Other" shows the menu's blank option, and the FAF's text box
+      is cleared when a listed designation is chosen.
+    - The bar shows the profiles found on that form, or "Choose…".
+    - Replayed in Chromium with the owner's captured pages. The search page's
+      defaults (NOCLAIM, Form 8) were checked the same way: they fill in.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -153,110 +173,41 @@ These are bugs in what is already there, found by a code review on
 2026-12-21. Fix them before starting the later work. (B is
 done: see change 17.)
 
-### A. Filling puts wrong details on a form
+### A. One form can still carry two providers
 
-**Not started: the owner has asked for no fix yet.** Rewritten on 2026-12-21
-after replaying each case in Chromium with the built extension and the saved
-pages.
+The rest of this item was fixed on 2026-12-22 (change 18). What is left, both
+on Form 8 (from reading the code):
 
-`fillFieldsFromStorage` (`features/provider-location.ts`) runs each time a
-page with provider fields opens, and again on every change to the saved or
-chosen profiles. It writes every value the current profile has over whatever
-is there (`overwrite: true`) and skips the blank ones. It does not know
-whether the form is new, what the user typed, or which profile filled it.
+- **Switching on page 4 leaves page 2 as it was.** The invoice and HST numbers
+  are on page 2, the signature and designation on page 4, and only the page
+  that is open changes.
+- **With two forms open, page 4 can get the other form's provider.** The last
+  choice is shared by all tabs, and a page that opens uses it: choose A for
+  one form, B for a second, then go on to page 4 of the first, and its blank
+  signature is filled with B's.
 
-What goes wrong. "Provider A" is the default, B another provider:
-
-1. **Opening a page overwrites it**, with no profile change. A corrected
-   invoice number goes back to the profile's when the page is opened again.
-   After Chrome restarts, which forgets the chosen profile, B's form is
-   filled with A. (Replayed by putting saved values in the page. The portal
-   does show earlier values again: see `docs/portal-scripts.md`, "What is in
-   the fields when a page opens".)
-2. **Switching mixes two profiles.** A field that is blank in the new profile
-   keeps the old value: A's HST number stays on B's form, and one location's
-   fax number stays with another's address.
-3. **The form can switch to the default.** "Create New" in the side panel or
-   deleting the chosen profile fills in A. So does renaming the chosen
-   profile, for a moment (`storeProfile` saves the name before the list),
-   and A's HST number then stays.
-4. **Unrelated changes refill everything.** Editing a location that is not in
-   use, or switching only the location, erases a typed invoice number.
-5. **Every open tab changes.** The chosen profile is shared, so choosing B in
-   one tab also refills the form in another.
-6. **Designation "Other" blanks the menu.** Neither form's list has that
-   option. On Form 8 (page 4) a designation picked by hand is cleared each
-   time the page opens, and the browser then leaves the field out of what
-   the form sends. On the FAF, blank plus the "Other" text box is intended,
-   but the text stays after switching back to a listed designation.
-7. **Form 8 can carry two providers** (from reading the code). The invoice
-   and HST numbers are on page 2, the signature and designation on page 4, so
-   switching on page 4 leaves page 2 as it was.
-
-Proposed, not yet approved:
-
-- **Possible without the portal's code (2 to 5):** after a page has opened,
-  refill only when the user picks a profile for that form. Replace only what
-  WSIB Faster filled, clear what the new profile lacks, and keep what the
-  user typed. Never move an open form to the default. "Create New" stays
-  inside the side panel.
-- **When a page opens (1 and 6):** the owner has decided that later visits
-  never overwrite (item 1 under "To do later"). The pages sent on 2026-12-22
-  show a way to tell, without storing Form IDs: on a new form the portal fills
-  in only the name and address.
-  - Health Professional pages: if the invoice number, HST number, phone or fax
-    already holds something, the page was filled before, so change nothing.
-    Otherwise fill it as now, address included.
-  - Form 8, page 4: fill only blank fields, and leave the designation alone
-    when the profile's is "Other".
-  - This keeps working after Chrome restarts. It cannot tell when all four
-    boxes were left blank: the address is then filled again.
-- **Don't simply make `autoFill` skip a menu that lacks the option**, as this
-  item once said. Switching from a Physician to an "Other" provider would
-  leave "Physician" selected, which is worse than blank. Clear the menu on a
-  switch; leave it alone when a page opens.
-
-Open:
-
-- When the profile in use is edited, whether its new values replace what was
-  typed on the form (suggested: no).
-- Which form a choice made in the side panel applies to when several are open.
-- What to do about 7: warn, or refill page 2 when it is next opened.
-- When a location is cleared, whether the field goes blank or back to what
-  the portal pre-filled.
-
-Still to see, if the owner can send it: Form 8 page 2 after saving, leaving
-and reopening the form with a made-up invoice number. It would confirm that
-saved values come back then too.
-
-**First step:** the owner's go-ahead, then a failing test for each case in
-`test/autofill.test.ts`. Item 1 needs the same record of what was filled, so
-build it to be reused.
+Both need WSIB Faster to know which provider a form uses, which takes
+remembering it per Form ID in session storage (see item 1 under "To do
+later"). **First step:** ask the owner whether to do that now or with item 1.
 
 ### C. The disclaimer is missed when it loads slowly
 
-**Don't edit `features/disclaimer.ts` until the owner has sent the page's own
-JavaScript** (asked for on 2026-12-21). The saved fixture shows only the
-finished page, with its scripts removed.
+**Don't edit `features/disclaimer.ts` without the page's own JavaScript, or the
+owner's word to go ahead without it.** On 2026-12-22 the owner reported having
+to click Accept at every login, although the text has not changed.
 
 - **Bug:** the feature stops looking for the Accept button after one second.
   A later button is neither clicked for known text nor watched, so text
-  accepted by hand is not remembered. Reproduced with a made-up delay; how
-  long the real page takes is not known.
-- **Check in the page's JavaScript**, and handle only what it really does:
-  - whether the button can appear more than a second after the page changes;
-  - whether the button ever starts disabled (the feature does not notice it
-    being enabled);
-  - whether the text can appear after the button (the feature then gives up);
-  - whether the user can come back to the disclaimer without a page reload
-    (when it is the first page loaded, the feature does not watch for that).
-- **First step:** ask the owner whether they ever have to click Accept although
-  the text has not changed. If not, drop this item.
-- **If it does happen**, get the code from Chrome's developer tools (Sources).
-  "Webpage, Complete" does not work here: it saves a sign-in page, with a
-  token, in place of the script (see `docs/portal-scripts.md`). Don't commit
-  the code. Quote the parts that matter, then write a test for each case that
-  is real.
+  accepted by hand is not remembered, and the next login fails the same way.
+  Replayed in Chromium on 2026-12-22 with a made-up page that shows the
+  disclaimer 1.5 s after moving to `/disclaimer`; shown after 0.1 s, it works.
+- The same happens when the text appears after the button (200 ms in the
+  replay): the feature sees the button without text and gives up.
+- Which of the two the real page does is not known. The saved fixture shows
+  only the finished page, and "Webpage, Complete" saves a sign-in page, with
+  a token, in place of the script (see `docs/portal-scripts.md`).
+- **Proposed:** keep watching, without a time limit, until the button and its
+  text are both there. That covers both cases without the page's code.
 
 ## To do later
 
@@ -277,9 +228,9 @@ any code (use `docs/superpowers/specs/`).
 - **Open:** the colours (they must work on the portal's backgrounds and for
   colour-blind users); the icons (the content script has no React or
   lucide, so small inline SVGs); whether Form IDs are still needed, given
-  the check in item A; how this
-  meets the profile bar's choices. Item A covers today's bugs in
-  filling and comes first.
+  the check in change 18; how this
+  meets the profile bar's choices. Item A lists what is left of
+  today's bugs.
 - **First step:** a design document. Read `features/provider-location.ts`,
   `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
   identifiers: keep them in session storage only, and never log, export or

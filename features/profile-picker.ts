@@ -2,7 +2,17 @@ import { browser } from "wxt/browser";
 import { defineFeature } from "./define";
 import { byDataElement } from "@/portal/fields";
 import { loadActiveProfiles, watchProfiles } from "@/shared/active-profiles";
+import {
+  announceHere,
+  onUseProfile,
+  type ProfileKind,
+} from "@/shared/profile-choice";
 import { storageConfig } from "@/shared/storage";
+import {
+  formHolds,
+  locationFieldValues,
+  providerFieldValues,
+} from "./provider-location";
 
 const PICKER_ID = "wsib-faster-profile-picker";
 
@@ -78,8 +88,11 @@ function setOptions(
 /**
  * Adds Provider and Location drop-downs above the form, so a profile can be
  * chosen without opening the side panel. With none saved, it offers to add
- * one instead. Choosing one stores it exactly as
- * the side panel does, so the form re-fills and the side panel follows.
+ * one instead. Choosing one switches this form to it and stores it exactly
+ * as the side panel does, so the side panel follows.
+ *
+ * The menus show what is on this form. With several forms open, that can
+ * differ from the last choice, which they all share.
  */
 export async function addProfilePicker() {
   const form = document.querySelector('form[name="formsBaseForm"]');
@@ -110,27 +123,56 @@ export async function addProfilePicker() {
   const location = profileControl("Location");
   bar.append(title, provider.wrapper, location.wrapper);
 
-  provider.select.addEventListener("change", () =>
-    storageConfig.lastProviderName.setValue(provider.select.value)
-  );
-  location.select.addEventListener("change", () =>
-    storageConfig.lastLocationName.setValue(location.select.value)
-  );
+  provider.select.addEventListener("change", async () => {
+    await storageConfig.lastProviderName.setValue(provider.select.value);
+    announceHere("provider");
+  });
+  location.select.addEventListener("change", async () => {
+    await storageConfig.lastLocationName.setValue(location.select.value);
+    announceHere("location");
+  });
+
+  /** The labels shown as selected. */
+  const shown: Partial<Record<ProfileKind, string>> = {};
+
+  /** Keeps the one shown while it exists; else finds the one on the form. */
+  function onForm<P extends { profileName: string }>(
+    label: string | undefined,
+    active: P | undefined,
+    saved: P[],
+    holds: (profile: P) => boolean
+  ) {
+    if (saved.some((p) => p.profileName === label)) return label;
+    const candidates = active ? [active, ...saved] : saved;
+    return candidates.find(holds)?.profileName;
+  }
 
   async function render() {
     const active = await loadActiveProfiles();
+    shown.provider = onForm(
+      shown.provider,
+      active.provider,
+      active.providers,
+      (p) => formHolds(providerFieldValues(p))
+    );
+    shown.location = onForm(
+      shown.location,
+      active.location,
+      active.locations,
+      (l) => formHolds(locationFieldValues(l))
+    );
     provider.show(active.providers.length > 0);
     location.show(active.locations.length > 0);
     setOptions(
       provider.select,
       active.providers.map((p) => p.profileName),
-      active.provider?.profileName,
+      shown.provider,
       active.needsFixing.providers
     );
     setOptions(
       location.select,
       active.locations.map((l) => l.profileName),
-      active.location?.profileName,
+      shown.location,
       active.needsFixing.locations
     );
   }
@@ -138,6 +180,10 @@ export async function addProfilePicker() {
   await render();
   form.prepend(bar);
   watchProfiles(render);
+  onUseProfile(async (kind) => {
+    shown[kind] = (await loadActiveProfiles())[kind]?.profileName;
+    await render();
+  });
 }
 
 export default defineFeature({

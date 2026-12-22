@@ -45,11 +45,9 @@ export async function loadActiveProfiles() {
   };
 }
 
-/** Calls `callback` whenever the saved profiles or the chosen ones change. */
+/** Calls `callback` whenever the saved profiles change. */
 export function watchProfiles(callback: () => void) {
   const unwatch = [
-    storageConfig.lastProviderName.watch(callback),
-    storageConfig.lastLocationName.watch(callback),
     storageConfig.savedProviders.watch(callback),
     storageConfig.savedLocations.watch(callback),
   ];

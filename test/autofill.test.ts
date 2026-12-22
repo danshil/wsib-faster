@@ -15,7 +15,7 @@ import {
 } from "@/shared/schemas";
 import {
   fillFieldsFromStorage,
-  profileFieldValues,
+  locationFieldValues,
 } from "@/features/provider-location";
 import { addProfilePicker } from "@/features/profile-picker";
 import { loadPage, parsePage, type PageName } from "./portal";
@@ -77,13 +77,6 @@ describe("Form 8, Health Professional page", () => {
     expect(field("provStreet").value).toBe("1 Test Rd");
     expect(field("provCity").value).toBe("Ottawa");
   });
-
-  it("re-fills when a different profile is selected in the side panel", async () => {
-    loadPage("form8HealthProfessional");
-    await fillWith(provider);
-    await fillWith({ ...provider, invoiceNum: "987654321" });
-    expect(field("invoiceNum").value).toBe("987654321");
-  });
 });
 
 describe("profile picker on the form page", () => {
@@ -104,6 +97,7 @@ describe("profile picker on the form page", () => {
 
   it("lists the profiles with the ones in use selected", async () => {
     loadPage("form8HealthProfessional");
+    await fillFieldsFromStorage();
     await addProfilePicker();
     const [p, l] = selects();
     expect([...l!.options].map((o) => o.value)).toEqual([
@@ -117,7 +111,7 @@ describe("profile picker on the form page", () => {
     expect(l!.name).toBe("");
   });
 
-  it("choosing a location stores it, and the form refills from it", async () => {
+  it("choosing a location stores it", async () => {
     loadPage("fafHealthProfessional");
     await addProfilePicker();
     const l = selects()[1]!;
@@ -126,15 +120,6 @@ describe("profile picker on the form page", () => {
     await vi.waitFor(async () =>
       expect(await storageConfig.lastLocationName.getValue()).toBe("Branch")
     );
-    await fillFieldsFromStorage();
-    expect(field("providerStreet").value).toBe("2 Branch Ave");
-  });
-
-  it("follows a choice made in the side panel", async () => {
-    loadPage("form8HealthProfessional");
-    await addProfilePicker();
-    await storageConfig.lastLocationName.setValue("Branch");
-    await vi.waitFor(() => expect(selects()[1]!.value).toBe("Branch"));
   });
 
   it("only appears on pages with provider details, once", async () => {
@@ -188,7 +173,7 @@ describe("profile picker on the form page", () => {
 
 describe("province fallback", () => {
   const province = (l: Location) =>
-    Object.fromEntries(profileFieldValues(provider, l)).provProvince;
+    Object.fromEntries(locationFieldValues(l)).provProvince;
 
   it("assumes Ontario for a Canadian address with no province", () => {
     expect(province({ ...location, province: "" })).toBe("ON");

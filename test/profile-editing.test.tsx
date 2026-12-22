@@ -7,6 +7,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Toaster, toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { browser, type Browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import DataManagement from "@/components/DataManagement";
 import Medications from "@/components/Medications";
@@ -298,6 +299,53 @@ describe("side panel", () => {
     expect(await saved("B")).toBeUndefined();
     expect(await chosen.getValue()).toBe("C");
     expect(page()).not.toContain("renamed or deleted");
+  });
+
+  describe("tells the form beside it", () => {
+    const told = vi.fn();
+    beforeEach(() => {
+      told.mockReset();
+      vi.spyOn(browser.tabs, "query").mockImplementation(async () => [
+        { id: 7 } as Browser.tabs.Tab,
+      ]);
+      vi.spyOn(browser.tabs, "sendMessage").mockImplementation(
+        async (...args) => told(...args, await chosen.getValue())
+      );
+    });
+    const useProvider = { type: "useProfile", kind: "provider" };
+
+    it("when a profile is chosen, once the choice is stored", async () => {
+      await renderPanel();
+      await choose("A");
+      expect(told.mock.calls).toEqual([[7, useProvider, "A"]]);
+    });
+
+    it("when the profile in use is saved", async () => {
+      await renderPanel();
+      await type("invoiceNum", "223");
+      await click("Update Provider");
+      expect(told.mock.calls).toEqual([[7, useProvider, "B"]]);
+    });
+
+    it("not for Create New, which keeps the choice until it is saved", async () => {
+      await renderPanel();
+      await choose("__new__");
+      expect(told).not.toHaveBeenCalled();
+      expect(await chosen.getValue()).toBe("B");
+
+      await type("profileName", "New");
+      await type("providerName", "Dr New");
+      await click("Save New Provider");
+      expect(told.mock.calls).toEqual([[7, useProvider, "New"]]);
+    });
+
+    it("not when a profile is deleted", async () => {
+      await renderPanel();
+      await click("Delete Provider");
+      await click("Delete");
+      expect(await saved("B")).toBeUndefined();
+      expect(told).not.toHaveBeenCalled();
+    });
   });
 
   it("uses a newly saved profile for the form", async () => {

@@ -26,6 +26,7 @@ import ProfileSelector from "./ProfileSelector";
 import DiscardDialog from "./DiscardDialog";
 import { useFollowSaved } from "@/hooks/useFollowSaved";
 import { storeProfile } from "@/shared/profiles";
+import { announceToTab } from "@/shared/profile-choice";
 
 type Profile = Provider | Location;
 
@@ -124,9 +125,18 @@ export default function ProfileManager<T extends Profile>({
     reset((profile as DefaultValues<T> | undefined) ?? blank);
   }
 
-  const openProfile = (name?: string) => {
-    lastProfileNameStorage.setValue(name);
+  /** The profile the forms used when "Create New" was opened. */
+  const [chosenBefore, setChosenBefore] = useState<string>();
+
+  const openProfile = async (name?: string) => {
     show(profiles.find((p) => p.profileName === name));
+    if (!name) {
+      // Nothing to put on a form yet: keep the choice until it is saved.
+      setChosenBefore((await lastProfileNameStorage.getValue()) ?? undefined);
+      return;
+    }
+    await lastProfileNameStorage.setValue(name);
+    await announceToTab(profileType);
   };
 
   const handleProfileSelect = (name?: string) =>
@@ -214,9 +224,12 @@ export default function ProfileManager<T extends Profile>({
         return;
       }
       // Use it for the form, unless another one was picked there meanwhile.
-      if (!(await lastProfileNameStorage.getValue()))
+      const chosen = await lastProfileNameStorage.getValue();
+      if (!chosen || (!selectedProfileName && chosen === chosenBefore))
         await lastProfileNameStorage.setValue(newProfile.profileName);
       show(newProfile);
+      if ((await lastProfileNameStorage.getValue()) === newProfile.profileName)
+        await announceToTab(profileType);
 
       toast.success(
         `${capitalizedProfileType} “${newProfile.profileName}” saved.`
