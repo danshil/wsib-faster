@@ -14,20 +14,30 @@ import {
 } from "@/shared/medications";
 import { storageConfig } from "@/shared/storage";
 import { SettingsSection } from "./SettingsPanel";
-import ManagedList from "./ManagedList";
+import ManagedList, { useReportDirty } from "./ManagedList";
 
 const saved = storageConfig.savedMedications;
+const empty: Medication = {
+  medication: "",
+  dose: "",
+  frequency: "",
+  duration: "",
+};
 
 function EditRow({
   medication,
   onDone,
+  setDirty,
 }: {
   /** Undefined for a new entry. */
   medication: Medication | undefined;
   onDone: () => void;
+  setDirty: (dirty: boolean) => void;
 }) {
-  const [draft, setDraft] = useState<Medication>(
-    medication ?? { medication: "", dose: "", frequency: "", duration: "" }
+  const [draft, setDraft] = useState<Medication>(medication ?? empty);
+  useReportDirty(
+    medicationKey(draft) !== medicationKey(medication ?? empty),
+    setDirty
   );
   const [problem, setProblem] = useState<string>();
 
@@ -117,7 +127,9 @@ export default function Medications() {
         itemKey={medicationKey}
         title={medicationLabel}
         itemName={medicationLabel}
-        renderEditor={(m, close) => <EditRow medication={m} onDone={close} />}
+        renderEditor={(m, close, setDirty) => (
+          <EditRow medication={m} onDone={close} setDirty={setDirty} />
+        )}
         onDelete={remove}
         addLabel="Add medication"
         emptyText="No saved medications yet."

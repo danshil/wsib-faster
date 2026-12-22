@@ -1,6 +1,6 @@
 import type { WxtStorageItem } from "wxt/utils/storage";
 import toCapitalize from "@/utils/toCapitalize";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useEffectEvent } from "react";
 import { useForm, FormProvider, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Provider, Location } from "@/shared/schemas";
@@ -23,7 +23,9 @@ import {
 } from "@/components/ui/button-group";
 import { toast } from "sonner";
 import ProfileSelector from "./ProfileSelector";
-import { saveProfile } from "@/shared/profiles";
+import DiscardDialog from "./DiscardDialog";
+import { useFollowSaved } from "@/hooks/useFollowSaved";
+import { storeProfile } from "@/shared/profiles";
 
 type Profile = Provider | Location;
 
@@ -91,53 +93,49 @@ export default function ProfileManager<T extends Profile>({
   const { handleSubmit, reset, formState } = form;
   const { isDirty } = formState;
 
-  const handleProfileSelect = (newProfileName?: string) => {
-    setSelectedProfileName(newProfileName);
-    lastProfileNameStorage.setValue(newProfileName);
-    reset(findProfile(profiles, newProfileName) ?? blank);
+  /** The profile to open once the user agrees to discard typed changes. */
+  const [next, setNext] = useState<{ name?: string }>();
+
+  const { tracked, track } = useFollowSaved(
+    form,
+    profilesStorage,
+    profiles.find((p) => p.profileName === selectedProfileName),
+    async (before, list) => {
+      const known = profiles;
+      const name = await lastProfileNameStorage.getValue();
+      const chosen = list.find((p) => p.profileName === name);
+      // A rename also moves the choice to the new label (see storeProfile).
+      const renamed =
+        chosen && !known.some((p) => p.profileName === chosen.profileName);
+      toast.info(
+        renamed
+          ? `“${before.profileName}” is now “${chosen.profileName}”.`
+          : `“${before.profileName}” was renamed or deleted.`
+      );
+      if (!chosen) lastProfileNameStorage.removeValue();
+      show(chosen);
+    }
+  );
+
+  /** Shows a saved profile, or a blank new one. */
+  function show(profile: T | undefined) {
+    track(profile);
+    setSelectedProfileName(profile?.profileName);
+    reset((profile as DefaultValues<T> | undefined) ?? blank);
+  }
+
+  const openProfile = (name?: string) => {
+    lastProfileNameStorage.setValue(name);
+    show(profiles.find((p) => p.profileName === name));
   };
 
-  useEffect(() => {
-    const onStorageChange = async (newProfiles: T[] | null) => {
-      const profilesToSet = newProfiles || [];
-      setProfiles(profilesToSet);
-      if (!selectedProfileName) return;
+  const handleProfileSelect = (name?: string) =>
+    isDirty ? setNext({ name }) : openProfile(name);
 
-      // Saved elsewhere (e.g. the settings page): show it, unless the user
-      // is part-way through changing it here.
-      const current = findProfile(profilesToSet, selectedProfileName);
-      if (current) {
-        if (!isDirty) reset(current);
-        return;
-      }
-
-      // Renamed elsewhere: follow the new label if it is still the choice.
-      const chosen = findProfile(
-        profilesToSet,
-        await lastProfileNameStorage.getValue()
-      );
-      if (chosen) {
-        setSelectedProfileName(chosen.profileName);
-        reset(chosen);
-        return;
-      }
-
-      lastProfileNameStorage.removeValue();
-      setSelectedProfileName(undefined);
-      reset(blank);
-    };
-
-    const unwatch = profilesStorage.watch(onStorageChange);
-
-    return () => unwatch();
-  }, [
-    profilesStorage,
-    selectedProfileName,
-    lastProfileNameStorage,
-    reset,
-    blank,
-    isDirty,
-  ]);
+  useEffect(
+    () => profilesStorage.watch((list) => setProfiles(list ?? [])),
+    [profilesStorage]
+  );
 
   // Show what needs fixing as soon as a saved profile is opened (e.g. one
   // imported from an older backup), not only after "Update" is pressed.
@@ -146,16 +144,21 @@ export default function ProfileManager<T extends Profile>({
     if (selectedProfileName) trigger();
   }, [selectedProfileName, trigger]);
 
-  // Follow a profile chosen elsewhere (e.g. the picker on the portal page).
-  useEffect(() => {
-    return lastProfileNameStorage.watch((name) => {
-      if (!name || name === selectedProfileName) return;
-      const profile = findProfile(profiles, name);
-      if (!profile) return;
-      setSelectedProfileName(name);
-      reset(profile);
+  // Follow a profile picked on the portal page, unless the user is part-way
+  // through changing one here: then only the form changes.
+  const onPicked = useEffectEvent((name: string | undefined | null) => {
+    if (!name || name === tracked()?.profileName) return;
+    const profile = profiles.find((p) => p.profileName === name);
+    if (!profile) return;
+    if (!isDirty) return show(profile);
+    toast.info(`The form now uses “${name}”.`, {
+      description: "Your unsaved changes here are kept.",
     });
-  }, [lastProfileNameStorage, profiles, selectedProfileName, reset]);
+  });
+  useEffect(
+    () => lastProfileNameStorage.watch((name) => onPicked(name)),
+    [lastProfileNameStorage]
+  );
 
   const handleDeleteProfile = () => {
     if (!selectedProfileName) {
@@ -180,13 +183,11 @@ export default function ProfileManager<T extends Profile>({
     const backupProfile = remainingProfiles.find((p) => p.isDefault);
 
     try {
-      await Promise.all([
-        profilesStorage.setValue(remainingProfiles),
-        lastProfileNameStorage.removeValue(),
-      ]);
-      setSelectedProfileName(backupProfile?.profileName);
-      setProfiles(remainingProfiles);
-      reset((backupProfile as DefaultValues<T> | undefined) ?? blank);
+      const wasChosen =
+        (await lastProfileNameStorage.getValue()) === selectedProfileName;
+      show(backupProfile);
+      await profilesStorage.setValue(remainingProfiles);
+      if (wasChosen) await lastProfileNameStorage.removeValue();
 
       toast.success(
         `${capitalizedProfileType} “${selectedProfileName}” deleted.`
@@ -200,26 +201,28 @@ export default function ProfileManager<T extends Profile>({
   };
 
   const onProfileSubmit = async (newProfile: T) => {
-    const result = saveProfile(profiles, selectedProfileName, newProfile);
-    if ("error" in result) {
-      toast.warning(result.error);
-      return;
-    }
-    const updatedProfiles = result.list;
-
+    const before = track(newProfile);
     try {
-      await Promise.all([
-        profilesStorage.setValue(updatedProfiles),
-        lastProfileNameStorage.setValue(newProfile.profileName),
-      ]);
-      setProfiles(updatedProfiles);
-      setSelectedProfileName(newProfile.profileName);
-      reset(newProfile);
+      const { error } = await storeProfile(
+        { profiles: profilesStorage, lastName: lastProfileNameStorage },
+        selectedProfileName,
+        newProfile
+      );
+      if (error) {
+        track(before);
+        toast.warning(error);
+        return;
+      }
+      // Use it for the form, unless another one was picked there meanwhile.
+      if (!(await lastProfileNameStorage.getValue()))
+        await lastProfileNameStorage.setValue(newProfile.profileName);
+      show(newProfile);
 
       toast.success(
         `${capitalizedProfileType} “${newProfile.profileName}” saved.`
       );
     } catch (error) {
+      track(before);
       console.error(`Error saving ${profileType}:`, error);
       toast.error(`Failed to save ${profileType} profile.`);
     }
@@ -295,6 +298,19 @@ export default function ProfileManager<T extends Profile>({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <DiscardDialog
+        open={next !== undefined}
+        title={
+          selectedProfileName
+            ? `Discard your changes to “${selectedProfileName}”?`
+            : undefined
+        }
+        onKeep={() => setNext(undefined)}
+        onDiscard={() => {
+          openProfile(next?.name);
+          setNext(undefined);
+        }}
+      />
     </>
   );
 }

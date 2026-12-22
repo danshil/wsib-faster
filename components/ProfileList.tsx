@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { WxtStorageItem } from "wxt/utils/storage";
 import { FormProvider, useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +7,7 @@ import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { useFollowSaved } from "@/hooks/useFollowSaved";
 import type { Location, Provider } from "@/shared/schemas";
 import {
   makeDefault,
@@ -20,7 +15,7 @@ import {
   restoreProfile,
   storeProfile,
 } from "@/shared/profiles";
-import ManagedList from "./ManagedList";
+import ManagedList, { useReportDirty } from "./ManagedList";
 import ProfileIdentityFields from "./ProfileIdentityFields";
 
 type Profile = Provider | Location;
@@ -46,57 +41,49 @@ function ProfileEditor<T extends Profile>({
   fields,
   emptyProfile,
   onDone,
+  setDirty,
 }: Omit<ProfileListProps<T>, "summary"> & {
   /** Undefined for a new profile. */
   profile: T | undefined;
   onDone: () => void;
+  setDirty: (dirty: boolean) => void;
 }) {
   const [problem, setProblem] = useState<string>();
   const form = useForm<T>({
     resolver: zodResolver(schema),
     defaultValues: (profile ?? emptyProfile) as DefaultValues<T>,
   });
-  const { handleSubmit, trigger, reset, formState } = form;
-  // Read during render so react-hook-form keeps it up to date.
-  const { isDirty } = formState;
-  const [changedElsewhere, setChangedElsewhere] = useState(false);
-  const seen = useRef(JSON.stringify(profile));
+  const { handleSubmit, trigger, formState } = form;
+  useReportDirty(formState.isDirty, setDirty);
   const opened = profile !== undefined;
-  const label = profile?.profileName;
 
   // Show what needs fixing as soon as a saved profile is opened.
   useEffect(() => {
     if (opened) trigger();
   }, [opened, trigger]);
 
-  // Saved elsewhere (e.g. the side panel) while open here: show the new
-  // values, or warn if the user has unsaved changes here.
-  const onSavedElsewhere = useEffectEvent((latest: T) => {
-    const now = JSON.stringify(latest);
-    if (now === seen.current) return;
-    seen.current = now;
-    if (isDirty) {
-      setChangedElsewhere(true);
-      return;
+  const { tracked, track } = useFollowSaved(
+    form,
+    storage,
+    profile,
+    (before) => {
+      toast.info(
+        `“${before.profileName}” was renamed or deleted, so its editor closed.`
+      );
+      onDone();
     }
-    reset(latest as DefaultValues<T>);
-    trigger();
-  });
-  useEffect(() => {
-    if (label === undefined) return;
-    return storage.watch((list) => {
-      const latest = list?.find((p) => p.profileName === label);
-      if (latest) onSavedElsewhere(latest);
-    });
-  }, [storage, label]);
+  );
 
   async function save(values: T) {
+    const before = tracked();
+    if (before) track(values);
     const { error } = await storeProfile(
       { profiles: storage, lastName: lastNameStorage },
       profile?.profileName,
       values
     );
     if (error) {
+      track(before);
       setProblem(error);
       return;
     }
@@ -116,12 +103,6 @@ function ProfileEditor<T extends Profile>({
           <ProfileIdentityFields profileType={profileType} />
           {fields}
         </FieldGroup>
-        {changedElsewhere && (
-          <p role="status" className="text-muted-foreground text-sm">
-            This profile was changed elsewhere since you opened it. Saving
-            replaces those changes.
-          </p>
-        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {problem && (
             <p role="alert" className="text-destructive mr-auto text-sm">
@@ -197,8 +178,13 @@ export default function ProfileList<T extends Profile>(
           </Button>
         )
       }
-      renderEditor={(p, close) => (
-        <ProfileEditor {...props} profile={p} onDone={close} />
+      renderEditor={(p, close, setDirty) => (
+        <ProfileEditor
+          {...props}
+          profile={p}
+          onDone={close}
+          setDirty={setDirty}
+        />
       )}
       onDelete={remove}
       addLabel={`Add ${profileType}`}

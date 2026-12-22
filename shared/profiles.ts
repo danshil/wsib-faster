@@ -105,6 +105,24 @@ export function locationSummary(l: Location): string {
   ).join(", ");
 }
 
+/** What the editors call each field, for messages about it. */
+export const fieldLabels: Record<string, string> = {
+  profileName: "Profile Label",
+  isDefault: "Set as Default",
+  providerName: "Provider Name",
+  designation: "Designation",
+  otherDesignation: "Other Designation",
+  invoiceNum: "Invoice Number",
+  hstNumber: "HST Number",
+  streetAddress: "Street Address",
+  city: "City",
+  postalCode: "Postal Code",
+  country: "Country",
+  province: "Province",
+  phoneNumber: "Phone Number",
+  faxNumber: "Fax Number",
+};
+
 /** Starting values for a new provider ("Create new" and "Add provider"). */
 export const emptyProvider: Provider = {
   type: "provider",

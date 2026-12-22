@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import DiscardDialog from "./DiscardDialog";
 import { SettingsGroup } from "./SettingsPanel";
 
 const NEW = Symbol("new");
@@ -20,8 +21,15 @@ export interface ManagedListProps<T> {
   tags?: (item: T) => string[];
   /** Extra buttons shown before Edit. */
   actions?: (item: T) => ReactNode;
-  /** The editor for an entry, or for a new one when `item` is undefined. */
-  renderEditor: (item: T | undefined, close: () => void) => ReactNode;
+  /**
+   * The editor for an entry, or for a new one when `item` is undefined. It
+   * calls `setDirty` with whether it holds typed changes (see `useReportDirty`).
+   */
+  renderEditor: (
+    item: T | undefined,
+    close: () => void,
+    setDirty: (dirty: boolean) => void
+  ) => ReactNode;
   onDelete: (item: T) => void;
   /** Accessible name for an entry's buttons, e.g. its label. */
   itemName: (item: T) => string;
@@ -29,10 +37,21 @@ export interface ManagedListProps<T> {
   emptyText: string;
 }
 
+/** Tells the list whether an editor holds typed changes, until it closes. */
+export function useReportDirty(
+  dirty: boolean,
+  setDirty: (dirty: boolean) => void
+) {
+  useEffect(() => {
+    setDirty(dirty);
+    return () => setDirty(false);
+  }, [dirty, setDirty]);
+}
+
 /**
  * The standard way to manage data the user typed in: one row per entry,
  * Edit opens an editor in place, Delete, and an Add button below. One
- * editor is open at a time.
+ * editor is open at a time; opening another asks before discarding changes.
  */
 export default function ManagedList<T>({
   items,
@@ -49,6 +68,11 @@ export default function ManagedList<T>({
 }: ManagedListProps<T>) {
   const [editing, setEditing] = useState<string | typeof NEW>();
   const close = () => setEditing(undefined);
+  const [dirty, setDirty] = useState(false);
+  /** What to open once the user agrees to discard the typed changes. */
+  const [next, setNext] = useState<string | typeof NEW>();
+  const open = (key: string | typeof NEW) =>
+    dirty ? setNext(key) : setEditing(key);
 
   return (
     <div className="grid gap-2">
@@ -59,7 +83,7 @@ export default function ManagedList<T>({
         {items.map((item) => {
           const key = itemKey(item);
           if (editing === key)
-            return <div key={key}>{renderEditor(item, close)}</div>;
+            return <div key={key}>{renderEditor(item, close, setDirty)}</div>;
           const name = itemName(item);
           return (
             <div
@@ -92,7 +116,7 @@ export default function ManagedList<T>({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setEditing(key)}
+                  onClick={() => open(key)}
                   aria-label={`Edit ${name}`}
                 >
                   <Pencil /> Edit
@@ -113,15 +137,23 @@ export default function ManagedList<T>({
             </div>
           );
         })}
-        {editing === NEW && renderEditor(undefined, close)}
+        {editing === NEW && renderEditor(undefined, close, setDirty)}
       </SettingsGroup>
       {editing !== NEW && (
         <div>
-          <Button variant="outline" size="sm" onClick={() => setEditing(NEW)}>
+          <Button variant="outline" size="sm" onClick={() => open(NEW)}>
             <Plus /> {addLabel}
           </Button>
         </div>
       )}
+      <DiscardDialog
+        open={next !== undefined}
+        onKeep={() => setNext(undefined)}
+        onDiscard={() => {
+          setEditing(next);
+          setNext(undefined);
+        }}
+      />
     </div>
   );
 }

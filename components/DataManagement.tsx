@@ -28,13 +28,7 @@ import { toast } from "sonner";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import toCapitalize from "@/utils/toCapitalize";
 
-type Pending = {
-  read: ReadBackup;
-  summary: string;
-  /** Existing profiles the import would replace. */
-  replaced: number;
-  apply: () => Promise<void>;
-};
+type Pending = { read: ReadBackup; summary: string };
 
 function plural(n: number, word: string) {
   if (n === 1) return `1 ${word}`;
@@ -65,8 +59,11 @@ function saveFile(name: string, contents: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Works out what an import would change, without changing anything yet. */
-async function planImport(read: ReadBackup): Promise<Pending> {
+/**
+ * Merges a backup with what is saved right now, without saving yet. Called
+ * again when the user confirms: more may have been saved in the meantime.
+ */
+async function mergeWithSaved(read: ReadBackup) {
   const [providers, locations, medications, settings] = await Promise.all([
     storageConfig.savedProviders.getValue(),
     storageConfig.savedLocations.getValue(),
@@ -88,10 +85,10 @@ async function planImport(read: ReadBackup): Promise<Pending> {
   ].filter(Boolean);
 
   return {
-    read,
     summary: parts.length ? parts.join(", ") : "nothing",
+    /** Existing profiles the import would replace. */
     replaced: (p?.replaced ?? 0) + (l?.replaced ?? 0),
-    async apply() {
+    async save() {
       await Promise.all([
         p && storageConfig.savedProviders.setValue(p.merged),
         l && storageConfig.savedLocations.setValue(l.merged),
@@ -137,10 +134,11 @@ export default function DataManagement() {
     }
   }
 
-  async function finishImport(plan: Pending) {
+  async function finishImport(read: ReadBackup) {
     try {
-      await plan.apply();
-      const { needsFixing, skipped, skippedMedications } = plan.read;
+      const { summary, save } = await mergeWithSaved(read);
+      await save();
+      const { needsFixing, skipped, skippedMedications } = read;
       const skippedNote =
         [
           skipped &&
@@ -152,14 +150,14 @@ export default function DataManagement() {
           .join(" ") || undefined;
 
       if (needsFixing.length === 0) {
-        toast.success(`Imported ${plan.summary}.`, {
+        toast.success(`Imported ${summary}.`, {
           description: skippedNote,
         });
         return;
       }
       // Stays until closed: these profiles need the user's attention.
       toast.warning(
-        `Imported ${plan.summary}. ${plural(needsFixing.length, "profile")} ${needsFixing.length === 1 ? "needs" : "need"} fixing in the side panel:`,
+        `Imported ${summary}. ${plural(needsFixing.length, "profile")} ${needsFixing.length === 1 ? "needs" : "need"} fixing in the side panel:`,
         {
           duration: Infinity,
           closeButton: true,
@@ -189,10 +187,11 @@ export default function DataManagement() {
       if (!file.name.toLowerCase().endsWith(".json")) {
         throw new Error("Choose a .json backup file from WSIB Faster.");
       }
-      const plan = await planImport(readBackup(JSON.parse(await file.text())));
+      const read = readBackup(JSON.parse(await file.text()));
+      const { summary, replaced } = await mergeWithSaved(read);
       // Ask first only when the import would replace something.
-      if (plan.replaced > 0) setPending(plan);
-      else await finishImport(plan);
+      if (replaced > 0) setPending({ read, summary });
+      else await finishImport(read);
     } catch (error) {
       console.error("Import failed:", error);
       toast.error(
@@ -358,7 +357,9 @@ export default function DataManagement() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => pending && finishImport(pending)}>
+            <AlertDialogAction
+              onClick={() => pending && finishImport(pending.read)}
+            >
               Import and replace
             </AlertDialogAction>
           </AlertDialogFooter>

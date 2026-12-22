@@ -13,15 +13,15 @@ single-page app) and `hsmportal.telushealth.com` (the Struts forms in the
 iframe `#external-app-iFrame`). The side panel and the settings page edit
 provider and location profiles, kept in `chrome.storage`.
 
-How it was checked on 2026-12-21, except where a line says otherwise:
+How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 257 tests in 12 files pass. Most run the features against
+- `npx vitest run`: 281 tests in 13 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
-  page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 41 kB
+  page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 43 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
   chunk. `wxt.config.ts` names these chunks and sets the size warning to
   700 kB (Vite's 500 kB default is meant for websites).
@@ -94,6 +94,19 @@ How it was checked on 2026-12-21, except where a line says otherwise:
     accent never matched, so the script could report "OK" with the value
     still in the output.
 
+17. **Editing saved profiles no longer loses changes** (2026-12-22, as decided
+    with the owner). `hooks/useFollowSaved.ts` keeps an open editor, in the
+    side panel or on the settings page, in step with what is saved elsewhere.
+    The last saved value wins, even over typing in the same box, and a toast
+    names the box; typing in other boxes stays. Opening another profile (or
+    saved medication) asks before discarding typed changes. A profile picked
+    in the bar on the WSIB form does not disturb one being edited in the side
+    panel, and saving that one does not change the form's choice back.
+    Importing a backup merges with what is saved when the user confirms.
+    Profiles are still identified by their label, with no permanent ID: a
+    rename or deletion elsewhere is shown and announced, and unsaved typing
+    in that profile is lost.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -107,6 +120,8 @@ Settled with the owner; don't reopen them without asking.
 - The version is `0.1.0` since 2026-12-21, when the repository was public.
 - "Report an issue" links stay. The repository is public now, and the link
   works (checked 2026-12-21; GitHub ignores the double slash in its path).
+- Profiles have no permanent ID; they are identified by their label.
+- Saved medications don't use React Hook Form: they have only one editor.
 - Date-shortcut buttons keep their tab stops.
 - `toCapitalize` keeps its simple rules.
 - "Discussed return to work" is answered Yes automatically. Functional
@@ -135,7 +150,8 @@ again without new evidence:
 ## To do first: bugs
 
 These are bugs in what is already there, found by a code review on
-2026-12-21. Fix them before starting the later work.
+2026-12-21. Fix them before starting the later work. (B is
+done: see change 17.)
 
 ### A. Filling puts wrong details on a form
 
@@ -205,77 +221,6 @@ Open:
 **First step:** the owner's go-ahead, then a failing test for each case in
 `test/autofill.test.ts`. Item 1 needs the same record of what was filled, so
 build it to be reused.
-
-### B. Editing saved profiles loses changes
-
-**Not started: the owner has asked for no fix yet.** Rewritten on 2026-12-21
-after replaying each case in Chromium with the built extension, except where
-a line says otherwise. This is about the side panel and the settings page,
-not the WSIB form, so none of it needs the portal's code.
-
-**Typed changes disappear without a warning** when the user:
-
-1. picks another profile in the side panel's own menu (`handleProfileSelect`
-   in `ProfileManager.tsx`);
-2. clicks Edit on another profile on the settings page, even while adding a
-   new one (`ManagedList.tsx` keeps one editor open at a time);
-3. picks a profile in the bar on the WSIB form while typing in the side
-   panel;
-4. renames or deletes the profile in the other editor. The side panel moves
-   to the new name or goes blank; the settings page closes its editor.
-
-The first two need only one window, so they are the likeliest. Saved
-medications use the same list, so 2 and 4 should apply to them too (from
-reading the code).
-
-**Old details replace newer ones.** This is the more serious half: the old
-values are saved, and then filled into forms.
-
-5. Update in the side panel saves every box, not only those the user
-   changed. With B's name half-changed there, correcting B's invoice number
-   on the settings page is undone by Update. Nothing in the side panel says
-   that B changed.
-6. "Reset Provider" then brings back the old values, not the newest.
-7. "Set as Default" is one of those boxes. If the profile being edited was
-   the default and another is made the default elsewhere, Update switches the
-   default back.
-8. The settings page warns in case 5, but Save still replaces the newer
-   values.
-9. "Import and replace" (`DataManagement.tsx`) writes lists worked out when
-   the file was chosen. A provider added while the question was open is gone
-   after confirming.
-
-**Why:** each editor works on its own copy and saves all of it. The side
-panel's menu also does two jobs: it chooses the profile that fills the form
-and the one being edited. That is behind 3, and behind "Create New" changing
-the open form (item A, case 3).
-
-Decided with the owner on 2026-12-22:
-
-- **The last saved value wins, and the user is told.** When a profile is
-  saved in one editor while open in the other, the other shows the newly
-  saved values at once. If the user had unsaved typing in a box that was
-  saved elsewhere, the saved value replaces it and a toast names the box.
-  Typing in boxes that were not changed elsewhere stays (5 to 8).
-  React Hook Form does most of this: `reset(saved, { keepDirtyValues: true })`
-  updates the untouched boxes and what "Reset" goes back to. Tried in a
-  scratch copy: it fixes 5, 6 and 7. The boxes changed elsewhere then need
-  setting as well, since that option keeps what was typed.
-- **Ask before discarding typed changes** when the user opens another profile
-  in the same editor (1, 2). A profile picked in the bar on the WSIB form
-  changes the form only; the side panel stays on the profile being edited (3).
-- **Import:** read storage again and redo the merge inside `apply` (9).
-- **No permanent IDs for profiles.** They stay identified by their label. A
-  rename or deletion elsewhere (4) follows the first rule: show what was
-  saved, and say so in a toast.
-
-Open: whether saved medications should use React Hook Form too. Suggested:
-no. They can be edited only on the settings page (the form can only add
-one), so there is no second editor to keep in step. The question before
-discarding needs only a comparison with the values the editor opened with.
-
-**First step:** the owner's go-ahead. The import fix and the first rule are
-small and stand alone. None of this has to wait for item 6.
 
 ### C. The disclaimer is missed when it loads slowly
 
@@ -375,8 +320,8 @@ any code (use `docs/superpowers/specs/`).
 ### 6. One profile editor (back burner)
 
 - **Decided:** later. The side panel and the settings page both edit
-  profiles, in different ways. Item B lists what that costs today
-  and can be fixed without this.
+  profiles, in different ways. They stay in step since
+  change 17, so this would only simplify the code.
 - **Open:** which editor stays; whether the side panel becomes a picker that
   opens the shared editor.
 - **First step:** compare `components/SelectionPage.tsx` /
