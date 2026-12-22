@@ -19,8 +19,7 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - **Never contact the real portal** from tests, scripts or a browser. Serving
   saved pages is not enough: Chromium still connects to the portal's hosts
   unless it is started with `--proxy-server=http://127.0.0.1:9`. Use the
-  recipe in `docs/REVIEW.md`, item 7. The one exception is the supervised
-  walkthrough in item 4.
+  recipe in `docs/REVIEW.md`, item 7.
 - **Imports are explicit.** WXT auto-imports are off (`imports: false`).
   Import WXT helpers from `wxt/utils/...` and `wxt/browser`.
 - Before committing, run `npm run check` (format check, lint, types) and

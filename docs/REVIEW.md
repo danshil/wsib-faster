@@ -203,6 +203,14 @@ Settled with the owner; don't reopen them without asking.
   is not in `docs/portal-scripts.md`. Don't add code for cases that have not
   been shown to happen.
 - WXT stays.
+- Features are not tied to page addresses (2026-12-22; this was item 4 below,
+  with a walk through the live portal to collect them). Each feature already
+  looks for its own fields and does nothing without them, so a second check
+  would change nothing. Addresses could not do it anyway: they name the action
+  that loaded a page, not the page. `FormSearchAction.do` can be the search
+  results or page 1 of either form, `GenericForm.do?…page=2` is page 2 of
+  either form, and FAF page 1 has one address when new and another on coming
+  back.
 
 Two findings from the review were checked and withdrawn; don't raise them
 again without new evidence:
@@ -223,7 +231,8 @@ changes 17 to 20.
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
-any code (use `docs/superpowers/specs/`).
+any code (use `docs/superpowers/specs/`). Items 4 and 5 are closed: see
+"Decisions that stand" and change 21.
 
 ### 1. Show what WSIB Faster filled, and handle conflicts
 
@@ -250,11 +259,11 @@ any code (use `docs/superpowers/specs/`).
 - **Decided:** when a feature finds none of its fields on a page where it
   should, say so quietly (in the side panel or the profile bar), with a
   "Copy diagnostic info" button, since users can't see the console.
-- **Open:** how a feature declares where it should find its fields (depends
-  on item 4); what the diagnostic holds. It must hold no patient data: the
+- **Open:** how a feature declares where it should find its fields (by what
+  is on the page, e.g. "Form Type:" and the form's name, not its address); what the diagnostic holds. It must hold no patient data: the
   page's path and number, the feature id, the extension version and the
   missing selectors, never field values or query strings.
-- **First step:** a design document, after item 4.
+- **First step:** a design document.
 
 ### 3. Faster keyboard entry
 
@@ -264,27 +273,6 @@ any code (use `docs/superpowers/specs/`).
   "&" is fixed by a button or as you type.
 - **First step:** a design document; tests go in `test/content.test.ts`
   against the saved pages.
-
-### 4. Run each feature only on its pages, and rethink the iframe
-
-- **Decided:** features should declare the pages they work on (URL and page
-  number) instead of each one probing every frame. Running inside the
-  portal's iframe has caused trouble and may need to change.
-- **Open:** the exact URLs for each page, which only a walk through the live
-  portal can give.
-- **The walkthrough rule:** the owner gives a session browser control of the
-  live portal. That session collects no patient information: only URLs
-  (paths, no query strings), page titles and element names and ids, never
-  field values or screenshots of patient details. Patient details appear on
-  one screen. A session that cannot get past it without collecting them
-  stops there and tells the owner, and does not carry on.
-- **First step:** ask the owner for the walkthrough. Then give features an
-  `appliesTo` (see `features/define.ts`) and narrow the content script's
-  `matches` (`PORTAL.MATCHES` in `entrypoints/background/config.ts`).
-
-### 5. Review the `tabs` permission
-
-Done: see change 21.
 
 ### 6. One profile editor (back burner)
 
