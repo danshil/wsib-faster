@@ -24,6 +24,18 @@ here (as written, trailing spaces aside): no form values, session tokens,
 names or IDs. Prettier skips this file so the quotes stay as written. The captures also include
 Google Tag Manager, which is not relevant.
 
+On 2026-12-22 the owner sent more, with WSIB Faster turned off and no
+patient details: the page for starting a form, Form 8 pages 1, 2 and 4, FAF
+pages 1, 3 and 4, and FAF page 1 again after moving to another page and back.
+They were read outside the repository and are not in it. Their `common.js`
+has the functions quoted below.
+
+**These saves can hold a sign-in token.** Chrome fetches the outer page's
+module script again when it saves "Webpage, Complete", and gets the sign-in
+page instead: `index-….js.download` is then a web page with an `id_token` for
+the user's session, not code. Delete every `index-*.js.download` before
+sharing or opening a capture. The outer page's own code cannot be had this way.
+
 ## Page structure
 
 - The outer page is `https://providerportal.telushealth.com/external/wsib-submit-new-wsib-form`,
@@ -31,6 +43,36 @@ Google Tag Manager, which is not relevant.
 - The forms load in the iframe `#external-app-iFrame` from
   `https://hsmportal.telushealth.com/reports/…` (Struts `*.do` pages, e.g.
   `GenericForm.do`). Most features run in that frame.
+
+- Moving between pages, saving, submitting and leaving all post the form to
+  `/reports/GenericForm.do?actionType=…` (`switchFormPage&page=<n>`,
+  `saveForm`, `submitForm`, `exitForm`), and the server sends a new page. A new
+  form's first page comes from `/reports/FormSearchAction.do`, with no page
+  number.
+
+## What is in the fields when a page opens
+
+- **No script fills the fields.** In the captured pages the inline scripts only
+  define functions and attach date pickers, so what a field holds on opening
+  came from the server.
+- **The server shows again what was entered.** FAF page 1 was captured twice
+  for the same form: new, with the countries, provinces and "discussed return
+  to work" empty, and after moving to another page and back, with Canada,
+  Ontario and Yes chosen. WSIB Faster was off for both captures; those are its
+  defaults, so it probably filled them in between. The same after saving,
+  leaving and reopening a form is likely but not seen.
+- **A country that was kept brings its province list**, already in the page. On
+  a new form the list is empty until `triggerProvinceChange` runs.
+- **On a new form, the portal pre-fills only the name and address.** Form 8,
+  page 2: `professionalName`, `provStreet`, `provCity`, `provCountryCode`,
+  `provProvince` and `provPostalCode` are filled (and `HSTAmountBilled` is
+  0.00); `invoiceNum`, `HSTRegistrationNumber`, `provPhoneNumber` and
+  `provFaxNumber` are blank. The saved FAF page 2 in `test/fixtures/portal/`
+  shows the same. Form 8, page 4: `standardDesignation` and
+  `providerSignature` are blank.
+- **The Form ID does not tell a new form from a reopened one.** It is plain
+  text in the table above the form ("Form ID:"), and a new form already has
+  one, with "Form Status: PENDING".
 
 ## Text limits: `check_length`
 

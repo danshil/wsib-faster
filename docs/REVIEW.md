@@ -170,8 +170,9 @@ What goes wrong. "Provider A" is the default, B another provider:
 1. **Opening a page overwrites it**, with no profile change. A corrected
    invoice number goes back to the profile's when the page is opened again.
    After Chrome restarts, which forgets the chosen profile, B's form is
-   filled with A. (Simulated by putting saved values in the page; that the
-   portal shows saved values again is assumed.)
+   filled with A. (Replayed by putting saved values in the page. The portal
+   does show earlier values again: see `docs/portal-scripts.md`, "What is in
+   the fields when a page opens".)
 2. **Switching mixes two profiles.** A field that is blank in the new profile
    keeps the old value: A's HST number stays on B's form, and one location's
    fax number stays with another's address.
@@ -199,11 +200,17 @@ Proposed, not yet approved:
   WSIB Faster filled, clear what the new profile lacks, and keep what the
   user typed. Never move an open form to the default. "Create New" stays
   inside the side panel.
-- **Needs the portal's code first (1, and 6 when a page opens):** the owner
-  has decided that later visits never overwrite (item 1 under "To do
-  later"). That takes telling a new form from a reopened one, probably by
-  its Form ID. Ask the owner for Form 8 pages 2 and 4 and FAF page 2 as
-  "Webpage, Complete", with no patient details.
+- **When a page opens (1 and 6):** the owner has decided that later visits
+  never overwrite (item 1 under "To do later"). The pages sent on 2026-12-22
+  show a way to tell, without storing Form IDs: on a new form the portal fills
+  in only the name and address.
+  - Health Professional pages: if the invoice number, HST number, phone or fax
+    already holds something, the page was filled before, so change nothing.
+    Otherwise fill it as now, address included.
+  - Form 8, page 4: fill only blank fields, and leave the designation alone
+    when the profile's is "Other".
+  - This keeps working after Chrome restarts. It cannot tell when all four
+    boxes were left blank: the address is then filled again.
 - **Don't simply make `autoFill` skip a menu that lacks the option**, as this
   item once said. Switching from a Physician to an "Other" provider would
   leave "Physician" selected, which is worse than blank. Clear the menu on a
@@ -217,6 +224,10 @@ Open:
 - What to do about 7: warn, or refill page 2 when it is next opened.
 - When a location is cleared, whether the field goes blank or back to what
   the portal pre-filled.
+
+Still to see, if the owner can send it: Form 8 page 2 after saving, leaving
+and reopening the form with a made-up invoice number. It would confirm that
+saved values come back then too.
 
 **First step:** the owner's go-ahead, then a failing test for each case in
 `test/autofill.test.ts`. Item 1 needs the same record of what was filled, so
@@ -239,10 +250,13 @@ finished page, with its scripts removed.
   - whether the text can appear after the button (the feature then gives up);
   - whether the user can come back to the disclaimer without a page reload
     (when it is the first page loaded, the feature does not watch for that).
-- **First step:** get the page from the owner: Chrome's "Webpage, Complete",
-  since "Single File" leaves the scripts out. Don't commit it. Quote the
-  parts that matter in `docs/portal-scripts.md`, then write a test for each
-  case that is real.
+- **First step:** ask the owner whether they ever have to click Accept although
+  the text has not changed. If not, drop this item.
+- **If it does happen**, get the code from Chrome's developer tools (Sources).
+  "Webpage, Complete" does not work here: it saves a sign-in page, with a
+  token, in place of the script (see `docs/portal-scripts.md`). Don't commit
+  the code. Quote the parts that matter, then write a test for each case that
+  is real.
 
 ## To do later
 
@@ -262,7 +276,8 @@ any code (use `docs/superpowers/specs/`).
   icon that puts the previous value back.
 - **Open:** the colours (they must work on the portal's backgrounds and for
   colour-blind users); the icons (the content script has no React or
-  lucide, so small inline SVGs); where the Form ID is read from; how this
+  lucide, so small inline SVGs); whether Form IDs are still needed, given
+  the check in item A; how this
   meets the profile bar's choices. Item A covers today's bugs in
   filling and comes first.
 - **First step:** a design document. Read `features/provider-location.ts`,

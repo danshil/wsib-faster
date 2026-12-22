@@ -13,6 +13,9 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - **No personal or patient data.** Never commit names, addresses, WSIB
   provider/location IDs, form IDs or claim details. Test pages in
   `test/fixtures/portal/` are anonymized; keep them that way (see its README).
+- **Saved portal pages can hold a sign-in token.** Before opening or sharing a
+  "Webpage, Complete" capture, delete every `index-*.js.download` in it (see
+  `docs/portal-scripts.md`). Keep captures out of the repository.
 - **Never contact the real portal** from tests, scripts or a browser. Serving
   saved pages is not enough: Chromium still connects to the portal's hosts
   unless it is started with `--proxy-server=http://127.0.0.1:9`. Use the
