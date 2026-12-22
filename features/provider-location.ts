@@ -244,7 +244,7 @@ async function updateNotice() {
     messages.push(
       `The Treatment and RTW page may still have the signature and designation of “${known.page4}”. Open it before submitting, to change them to “${known.provider}”.`
     );
-  showNotice(messages);
+  showNotice("provider", messages);
 }
 
 const replaceProvider = (provider: Provider, saved: Provider[]) =>

@@ -1,9 +1,21 @@
 const NOTICE_ID = "wsib-faster-notice";
 
-/** Shows messages above the portal's form until the next call; none hides it. */
-export function showNotice(messages: string[]) {
+/** Text, or text followed by e.g. a link. */
+type Message = string | (string | Node)[];
+
+/**
+ * Shows messages above the portal's form. `source` names what they are about:
+ * each call replaces only that source's messages.
+ */
+export function showNotice(source: string, messages: Message[]) {
   const existing = document.getElementById(NOTICE_ID);
-  if (messages.length === 0) return existing?.remove();
+  existing
+    ?.querySelectorAll(`[data-source="${source}"]`)
+    .forEach((message) => message.remove());
+  if (messages.length === 0) {
+    if (!existing?.hasChildNodes()) existing?.remove();
+    return;
+  }
 
   const notice =
     existing ??
@@ -24,13 +36,15 @@ export function showNotice(messages: string[]) {
         "border-radius: 4px",
       ].join(";"),
     });
-  notice.replaceChildren(
-    ...messages.map((message) =>
-      Object.assign(document.createElement("div"), {
-        textContent: `WSIB Faster: ${message}`,
-      })
-    )
+  for (const message of messages) {
+    const line = document.createElement("div");
+    line.dataset.source = source;
+    line.append("WSIB Faster: ", ...[message].flat());
+    notice.append(line);
+  }
+  if (existing) return;
+  const form = document.querySelector(
+    'form[name="formsBaseForm"], form[name="formsSearchForm"]'
   );
-  if (!existing)
-    document.querySelector('form[name="formsBaseForm"]')?.prepend(notice);
+  (form ?? document.body).prepend(notice);
 }

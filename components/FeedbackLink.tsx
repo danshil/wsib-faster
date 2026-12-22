@@ -1,4 +1,4 @@
-const ISSUES_URL = "https://github.com/danshil/wsib-faster/issues";
+import { ISSUES_URL } from "@/shared/links";
 
 /** The project's public issue list, with the reminder that it is public. */
 export default function FeedbackLink() {

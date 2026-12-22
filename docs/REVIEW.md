@@ -17,9 +17,9 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 405 tests in 16 files pass. Most run the features against
+- `npx vitest run`: 436 tests in 17 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
-- `npm run build` passes. The build is about 860 kB: the content script is
+- `npm run build` passes. The build is about 867 kB: the content script is
   134 kB (it bundles Zod, see item 8). The side panel and settings
   page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 43 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
@@ -207,6 +207,13 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     GitHub issue list, at the bottom of the side panel and the settings page,
     with a reminder that issues are public.
 
+26. **A warning when the portal changes** (2026-12-22): when a field WSIB
+    Faster uses is missing from a page it knows, or a form has a newer version.
+    Design: `docs/superpowers/specs/2026-12-22-portal-change-design.md`; the
+    fields per page are in `portal/pages.ts`. "Report it" opens a GitHub issue
+    already written, with no field values, Form ID or address. It says nothing
+    on the owner's nine saved real pages.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -264,19 +271,8 @@ changes 17 to 20.
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
-any code (use `docs/superpowers/specs/`). Items 1, 3, 4 and 5 are closed: see
-"Decisions that stand" and changes 21 to 24.
-
-### 2. Tell the user when the portal changed
-
-- **Decided:** when a feature finds none of its fields on a page where it
-  should, say so quietly (in the side panel or the profile bar), with a
-  "Copy diagnostic info" button, since users can't see the console.
-- **Open:** how a feature declares where it should find its fields (by what
-  is on the page, e.g. "Form Type:" and the form's name, not its address); what the diagnostic holds. It must hold no patient data: the
-  page's path and number, the feature id, the extension version and the
-  missing selectors, never field values or query strings.
-- **First step:** a design document.
+any code (use `docs/superpowers/specs/`). Items 1 to 5 are closed: see
+"Decisions that stand" and changes 21 to 26.
 
 ### 6. One profile editor (back burner)
 

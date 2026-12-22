@@ -59,6 +59,8 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
   own handlers run.
 - Fill boxes automatically only inside `trackFilling` (`features/filled.ts`),
   so they are marked and "Undo all" covers them.
+- When a feature starts or stops using a portal field, update the list in
+  `portal/pages.ts`, which drives the "portal changed" warning.
 - Province lists are filled by portal JavaScript after a country is chosen,
   so they are empty in the captured pages.
 - The portal's own scripts set some rules that are not in the HTML (text

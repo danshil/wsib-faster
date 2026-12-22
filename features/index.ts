@@ -16,6 +16,7 @@ import workerSignature from "./worker-signature";
 import providerLocation from "./provider-location";
 import profilePicker from "./profile-picker";
 import selectAction from "./select-action";
+import portalChange from "./portal-change";
 import invalidCharacters from "./invalid-characters";
 import textboxes from "./textboxes";
 import { isEnabled, type FeatureContext } from "./define";
@@ -39,6 +40,7 @@ export const features = [
   profilePicker,
   disclaimer,
   workerSignature,
+  portalChange,
 ];
 
 /** Order on the options page (shown under their groups). */
@@ -59,6 +61,7 @@ export const featuresForDisplay = [
   shortcutTitles,
   textboxes,
   invalidCharacters,
+  portalChange,
 ];
 
 /**
