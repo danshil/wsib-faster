@@ -65,8 +65,17 @@ const value = (name: string) => field(name).value;
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** Opens a page as the portal sends it, holding `values`. */
-async function open(page: PageName, values: Record<string, string> = {}) {
+async function open(
+  page: PageName,
+  values: Record<string, string> = {},
+  formId?: string
+) {
   loadPage(page);
+  if (formId)
+    document.body.innerHTML = document.body.innerHTML.replace(
+      "1000080",
+      formId
+    );
   addPortalProvinceScript();
   for (const [name, v] of Object.entries(values)) field(name).value = v;
   await providerLocation.run({});
@@ -127,26 +136,6 @@ describe("opening a page", () => {
       if (name !== "invoiceNum") expect(value("invoiceNum")).toBe("");
     }
   );
-
-  it("fills only the blank fields on Form 8's Treatment page", async () => {
-    await open("form8TreatmentAndRtw", {
-      standardDesignation: "standardDesignation_Physiotherapist",
-    });
-    expect(value("standardDesignation")).toBe(
-      "standardDesignation_Physiotherapist"
-    );
-    expect(value("providerSignature")).toBe("Dr A");
-  });
-
-  it("keeps a designation picked by hand when the profile's is Other", async () => {
-    await lastProviderName.setValue("Other");
-    await open("form8TreatmentAndRtw", {
-      standardDesignation: "standardDesignation_Physiotherapist",
-    });
-    expect(value("standardDesignation")).toBe(
-      "standardDesignation_Physiotherapist"
-    );
-  });
 });
 
 describe.each([
@@ -214,19 +203,6 @@ describe.each([
     await choose("provider", "B");
     expect(value("designation")).toBe("designation_Nurse");
     expect(value("designationOther")).toBe("");
-  });
-});
-
-describe("choosing in the side panel on Form 8's Treatment page", () => {
-  it("clears the designation when the new provider's is Other", async () => {
-    await open("form8TreatmentAndRtw");
-    expect(value("standardDesignation")).toBe("standardDesignation_Physician");
-    await chooseInSidePanel("provider", "Other");
-    const menu = field("standardDesignation") as HTMLSelectElement;
-    expect(menu.value).toBe("");
-    // Not -1: the browser would leave the field out of what the form sends.
-    expect(menu.selectedIndex).toBe(0);
-    expect(value("providerSignature")).toBe("Dr B");
   });
 });
 
@@ -313,5 +289,210 @@ describe("the bar's menus", () => {
     await savedProviders.setValue([{ ...A, profileName: "A2" }, B]);
     await settle();
     expect(menus().provider.value).toBe("A2");
+  });
+});
+
+describe("the FAF's Other line", () => {
+  it.each([
+    ["the designation is Other and has a label", Other, "Dentist"],
+    ["not when Other has no label", { ...Other, otherDesignation: "" }, ""],
+    [
+      "not for a listed designation with a leftover label",
+      { ...B, otherDesignation: "Dentist" },
+      "",
+    ],
+  ])("is filled when %s", async (_, provider, line) => {
+    await savedProviders.setValue([{ ...provider, isDefault: true }]);
+    await open("fafHealthProfessional");
+    expect(value("providerSignature")).toBe("Dr B");
+    expect(value("designationOther")).toBe(line);
+  });
+});
+
+describe("Form 8: page 2 sets the provider for the whole form", () => {
+  const PAGE_2 = "form8HealthProfessional";
+  const PAGE_4 = "form8TreatmentAndRtw";
+  const notice = () =>
+    document.getElementById("wsib-faster-notice")?.textContent ?? "";
+
+  /** What the portal shows again when page 4 is opened a second time. */
+  const signedByA = {
+    providerSignature: "Dr A",
+    standardDesignation: "standardDesignation_Physician",
+  };
+
+  async function typeSignature(name: string) {
+    field("providerSignature").value = name;
+    field("providerSignature").dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
+    await settle();
+  }
+
+  it("fills page 4 from the provider chosen on page 2", async () => {
+    await open(PAGE_2);
+    await chooseOnPage("provider", "B");
+    await open(PAGE_4);
+    expect(value("providerSignature")).toBe("Dr B");
+    expect(value("standardDesignation")).toBe("standardDesignation_Nurse");
+    expect(notice()).toBe("");
+  });
+
+  it("fills only the blank fields on page 4", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4, {
+      standardDesignation: "standardDesignation_Physiotherapist",
+    });
+    expect(value("standardDesignation")).toBe(
+      "standardDesignation_Physiotherapist"
+    );
+    expect(value("providerSignature")).toBe("Dr A");
+  });
+
+  it("does not mix up two open forms", async () => {
+    await open(PAGE_2); // one form, with A
+    await open(PAGE_2, {}, "2000002"); // another
+    await chooseOnPage("provider", "B");
+    await open(PAGE_4);
+    expect(value("providerSignature")).toBe("Dr A");
+    await open(PAGE_4, {}, "2000002");
+    expect(value("providerSignature")).toBe("Dr B");
+  });
+
+  it("keeps the form's provider when page 2 comes back blank", async () => {
+    await savedProviders.setValue([A, { ...B, invoiceNum: "", hstNumber: "" }]);
+    await savedLocations.setValue([
+      { ...Main, phoneNumber: "", faxNumber: "" },
+    ]);
+    await open(PAGE_2);
+    await chooseOnPage("provider", "B");
+    await lastProviderName.setValue("A"); // chosen for another form
+    await open(PAGE_2);
+    expect(value("invoiceNum")).toBe("");
+    expect(menus().provider.value).toBe("B");
+  });
+
+  it("does not switch on page 4, and says where to", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await chooseInSidePanel("provider", "B");
+    expect(value("providerSignature")).toBe("Dr A");
+    expect(value("standardDesignation")).toBe("standardDesignation_Physician");
+    expect(notice()).toContain("“A”");
+    expect(notice()).toContain("Health Professional");
+
+    await chooseInSidePanel("provider", "A");
+    expect(notice()).toBe("");
+  });
+
+  it("warns while the signature is not the provider's", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await typeSignature("Dr Someone");
+    expect(value("providerSignature")).toBe("Dr Someone");
+    expect(notice()).toContain("signature");
+    await typeSignature("Dr A");
+    expect(notice()).toBe("");
+  });
+
+  it("does not warn about a designation picked by hand", async () => {
+    await savedProviders.setValue([{ ...Other, isDefault: true }]);
+    await open(PAGE_2);
+    await open(PAGE_4);
+    const menu = field("standardDesignation") as HTMLSelectElement;
+    menu.value = "standardDesignation_Physiotherapist";
+    menu.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(notice()).toBe("");
+  });
+
+  it("says nothing when switching before page 4 was filled", async () => {
+    await open(PAGE_2);
+    await chooseOnPage("provider", "B");
+    expect(notice()).toBe("");
+  });
+
+  it("warns on every page until page 4 is updated", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await open(PAGE_2, { invoiceNum: "111" });
+    expect(notice()).toBe("");
+    await chooseOnPage("provider", "B");
+    expect(notice()).toContain("“A”");
+    expect(notice()).toContain("Treatment and RTW");
+
+    await open("form8Clinical");
+    expect(notice()).toContain("“A”");
+
+    await open(PAGE_4, signedByA);
+    expect(value("providerSignature")).toBe("Dr B");
+    expect(value("standardDesignation")).toBe("standardDesignation_Nurse");
+    expect(notice()).toBe("");
+
+    await open("form8Clinical");
+    expect(notice()).toBe("");
+  });
+
+  it("clears page 4's designation when the new provider's is Other", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await open(PAGE_2, { invoiceNum: "111" });
+    await chooseOnPage("provider", "Other");
+    await open(PAGE_4, signedByA);
+    const menu = field("standardDesignation") as HTMLSelectElement;
+    // Not -1: the browser would leave the field out of what the form sends.
+    expect(menu.selectedIndex).toBe(0);
+    expect(value("providerSignature")).toBe("Dr B");
+  });
+
+  it("stops warning when the first provider is chosen again", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await open(PAGE_2, { invoiceNum: "111" });
+    await chooseOnPage("provider", "B");
+    await chooseOnPage("provider", "A");
+    expect(notice()).toBe("");
+  });
+
+  it("keeps a typed signature when page 4 is updated, and warns", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await open(PAGE_2, { invoiceNum: "111" });
+    await chooseOnPage("provider", "B");
+    await open(PAGE_4, { ...signedByA, providerSignature: "Dr Someone" });
+    expect(value("providerSignature")).toBe("Dr Someone");
+    expect(notice()).toContain("signature");
+  });
+
+  describe("when the form's provider is not known", () => {
+    it("asks on page 4 instead of filling in the default", async () => {
+      await open(PAGE_4);
+      expect(value("providerSignature")).toBe("");
+      expect(value("standardDesignation")).toBe("");
+      expect(notice()).toContain("Health Professional");
+      await chooseInSidePanel("provider", "B");
+      expect(value("providerSignature")).toBe("");
+    });
+
+    it("leaves a signed page 4 alone, without a message", async () => {
+      await open(PAGE_4, signedByA);
+      expect(value("providerSignature")).toBe("Dr A");
+      expect(notice()).toBe("");
+    });
+
+    it("asks nothing when no providers are saved", async () => {
+      await savedProviders.setValue([]);
+      await open(PAGE_4);
+      expect(notice()).toBe("");
+    });
+
+    it("recognizes the provider on page 2, and warns on a switch", async () => {
+      await open(PAGE_2, { invoiceNum: "222" });
+      await chooseOnPage("provider", "A");
+      // Page 4 may have been filled before Chrome restarted.
+      expect(notice()).toContain("“B”");
+      await open(PAGE_4);
+      expect(value("providerSignature")).toBe("Dr A");
+    });
   });
 });

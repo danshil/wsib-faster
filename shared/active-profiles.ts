@@ -6,7 +6,8 @@ import { storageConfig } from "@/shared/storage";
  * or on the page) if it still exists, otherwise the one marked default.
  * Only profiles that pass the schema are used. If the chosen one fails, none
  * is used (never the default instead: that would fill in someone else's
- * details). `needsFixing` holds the labels of the failing ones, per type.
+ * details). `needsFixing` holds the labels of the failing ones, per type;
+ * `usableProviders` leaves those out.
  */
 export async function loadActiveProfiles() {
   const [providers, locations, lastProviderName, lastLocationName] =
@@ -39,6 +40,9 @@ export async function loadActiveProfiles() {
   return {
     providers,
     locations,
+    usableProviders: providers.filter(
+      (p) => ProviderSchema.safeParse(p).success
+    ),
     provider: pick(providers, ProviderSchema, lastProviderName, providerFixes),
     location: pick(locations, LocationSchema, lastLocationName, locationFixes),
     needsFixing: { providers: providerFixes, locations: locationFixes },

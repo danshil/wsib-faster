@@ -192,17 +192,6 @@ describe("province fallback", () => {
   });
 });
 
-describe("Form 8, Treatment and RTW page", () => {
-  it("fills the signature and designation", async () => {
-    loadPage("form8TreatmentAndRtw");
-    await fillWith(provider);
-    expect(field("providerSignature").value).toBe("Dr Test Person");
-    expect(field<HTMLSelectElement>("standardDesignation").value).toBe(
-      "standardDesignation_Physician"
-    );
-  });
-});
-
 describe("profiles that need fixing", () => {
   it("does not fill from the default instead of a chosen profile that needs fixing", async () => {
     // The user chose "Bad": another provider's name must not go on the form.
@@ -212,7 +201,7 @@ describe("profiles that need fixing", () => {
       providerName: "D".repeat(40),
       isDefault: false,
     };
-    loadPage("form8TreatmentAndRtw");
+    loadPage("fafHealthProfessional");
     const before = field("providerSignature").value;
     await storageConfig.savedProviders.setValue([provider, bad]);
     await storageConfig.savedLocations.setValue([location]);
@@ -250,7 +239,7 @@ describe("profiles that need fixing", () => {
       profileName: "Bad",
       providerName: "D".repeat(40),
     };
-    loadPage("form8TreatmentAndRtw");
+    loadPage("fafHealthProfessional");
     const before = field("providerSignature").value;
     await storageConfig.lastProviderName.setValue("Bad");
     await fillWith(bad);

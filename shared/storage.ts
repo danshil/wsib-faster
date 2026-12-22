@@ -64,6 +64,14 @@ export const storageConfig = {
       fallback: undefined,
     }
   ),
+  /**
+   * The provider of each Form 8 worked on since Chrome started, by Form ID:
+   * `provider` is the one page 2 uses, `page4` the one page 4 was filled from.
+   * Form IDs are identifiers: keep them in session storage only.
+   */
+  form8Providers: storage.defineItem<
+    Record<string, { provider: string; page4?: string }>
+  >("session:form8Providers", { fallback: {} }),
   /** The disclaimer text the user last accepted (see features/disclaimer.ts). */
   legalContent: storage.defineItem<string>("local:legalContent", {
     fallback: "",

@@ -9,6 +9,7 @@ import {
 } from "@/shared/profile-choice";
 import { storageConfig } from "@/shared/storage";
 import {
+  form8Provider,
   formHolds,
   locationFieldValues,
   providerFieldValues,
@@ -133,7 +134,9 @@ export async function addProfilePicker() {
   });
 
   /** The labels shown as selected. */
-  const shown: Partial<Record<ProfileKind, string>> = {};
+  const shown: Partial<Record<ProfileKind, string>> = {
+    provider: (await form8Provider())?.provider,
+  };
 
   /** Keeps the one shown while it exists; else finds the one on the form. */
   function onForm<P extends { profileName: string }>(

@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 322 tests in 14 files pass. Most run the features against
+- `npx vitest run`: 337 tests in 14 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -140,6 +140,27 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     the page's own code, so it is not confirmed that slowness was the cause on
     the real portal: ask after a login with the new build.
 
+20. **Page 2 of Form 8 sets the provider for the whole form** (2026-12-22, as
+    decided with the owner). Its details are on two pages that open one at a
+    time (invoice and HST numbers on page 2, signature and designation on
+    page 4), so no page can correct the other. WSIB Faster keeps
+    `form8Providers` in session storage: for each Form ID, the provider page 2
+    uses and the one page 4 was filled from.
+    - Page 4 is filled only from the provider of that form's page 2, so two
+      open forms are not mixed up. If it is not known (Chrome restarted), page
+      4 stays as it is and a message asks to choose on page 2, where a form
+      filled earlier is recognized by its invoice and HST numbers.
+    - A provider chosen in the side panel on page 4 does not change the form;
+      a message says to go to page 2.
+    - A signature that is not the provider's is kept, with a message. A
+      designation picked by hand gets none: "Other" is not in Form 8's list.
+    - After a switch on page 2, a message stays on every page of the form until
+      page 4 is opened, which then replaces the previous provider's details.
+      The form can still be submitted without opening it, and the Submit
+      Confirmation page shows no message.
+    - The page 2 choice does not change "Health Professional Name", which the
+      portal fills in and WSIB Faster does not touch.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -182,26 +203,8 @@ again without new evidence:
 
 ## To do first: bugs
 
-These are bugs in what is already there, found by a code review on
-2026-12-21. Fix them before starting the later work. (B and C are
-done: see changes 17 and 19.)
-
-### A. One form can still carry two providers
-
-The rest of this item was fixed on 2026-12-22 (change 18). What is left, both
-on Form 8 (from reading the code):
-
-- **Switching on page 4 leaves page 2 as it was.** The invoice and HST numbers
-  are on page 2, the signature and designation on page 4, and only the page
-  that is open changes.
-- **With two forms open, page 4 can get the other form's provider.** The last
-  choice is shared by all tabs, and a page that opens uses it: choose A for
-  one form, B for a second, then go on to page 4 of the first, and its blank
-  signature is filled with B's.
-
-Both need WSIB Faster to know which provider a form uses, which takes
-remembering it per Form ID in session storage (see item 1 under "To do
-later"). **First step:** ask the owner whether to do that now or with item 1.
+None known. A, B and C from the code review of 2026-12-21 are done: see
+changes 17 to 20.
 
 ## To do later
 
@@ -223,8 +226,7 @@ any code (use `docs/superpowers/specs/`).
   colour-blind users); the icons (the content script has no React or
   lucide, so small inline SVGs); whether Form IDs are still needed, given
   the check in change 18; how this
-  meets the profile bar's choices. Item A lists what is left of
-  today's bugs.
+  meets the profile bar's choices. See also change 20.
 - **First step:** a design document. Read `features/provider-location.ts`,
   `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
   identifiers: keep them in session storage only, and never log, export or

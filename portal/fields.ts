@@ -24,6 +24,14 @@ export const hasEditableField = (doc: Document = document) =>
       doc.querySelector(`${field}:not([type="hidden"]):not(:disabled)`) !== null
   );
 
+/** The Form ID shown above every page of a form, if there is one. */
+export function readFormId(doc: Document = document) {
+  const label = [...doc.querySelectorAll("td")].find(
+    (cell) => cell.textContent?.trim() === "Form ID:"
+  );
+  return label?.nextElementSibling?.textContent?.trim() || undefined;
+}
+
 /**
  * Values filled in when a field is empty: [field name, value].
  * Keep each country before its province: choosing a country runs the
