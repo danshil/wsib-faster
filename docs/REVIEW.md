@@ -203,6 +203,10 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     - Dropped from the December plan: marking boxes that differ from the
       profile on later visits. It would flag every deliberate change.
 
+25. **"Report a problem or suggest an idea"** (2026-12-22): a link to the
+    GitHub issue list, at the bottom of the side panel and the settings page,
+    with a reminder that issues are public.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused

@@ -1,9 +1,12 @@
+import FeedbackLink from "./FeedbackLink";
+
 const link =
   "font-medium text-primary underline underline-offset-4 hover:no-underline";
 
 export default function About() {
   return (
     <footer className="text-muted-foreground grid gap-2 border-t pt-6 text-sm">
+      <FeedbackLink />
       <p>
         WSIB Faster is made by{" "}
         <a
