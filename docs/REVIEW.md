@@ -250,19 +250,32 @@ panel's menu also does two jobs: it chooses the profile that fills the form
 and the one being edited. That is behind 3, and behind "Create New" changing
 the open form (item A, case 3).
 
-Proposed, not yet approved:
+Decided with the owner on 2026-12-22:
 
-- Save only the boxes the user changed, on top of the newest saved version,
-  and check the result against the schema. If the same box was changed in
-  both places, ask. A warning alone is not enough (case 8).
-- Ask before discarding anything typed.
-- Separate the two jobs of the side panel's menu, so choosing a profile for
-  the form never touches the one being edited.
-- Import: read storage again and redo the merge inside `apply`.
+- **The last saved value wins, and the user is told.** When a profile is
+  saved in one editor while open in the other, the other shows the newly
+  saved values at once. If the user had unsaved typing in a box that was
+  saved elsewhere, the saved value replaces it and a toast names the box.
+  Typing in boxes that were not changed elsewhere stays (5 to 8).
+  React Hook Form does most of this: `reset(saved, { keepDirtyValues: true })`
+  updates the untouched boxes and what "Reset" goes back to. Tried in a
+  scratch copy: it fixes 5, 6 and 7. The boxes changed elsewhere then need
+  setting as well, since that option keeps what was typed.
+- **Ask before discarding typed changes** when the user opens another profile
+  in the same editor (1, 2). A profile picked in the bar on the WSIB form
+  changes the form only; the side panel stays on the profile being edited (3).
+- **Import:** read storage again and redo the merge inside `apply` (9).
+- **No permanent IDs for profiles.** They stay identified by their label. A
+  rename or deletion elsewhere (4) follows the first rule: show what was
+  saved, and say so in a toast.
 
-**First step:** the owner's go-ahead. The import fix is small and stands
-alone. Decide item 6 (one profile editor) before the side panel work, since
-it may replace that editor.
+Open: whether saved medications should use React Hook Form too. Suggested:
+no. They can be edited only on the settings page (the form can only add
+one), so there is no second editor to keep in step. The question before
+discarding needs only a comparison with the values the editor opened with.
+
+**First step:** the owner's go-ahead. The import fix and the first rule are
+small and stand alone. None of this has to wait for item 6.
 
 ### C. The disclaimer is missed when it loads slowly
 
@@ -362,8 +375,8 @@ any code (use `docs/superpowers/specs/`).
 ### 6. One profile editor (back burner)
 
 - **Decided:** later. The side panel and the settings page both edit
-  profiles, in different ways. Item B lists what that costs today,
-  and should be decided together with this.
+  profiles, in different ways. Item B lists what that costs today
+  and can be fixed without this.
 - **Open:** which editor stays; whether the side panel becomes a picker that
   opens the shared editor.
 - **First step:** compare `components/SelectionPage.tsx` /
