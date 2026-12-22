@@ -98,8 +98,8 @@ function fill(field: Field, value: string) {
 /**
  * Form 8 has its provider's details on two pages, which open one at a time:
  * the invoice and HST numbers on page 2, the signature and designation on
- * page 4. So page 2 sets the provider, and page 4 follows it. The FAF has
- * them all on one page.
+ * page 4. The provider chosen last, on either page, is the form's; the other
+ * page follows when it is opened. The FAF has them all on one page.
  */
 const isForm8Page2 = () =>
   findField("invoiceNum") !== null && !findField("providerSignature");
@@ -112,44 +112,61 @@ export async function form8Provider() {
   return id ? (await storageConfig.form8Providers.getValue())[id] : undefined;
 }
 
-async function setForm8Provider(provider: string, page4?: string) {
+/** Records the form's provider, and that this page was filled from it. */
+async function setForm8Provider(provider: string) {
   const id = readFormId();
   if (!id) return;
+  const all = await storageConfig.form8Providers.getValue();
+  const page = isForm8Page2() ? "page2" : "page4";
   await storageConfig.form8Providers.setValue({
-    ...(await storageConfig.form8Providers.getValue()),
-    [id]: { provider, page4 },
+    ...all,
+    [id]: { ...all[id], provider, [page]: provider },
   });
 }
 
 /** Fills a page as it opens, without replacing what an earlier visit left. */
 export async function fillFieldsFromStorage() {
-  if (isForm8Page4()) return fillForm8Page4();
-
   const active = await loadActiveProfiles();
-  const known = isForm8Page2() ? await form8Provider() : undefined;
-  const provider =
-    active.usableProviders.find((p) => p.profileName === known?.provider) ??
-    active.provider;
-  const { location } = active;
-  // Without both a provider and a location there is nothing sensible to fill.
-  if (!provider || !location) return;
+  const known = await form8Provider();
+  const formProvider = active.usableProviders.find(
+    (p) => p.profileName === known?.provider
+  );
+
+  if (isForm8Page4()) {
+    // Never from the last choice alone: it may be for another form.
+    if (!known || !formProvider) return;
+    if (known.page4 && known.page4 !== known.provider)
+      replaceProvider(formProvider, active.providers);
+    else fillFields(providerFieldValues(formProvider), { onlyBlank: true });
+    return setForm8Provider(formProvider.profileName);
+  }
 
   if (blankOnNewForm.some((suffix) => findField(suffix)?.value)) {
-    if (isForm8Page2() && !known) await recognizeForm8Provider();
-    return;
+    if (!isForm8Page2()) return;
+    if (!known) return recognizeForm8Provider();
+    if (!formProvider || known.page2 === known.provider) return;
+    replaceProvider(formProvider, active.providers);
+    return setForm8Provider(formProvider.profileName);
   }
 
-  for (const [suffix, value] of [
+  const provider = formProvider ?? active.provider;
+  // Without both a provider and a location there is nothing sensible to fill.
+  if (!provider || !active.location) return;
+  // This replaces the address the portal pre-filled.
+  fillFields([
     ...providerFieldValues(provider),
-    ...locationFieldValues(location),
-  ]) {
+    ...locationFieldValues(active.location),
+  ]);
+  if (isForm8Page2()) await setForm8Provider(provider.profileName);
+}
+
+function fillFields(values: FieldValues, { onlyBlank = false } = {}) {
+  for (const [suffix, value] of values) {
     const field = findField(suffix);
     if (!field || field.disabled || !fits(field, value)) continue;
-    // This includes the address the portal pre-filled.
+    if (onlyBlank && field.value) continue;
     fill(field, fits(field, value));
   }
-  if (isForm8Page2())
-    await setForm8Provider(provider.profileName, known?.page4);
 }
 
 /**
@@ -159,68 +176,37 @@ export async function fillFieldsFromStorage() {
  */
 async function recognizeForm8Provider() {
   const { provider, usableProviders } = await loadActiveProfiles();
+  const id = readFormId();
   const found = [...(provider ? [provider] : []), ...usableProviders].find(
     (p) => (p.invoiceNum || p.hstNumber) && formHolds(providerFieldValues(p))
-  );
-  if (found) await setForm8Provider(found.profileName, found.profileName);
-}
-
-/** Fills page 4 from the provider that page 2 uses, never from another. */
-async function fillForm8Page4() {
-  const { provider, page4 } = (await form8Provider()) ?? {};
-  const { usableProviders, providers } = await loadActiveProfiles();
-  const profile = usableProviders.find((p) => p.profileName === provider);
-  if (!profile) return;
-
-  if (page4 && page4 !== provider) {
-    // Page 2 was switched since: replace the previous provider's details.
-    replaceValues(
-      providerFieldValues(profile),
-      providers.map(providerFieldValues)
-    );
-  } else {
-    for (const [suffix, value] of providerFieldValues(profile)) {
-      const field = findField(suffix);
-      if (!field || field.disabled || field.value || !fits(field, value))
-        continue;
-      fill(field, fits(field, value));
-    }
-  }
-  await setForm8Provider(profile.profileName, profile.profileName);
+  )?.profileName;
+  if (!id || !found) return;
+  await storageConfig.form8Providers.setValue({
+    ...(await storageConfig.form8Providers.getValue()),
+    [id]: { provider: found, page2: found, page4: found },
+  });
 }
 
 /** Switches the form to the provider or location the user just chose. */
 async function switchProfile(kind: ProfileKind) {
   const active = await loadActiveProfiles();
   if (kind === "location") {
-    if (!active.location) return;
-    replaceValues(
-      locationFieldValues(active.location),
-      active.locations.map(locationFieldValues)
-    );
+    if (active.location)
+      replaceValues(
+        locationFieldValues(active.location),
+        active.locations.map(locationFieldValues)
+      );
     return;
   }
-
   if (!active.provider) return;
-  const { profileName } = active.provider;
-  const known = await form8Provider();
-  if (isForm8Page4() && known?.provider !== profileName) {
-    await updateNotice({ refused: true });
-    return;
-  }
-  replaceValues(
-    providerFieldValues(active.provider),
-    active.providers.map(providerFieldValues)
-  );
-  if (isForm8Page2()) await setForm8Provider(profileName, known?.page4);
+  replaceProvider(active.provider, active.providers);
+  if (isForm8Page2() || isForm8Page4())
+    await setForm8Provider(active.provider.profileName);
   await updateNotice();
 }
 
-/**
- * Says what does not match on this Form 8. `refused` is for a provider chosen
- * on page 4, where it cannot be switched.
- */
-async function updateNotice({ refused = false } = {}) {
+/** Says what does not match on this Form 8. */
+async function updateNotice() {
   const messages: string[] = [];
   const known = await form8Provider();
 
@@ -229,27 +215,31 @@ async function updateNotice({ refused = false } = {}) {
     const profile = providers.find((p) => p.profileName === known?.provider);
     const signature = findField("providerSignature")!.value.trim();
     if (!profile) {
-      if (providers.length > 0 && (refused || !signature))
+      if (providers.length > 0 && !signature)
         messages.push(
-          "Choose this form's provider on the Health Professional page. This page is then filled in to match."
+          "This form's provider is not known. Choose it on the Health Professional page or in the side panel."
         );
-    } else {
-      if (refused)
-        messages.push(
-          `This form uses “${profile.profileName}”. To change the provider, go to the Health Professional page.`
-        );
-      if (signature && signature !== profile.providerName.trim())
-        messages.push(
-          `The signature is not that of “${profile.profileName}”, the provider on the Health Professional page.`
-        );
+    } else if (signature && signature !== profile.providerName.trim()) {
+      messages.push(
+        `The signature is not that of “${profile.profileName}”, this form's provider.`
+      );
     }
-  } else if (known?.page4 && known.page4 !== known.provider) {
+  }
+  if (known && known.page2 !== known.provider) {
+    const previous = known.page2 ? `“${known.page2}”` : "another provider";
+    messages.push(
+      `The Health Professional page may still have the invoice and HST numbers of ${previous}. Open it before submitting, to change them to “${known.provider}”.`
+    );
+  }
+  if (known?.page4 && known.page4 !== known.provider)
     messages.push(
       `The Treatment and RTW page may still have the signature and designation of “${known.page4}”. Open it before submitting, to change them to “${known.provider}”.`
     );
-  }
   showNotice(messages);
 }
+
+const replaceProvider = (provider: Provider, saved: Provider[]) =>
+  replaceValues(providerFieldValues(provider), saved.map(providerFieldValues));
 
 /**
  * Puts a profile's values in the form, leaving nothing of the previous one

@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 337 tests in 14 files pass. Most run the features against
+- `npx vitest run`: 341 tests in 14 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -140,25 +140,24 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     the page's own code, so it is not confirmed that slowness was the cause on
     the real portal: ask after a login with the new build.
 
-20. **Page 2 of Form 8 sets the provider for the whole form** (2026-12-22, as
-    decided with the owner). Its details are on two pages that open one at a
-    time (invoice and HST numbers on page 2, signature and designation on
-    page 4), so no page can correct the other. WSIB Faster keeps
-    `form8Providers` in session storage: for each Form ID, the provider page 2
-    uses and the one page 4 was filled from.
-    - Page 4 is filled only from the provider of that form's page 2, so two
-      open forms are not mixed up. If it is not known (Chrome restarted), page
-      4 stays as it is and a message asks to choose on page 2, where a form
-      filled earlier is recognized by its invoice and HST numbers.
-    - A provider chosen in the side panel on page 4 does not change the form;
-      a message says to go to page 2.
+20. **Form 8 keeps to one provider** (2026-12-22, as decided with the owner).
+    Its details are on two pages that open one at a time (invoice and HST
+    numbers on page 2, signature and designation on page 4), so no page can
+    correct the other. The provider chosen last, on either page, is the
+    form's, and the other page follows when it is opened. WSIB Faster keeps
+    `form8Providers` in session storage: for each Form ID, that provider and
+    the ones pages 2 and 4 were filled from.
+    - After a switch, a message stays on every page of the form until the
+      other page is opened, which then replaces the previous provider's
+      details and keeps what was typed. The form can still be submitted
+      without opening it, and the Submit Confirmation page shows no message.
+    - Two open forms are not mixed up: page 4 is never filled from a choice
+      made for another form. If the form's provider is not known (Chrome
+      restarted), page 4 stays as it is and a message asks to choose. Page 2
+      recognizes a form filled earlier by its invoice and HST numbers.
     - A signature that is not the provider's is kept, with a message. A
       designation picked by hand gets none: "Other" is not in Form 8's list.
-    - After a switch on page 2, a message stays on every page of the form until
-      page 4 is opened, which then replaces the previous provider's details.
-      The form can still be submitted without opening it, and the Submit
-      Confirmation page shows no message.
-    - The page 2 choice does not change "Health Professional Name", which the
+    - Choosing a provider does not change "Health Professional Name", which the
       portal fills in and WSIB Faster does not touch.
 
 Earlier in December: WXT auto-imports were turned off, the content scripts

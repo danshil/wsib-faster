@@ -309,7 +309,7 @@ describe("the FAF's Other line", () => {
   });
 });
 
-describe("Form 8: page 2 sets the provider for the whole form", () => {
+describe("Form 8: one provider on pages 2 and 4", () => {
   const PAGE_2 = "form8HealthProfessional";
   const PAGE_4 = "form8TreatmentAndRtw";
   const notice = () =>
@@ -372,16 +372,61 @@ describe("Form 8: page 2 sets the provider for the whole form", () => {
     expect(menus().provider.value).toBe("B");
   });
 
-  it("does not switch on page 4, and says where to", async () => {
+  it("switches page 4 too, and warns about page 2", async () => {
     await open(PAGE_2);
     await open(PAGE_4);
     await chooseInSidePanel("provider", "B");
-    expect(value("providerSignature")).toBe("Dr A");
-    expect(value("standardDesignation")).toBe("standardDesignation_Physician");
+    expect(value("providerSignature")).toBe("Dr B");
+    expect(value("standardDesignation")).toBe("standardDesignation_Nurse");
     expect(notice()).toContain("“A”");
     expect(notice()).toContain("Health Professional");
 
+    await open("form8Clinical");
+    expect(notice()).toContain("Health Professional");
+
+    // Coming back to page 4 does not undo the choice.
+    await open(PAGE_4, {
+      providerSignature: "Dr B",
+      standardDesignation: "standardDesignation_Nurse",
+    });
+    expect(value("providerSignature")).toBe("Dr B");
+    expect(notice()).toContain("Health Professional");
+  });
+
+  it("updates page 2 when it is opened after a switch on page 4", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await chooseInSidePanel("provider", "B");
+    await open(PAGE_2, {
+      invoiceNum: "111",
+      HSTRegistrationNumber: "123456789RT0001",
+      provStreet: "9 Typed St",
+    });
+    expect(value("invoiceNum")).toBe("222");
+    expect(value("HSTRegistrationNumber")).toBe("");
+    expect(value("provStreet")).toBe("9 Typed St");
+    expect(menus().provider.value).toBe("B");
+    expect(notice()).toBe("");
+  });
+
+  it("keeps a typed invoice number when page 2 is updated", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await chooseInSidePanel("provider", "B");
+    await open(PAGE_2, {
+      invoiceNum: "999",
+      HSTRegistrationNumber: "123456789RT0001",
+    });
+    expect(value("invoiceNum")).toBe("999");
+    expect(value("HSTRegistrationNumber")).toBe("");
+  });
+
+  it("stops warning when page 4 is switched back", async () => {
+    await open(PAGE_2);
+    await open(PAGE_4);
+    await chooseInSidePanel("provider", "B");
     await chooseInSidePanel("provider", "A");
+    expect(value("providerSignature")).toBe("Dr A");
     expect(notice()).toBe("");
   });
 
@@ -470,8 +515,16 @@ describe("Form 8: page 2 sets the provider for the whole form", () => {
       expect(value("providerSignature")).toBe("");
       expect(value("standardDesignation")).toBe("");
       expect(notice()).toContain("Health Professional");
+    });
+
+    it("can be chosen on page 4, with a warning about page 2", async () => {
+      await open(PAGE_4);
       await chooseInSidePanel("provider", "B");
-      expect(value("providerSignature")).toBe("");
+      expect(value("providerSignature")).toBe("Dr B");
+      expect(notice()).toContain("Health Professional");
+      await open(PAGE_2, { invoiceNum: "111" });
+      expect(value("invoiceNum")).toBe("222");
+      expect(notice()).toBe("");
     });
 
     it("leaves a signed page 4 alone, without a message", async () => {
