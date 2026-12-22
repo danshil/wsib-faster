@@ -6,63 +6,42 @@ const disclaimerUrlPattern = new MatchPattern(
   "https://providerportal.telushealth.com/disclaimer*"
 );
 
-export async function findAndClickDisclaimerButton() {
-  const rootElement = document.getElementById("root") || document.body;
-  if (!rootElement) return;
-
-  let observer: MutationObserver | null = null;
-
-  const cleanup = () => {
-    if (observer) {
-      observer.disconnect();
-      observer = null;
-    }
-  };
-
-  const attemptToClick = async () => {
-    const button = document.getElementById(
-      "shellrewrite_disclaimer_legaldisclaimer_button_accept"
-    );
-
-    if (!(button instanceof HTMLButtonElement) || button.disabled) {
-      return false;
-    }
-
-    cleanup();
-
-    try {
-      const legalText = document.getElementById(
-        "shellrewrite_disclaimer_legaldisclaimer_label_pagedescription"
-      )?.textContent;
-
-      if (!legalText) return true;
-
-      if ((await storageConfig.legalContent.getValue()) === legalText) {
-        button.click();
-      } else {
-        // New or changed text: the user reads and accepts it once, by hand.
-        button.addEventListener(
-          "click",
-          () => void storageConfig.legalContent.setValue(legalText),
-          { once: true }
-        );
-      }
-    } catch (error) {
-      console.error("Error processing legal content:", error);
-    }
-    return true;
-  };
-
-  if (await attemptToClick()) return;
-
-  observer = new MutationObserver(attemptToClick);
-
-  observer.observe(rootElement, {
+/**
+ * Accepts the disclaimer if its text was accepted before; otherwise remembers
+ * the text when the user accepts it. Waits for the button and its text for as
+ * long as the page takes to show them. Returns a function that stops waiting.
+ */
+function handleDisclaimer() {
+  const observer = new MutationObserver(look);
+  observer.observe(document.getElementById("root") ?? document.body, {
     childList: true,
     subtree: true,
   });
+  look();
+  return () => observer.disconnect();
 
-  setTimeout(cleanup, 1000);
+  async function look() {
+    const button = document.getElementById(
+      "shellrewrite_disclaimer_legaldisclaimer_button_accept"
+    );
+    const legalText = document.getElementById(
+      "shellrewrite_disclaimer_legaldisclaimer_label_pagedescription"
+    )?.textContent;
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    if (!legalText) return;
+    observer.disconnect();
+
+    if ((await storageConfig.legalContent.getValue()) === legalText) {
+      button.click();
+    } else {
+      // New or changed text: the user reads and accepts it once, by hand.
+      button.addEventListener(
+        "click",
+        () => void storageConfig.legalContent.setValue(legalText),
+        { once: true }
+      );
+    }
+  }
 }
 
 export default defineFeature({
@@ -74,15 +53,19 @@ export default defineFeature({
   appliesTo: (location) =>
     location.hostname === "providerportal.telushealth.com",
   run({ ctx }) {
-    if (disclaimerUrlPattern.includes(location.href)) {
-      findAndClickDisclaimerButton();
-    } else {
-      // The outer portal is a single-page app: watch for client-side navigation.
-      ctx?.addEventListener(window, "wxt:locationchange", ({ newUrl }) => {
-        if (disclaimerUrlPattern.includes(newUrl.href)) {
-          findAndClickDisclaimerButton();
-        }
-      });
-    }
+    let stop: (() => void) | undefined;
+    // Looks at the page only while it is the disclaimer.
+    const onPage = (url: string) => {
+      stop?.();
+      stop = disclaimerUrlPattern.includes(url)
+        ? handleDisclaimer()
+        : undefined;
+    };
+    onPage(location.href);
+    // The outer portal is a single-page app: it moves to and from the
+    // disclaimer without loading a new page.
+    ctx?.addEventListener(window, "wxt:locationchange", ({ newUrl }) =>
+      onPage(newUrl.href)
+    );
   },
 });

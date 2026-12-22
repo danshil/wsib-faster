@@ -3,7 +3,7 @@
  * portal pages in test/fixtures/portal.
  */
 import { storage } from "wxt/utils/storage";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { adjustDateField } from "@/features/date-shortcuts";
 import { changeCountrySelections } from "@/features/country-order";
@@ -24,7 +24,8 @@ import {
 } from "@/features/select-action";
 import { functionalAbilities, hasEditableField } from "@/portal/fields";
 import { runFeatures } from "@/features";
-import { findAndClickDisclaimerButton } from "@/features/disclaimer";
+import disclaimer from "@/features/disclaimer";
+import type { ContentScriptContext } from "wxt/utils/content-script-context";
 import { shortcutLabel } from "@/features/shortcut-titles";
 import { loadPage, makeReadOnly } from "./portal";
 
@@ -373,43 +374,159 @@ describe("create-a-new-form workflow", () => {
 });
 
 describe("disclaimer", () => {
-  const acceptButton = () =>
-    $<HTMLButtonElement>(
-      "#shellrewrite_disclaimer_legaldisclaimer_button_accept"
-    );
-  const legalText = () =>
-    $("#shellrewrite_disclaimer_legaldisclaimer_label_pagedescription");
+  const ACCEPT = "shellrewrite_disclaimer_legaldisclaimer_button_accept";
+  const TEXT = "shellrewrite_disclaimer_legaldisclaimer_label_pagedescription";
+  const PORTAL_URL = "https://providerportal.telushealth.com";
 
-  it("does not remember the text until Accept is clicked", async () => {
-    loadPage("disclaimer");
-    await findAndClickDisclaimerButton();
-    expect(await storageConfig.legalContent.getValue()).toBe("");
+  const setUrl = (url: string) =>
+    (
+      window as unknown as { happyDOM: { setURL(url: string): void } }
+    ).happyDOM.setURL(url);
+  const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+  const remembered = () => storageConfig.legalContent.getValue();
+
+  /** Adds an element the way the portal's app does, after the page opened. */
+  function add(tag: string, id: string, textContent: string) {
+    const element = Object.assign(document.createElement(tag), {
+      id,
+      textContent,
+    });
+    document.body.append(element);
+    return element;
+  }
+  /** The Accept button; `clicked` counts its clicks. */
+  function addButton() {
+    const clicked = vi.fn();
+    const button = add("button", ACCEPT, "I accept");
+    button.addEventListener("click", clicked);
+    return { button, clicked };
+  }
+
+  /** Moves within the single-page app. */
+  let goTo: (path: string) => void = () => {};
+
+  /** Runs the feature on `path`. */
+  function open(path: string) {
+    setUrl(PORTAL_URL + path);
+    document.body.replaceChildren();
+    let onChange: (event: { newUrl: URL }) => void = () => {};
+    const ctx = {
+      addEventListener: (
+        _target: unknown,
+        _type: string,
+        handler: typeof onChange
+      ) => (onChange = handler),
+    } as unknown as ContentScriptContext;
+    disclaimer.run({ ctx });
+    goTo = (newPath) => {
+      setUrl(PORTAL_URL + newPath);
+      onChange({ newUrl: new URL(PORTAL_URL + newPath) });
+    };
+  }
+
+  let originalUrl: string;
+  beforeEach(() => {
+    originalUrl = window.location.href;
+  });
+  afterEach(() => {
+    goTo("/home"); // stops looking, so that no test affects the next
+    goTo = () => {};
+    setUrl(originalUrl);
   });
 
-  it("remembers the text when the user clicks Accept, and accepts it next time", async () => {
+  it("finds the button and text on the saved page", () => {
     loadPage("disclaimer");
-    const shown = legalText().textContent;
-    await findAndClickDisclaimerButton();
-    acceptButton().click(); // the user accepts
-    await vi.waitFor(async () =>
-      expect(await storageConfig.legalContent.getValue()).toBe(shown)
-    );
+    expect($(`#${ACCEPT}`)).toBeInstanceOf(HTMLButtonElement);
+    expect($(`#${TEXT}`).textContent).toContain("PIPEDA");
+  });
 
-    loadPage("disclaimer");
-    const clicked = vi.fn();
-    acceptButton().addEventListener("click", clicked);
-    await findAndClickDisclaimerButton();
+  it("remembers the text only when Accept is clicked", async () => {
+    open("/disclaimer");
+    add("p", TEXT, "Terms");
+    const { button } = addButton();
+    await wait();
+    expect(await remembered()).toBe("");
+    button.click(); // the user accepts
+    await wait();
+    expect(await remembered()).toBe("Terms");
+  });
+
+  it("accepts text that was accepted before, once", async () => {
+    await storageConfig.legalContent.setValue("Terms");
+    open("/disclaimer");
+    add("p", TEXT, "Terms");
+    const { clicked } = addButton();
+    add("p", "footer", "More of the page");
+    await wait();
     expect(clicked).toHaveBeenCalledOnce();
   });
 
   it("does not accept changed text", async () => {
     await storageConfig.legalContent.setValue("Terms v1");
-    loadPage("disclaimer");
-    legalText().textContent = "Terms v2";
-    const clicked = vi.fn();
-    acceptButton().addEventListener("click", clicked);
-    await findAndClickDisclaimerButton();
+    open("/disclaimer");
+    add("p", TEXT, "Terms v2");
+    const { clicked } = addButton();
+    await wait();
     expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("accepts when the page takes more than a second to appear", async () => {
+    await storageConfig.legalContent.setValue("Terms");
+    open("/disclaimer");
+    await wait(1200);
+    add("p", TEXT, "Terms");
+    const { clicked } = addButton();
+    await wait();
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("waits for text that appears after the button", async () => {
+    await storageConfig.legalContent.setValue("Terms");
+    open("/disclaimer");
+    const { clicked } = addButton();
+    await wait();
+    add("p", TEXT, "Terms");
+    await wait();
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("starts looking when the portal moves to the disclaimer", async () => {
+    await storageConfig.legalContent.setValue("Terms");
+    open("/home");
+    goTo("/disclaimer");
+    add("p", TEXT, "Terms");
+    const { clicked } = addButton();
+    await wait();
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("does not look at any other page", async () => {
+    const observe = vi.spyOn(MutationObserver.prototype, "observe");
+    open("/home");
+    goTo("/external/wsib-submit-new-wsib-form");
+    expect(observe).not.toHaveBeenCalled();
+    goTo("/disclaimer");
+    expect(observe).toHaveBeenCalledOnce();
+    observe.mockRestore();
+  });
+
+  it("stops looking when the user leaves the disclaimer", async () => {
+    await storageConfig.legalContent.setValue("Terms");
+    open("/disclaimer");
+    goTo("/home");
+    add("p", TEXT, "Terms");
+    const { clicked } = addButton();
+    await wait();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("does not run in the frame that holds the WSIB forms", () => {
+    const on = (href: string) =>
+      disclaimer.appliesTo!(new URL(href) as unknown as Location);
+    expect(on("https://hsmportal.telushealth.com/reports/GenericForm.do")).toBe(
+      false
+    );
+    expect(on(`${PORTAL_URL}/disclaimer`)).toBe(true);
   });
 });
 

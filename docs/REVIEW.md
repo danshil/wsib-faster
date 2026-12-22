@@ -17,7 +17,7 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 315 tests in 14 files pass. Most run the features against
+- `npx vitest run`: 322 tests in 14 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
 - `npm run build` passes. The build is about 840 kB: the content script is
   125 kB (it bundles Zod, see item 8). The side panel and settings
@@ -127,6 +127,19 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     - Replayed in Chromium with the owner's captured pages. The search page's
       defaults (NOCLAIM, Form 8) were checked the same way: they fill in.
 
+19. **The disclaimer is accepted however long it takes to appear**
+    (2026-12-22). WSIB Faster stopped looking for the Accept button after one
+    second, and gave up if the button came before its text. It then neither
+    accepted the disclaimer nor remembered the text accepted by hand, so every
+    login failed the same way, as the owner reported. It now looks until both
+    are there, but only while the address is
+    `providerportal.telushealth.com/disclaimer`: it stops on leaving that page.
+    On the outer portal's other pages it only listens for a change of address,
+    because the portal moves to the disclaimer without loading a new page; it
+    does not run in the frame with the forms. The owner agreed to this without
+    the page's own code, so it is not confirmed that slowness was the cause on
+    the real portal: ask after a login with the new build.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -170,8 +183,8 @@ again without new evidence:
 ## To do first: bugs
 
 These are bugs in what is already there, found by a code review on
-2026-12-21. Fix them before starting the later work. (B is
-done: see change 17.)
+2026-12-21. Fix them before starting the later work. (B and C are
+done: see changes 17 and 19.)
 
 ### A. One form can still carry two providers
 
@@ -189,25 +202,6 @@ on Form 8 (from reading the code):
 Both need WSIB Faster to know which provider a form uses, which takes
 remembering it per Form ID in session storage (see item 1 under "To do
 later"). **First step:** ask the owner whether to do that now or with item 1.
-
-### C. The disclaimer is missed when it loads slowly
-
-**Don't edit `features/disclaimer.ts` without the page's own JavaScript, or the
-owner's word to go ahead without it.** On 2026-12-22 the owner reported having
-to click Accept at every login, although the text has not changed.
-
-- **Bug:** the feature stops looking for the Accept button after one second.
-  A later button is neither clicked for known text nor watched, so text
-  accepted by hand is not remembered, and the next login fails the same way.
-  Replayed in Chromium on 2026-12-22 with a made-up page that shows the
-  disclaimer 1.5 s after moving to `/disclaimer`; shown after 0.1 s, it works.
-- The same happens when the text appears after the button (200 ms in the
-  replay): the feature sees the button without text and gives up.
-- Which of the two the real page does is not known. The saved fixture shows
-  only the finished page, and "Webpage, Complete" saves a sign-in page, with
-  a token, in place of the script (see `docs/portal-scripts.md`).
-- **Proposed:** keep watching, without a time limit, until the button and its
-  text are both there. That covers both cases without the page's code.
 
 ## To do later
 
