@@ -17,10 +17,10 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 347 tests in 14 files pass. Most run the features against
+- `npx vitest run`: 385 tests in 15 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
-- `npm run build` passes. The build is about 840 kB: the content script is
-  125 kB (it bundles Zod, see item 8). The side panel and settings
+- `npm run build` passes. The build is about 855 kB: the content script is
+  131 kB (it bundles Zod, see item 8). The side panel and settings
   page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 43 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
   chunk. `wxt.config.ts` names these chunks and sets the size warning to
@@ -174,6 +174,18 @@ How it was checked on 2026-12-22, except where a line says otherwise:
       (CDP `Extensions.triggerAction` on a target of type `tab`, with
       `--enable-unsafe-extension-debugging`, under Xvfb).
 
+22. **Date keys** (2026-12-22): in date boxes, `t` and `y` fill in today and
+    yesterday, and `+7`, `6/3`, `6/3/26` and `06032026` become the full date.
+    Design: `docs/superpowers/specs/2026-12-22-date-keys-design.md`.
+    - The portal's calendar turned `6/3` and `06032026` into today, and
+      emptied the box after `6/3/26`, without saying so. It still does this
+      with text the date keys leave alone, such as `6` or `13/45`.
+    - The date is completed before the calendar closes; on `blur` is too late.
+    - Tested against the same calendar (bootstrap-datepicker 1.4.0, with
+      jQuery 1.12.4; the portal has 1.7.1). Both are dev dependencies, with
+      known `npm audit` warnings, and are not in the extension. Also checked
+      with real keys in Chromium on saved pages, with the portal's own files.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -265,12 +277,11 @@ any code (use `docs/superpowers/specs/`). Items 4 and 5 are closed: see
   missing selectors, never field values or query strings.
 - **First step:** a design document.
 
-### 3. Faster keyboard entry
+### 3. Offer to change "&" to "and"
 
-- **Decided:** worth doing: e.g. `t` (today) and `y` (yesterday) in date
-  fields, and offering to change "&" to "and" instead of only warning.
-- **Open:** which keys, without getting in the way of typing a date; whether
-  "&" is fixed by a button or as you type.
+- **Decided:** worth doing, instead of only warning. (The date keys, the other
+  half of this item, are done: change 22.)
+- **Open:** whether "&" is fixed by a button or as you type.
 - **First step:** a design document; tests go in `test/content.test.ts`
   against the saved pages.
 
