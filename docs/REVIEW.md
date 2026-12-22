@@ -17,10 +17,10 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 436 tests in 17 files pass. Most run the features against
+- `npx vitest run`: 437 tests in 18 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
-- `npm run build` passes. The build is about 867 kB: the content script is
-  134 kB (it bundles Zod, see item 8). The side panel and settings
+- `npm run build` passes. The build is about 809 kB: the content script is
+  76 kB (see change 27). The side panel and settings
   page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 43 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
   chunk. `wxt.config.ts` names these chunks and sets the size warning to
@@ -214,6 +214,15 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     already written, with no field values, Form ID or address. It says nothing
     on the owner's nine saved real pages.
 
+27. **A smaller, faster content script** (2026-12-22): 137 kB to 76 kB, and
+    under half the start-up time on a slowed-down CPU (about 117 ms to 52 ms,
+    noisy). The profile rules use `zod/mini`, and are set up only on pages that
+    need a profile (`shared/active-profiles.ts`). Old and new rules gave the
+    same results and messages on 200,000 generated profiles.
+    `shared/zod-messages.ts` restores Zod's English messages for the side
+    panel and the settings page. `shared/backup.ts` keeps the full Zod: it
+    only loads on the settings page.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -271,8 +280,8 @@ changes 17 to 20.
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
-any code (use `docs/superpowers/specs/`). Items 1 to 5 are closed: see
-"Decisions that stand" and changes 21 to 26.
+any code (use `docs/superpowers/specs/`). Items 1 to 5 and 8 are closed: see
+"Decisions that stand" and changes 21 to 27.
 
 ### 6. One profile editor (back burner)
 
@@ -316,13 +325,3 @@ any code (use `docs/superpowers/specs/`). Items 1 to 5 are closed: see
   `npx playwright install chromium`).
 - **First step:** turn this round's two manual checks (the "Add provider"
   button opens the side panel; one message per save) into tests.
-
-### 8. A smaller content script
-
-- **Decided:** not urgent. Checking profiles with Zod (change 3) brought
-  Zod into the content script, which grew from 35 kB to 125 kB, and it
-  loads in every portal frame.
-- **Open:** `zod/mini`, or saving whether each profile is valid when it is
-  saved so the content script only reads a flag.
-- **First step:** measure how long the content script takes to start on a
-  slow machine before changing anything.

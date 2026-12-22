@@ -1,4 +1,3 @@
-import { LocationSchema, ProviderSchema } from "@/shared/schemas";
 import { storageConfig } from "@/shared/storage";
 
 /**
@@ -10,6 +9,9 @@ import { storageConfig } from "@/shared/storage";
  * `usableProviders` leaves those out.
  */
 export async function loadActiveProfiles() {
+  // Imported here, not above: setting up Zod takes a while, and the content
+  // script runs on many pages that need no profile.
+  const { LocationSchema, ProviderSchema } = await import("@/shared/schemas");
   const [providers, locations, lastProviderName, lastLocationName] =
     await Promise.all([
       storageConfig.savedProviders.getValue(),

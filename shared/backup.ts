@@ -9,6 +9,7 @@
  * against the same schema the side panel uses.
  */
 import { z } from "zod";
+import type { ZodMiniType } from "zod/mini";
 import {
   LocationSchema,
   MedicationSchema,
@@ -138,7 +139,7 @@ const usableProfile = {
 function profilesFrom<T>(
   raw: unknown,
   type: "provider" | "location",
-  schema: z.ZodType<T>
+  schema: ZodMiniType<T>
 ): { profiles: T[]; needsFixing: NeedsFixing[]; skipped: number } | undefined {
   if (raw == null) return undefined;
   const list = Array.isArray(raw)

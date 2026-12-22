@@ -4,7 +4,7 @@ import React, { useState, useEffect, useEffectEvent } from "react";
 import { useForm, FormProvider, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Provider, Location } from "@/shared/schemas";
-import type { z } from "zod";
+import type { ZodMiniType } from "zod/mini";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +33,7 @@ type Profile = Provider | Location;
 interface ProfileManagerProps<T extends Profile> {
   /** Singular, lower-case noun used in labels and messages, e.g. "provider". */
   profileType: T["type"];
-  schema: z.ZodType<T, T>;
+  schema: ZodMiniType<T, T>;
   /** Persisted list of saved profiles of this type. */
   profilesStorage: WxtStorageItem<T[], Record<string, unknown>>;
   /** Session-scoped name of the profile last selected in the side panel. */

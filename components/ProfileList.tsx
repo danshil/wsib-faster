@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { WxtStorageItem } from "wxt/utils/storage";
 import { FormProvider, useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { z } from "zod";
+import type { ZodMiniType } from "zod/mini";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ type Profile = Provider | Location;
 
 interface ProfileListProps<T extends Profile> {
   profileType: T["type"];
-  schema: z.ZodType<T, T>;
+  schema: ZodMiniType<T, T>;
   storage: WxtStorageItem<T[], Record<string, unknown>>;
   /** The profile chosen for the forms (side panel / portal picker). */
   lastNameStorage: WxtStorageItem<string | undefined, Record<string, unknown>>;
