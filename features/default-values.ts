@@ -1,5 +1,6 @@
 import { defineFeature } from "./define";
 import { defaultFieldValues } from "@/portal/fields";
+import { boxFor, trackFilling } from "./filled";
 import autoFill from "@/utils/autoFill";
 
 export default defineFeature({
@@ -11,8 +12,16 @@ export default defineFeature({
   defaultEnabled: true,
   editsForm: true,
   run() {
-    defaultFieldValues.forEach(([name, value]) =>
-      autoFill(name, value, { overwrite: false })
+    const boxes = defaultFieldValues.flatMap(([name]) => {
+      const field = document.querySelector<HTMLInputElement>(
+        `[name="${name}"]`
+      );
+      return field ? [boxFor(field)] : [];
+    });
+    trackFilling(boxes, () =>
+      defaultFieldValues.forEach(([name, value]) =>
+        autoFill(name, value, { overwrite: false })
+      )
     );
   },
 });

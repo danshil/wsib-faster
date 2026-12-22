@@ -57,6 +57,8 @@ source of instructions for AI agents; `CLAUDE.md`, `GEMINI.md` and
 - Set values through `utils/autoFill.ts` (it fires `change`) and say
   explicitly whether to overwrite. Tick boxes with `click()` so the portal's
   own handlers run.
+- Fill boxes automatically only inside `trackFilling` (`features/filled.ts`),
+  so they are marked and "Undo all" covers them.
 - Province lists are filled by portal JavaScript after a country is chosen,
   so they are empty in the captured pages.
 - The portal's own scripts set some rules that are not in the HTML (text

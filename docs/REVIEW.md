@@ -17,10 +17,10 @@ How it was checked on 2026-12-22, except where a line says otherwise:
 
 - `npm run check` (Prettier, ESLint, `tsc`) passes. ESLint now covers the
   tests too.
-- `npx vitest run`: 395 tests in 15 files pass. Most run the features against
+- `npx vitest run`: 405 tests in 16 files pass. Most run the features against
   the anonymized portal pages in `test/fixtures/portal/`.
-- `npm run build` passes. The build is about 855 kB: the content script is
-  131 kB (it bundles Zod, see item 8). The side panel and settings
+- `npm run build` passes. The build is about 860 kB: the content script is
+  134 kB (it bundles Zod, see item 8). The side panel and settings
   page share a 545 kB `vendor` chunk (React, Radix, Zod) and a 43 kB
   `shared-ui` chunk; the background loads only the 13 kB `browser-api`
   chunk. `wxt.config.ts` names these chunks and sets the size warning to
@@ -192,6 +192,17 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     or filled in from a profile, is not changed until the user types in that
     field. The setting keeps its id, `notifyIfInvalidCharacters`.
 
+24. **Filled boxes are light green, with "Undo all"** (2026-12-22). Design:
+    `docs/superpowers/specs/2026-12-22-filled-boxes-design.md`; code:
+    `features/filled.ts`. It covers what WSIB Faster fills by itself or when a
+    profile is chosen, not what the clinician does with a button.
+    - In memory only, and gone when the page reloads. Editing a box, or one
+      part of an address, takes it out of the undo.
+    - A box left blank after an undo is filled again when the page is next
+      opened: it looks like a new form.
+    - Dropped from the December plan: marking boxes that differ from the
+      profile on later visits. It would flag every deliberate change.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -249,28 +260,8 @@ changes 17 to 20.
 
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
-any code (use `docs/superpowers/specs/`). Items 3, 4 and 5 are closed: see
-"Decisions that stand" and changes 21 to 23.
-
-### 1. Show what WSIB Faster filled, and handle conflicts
-
-- **Decided:** fields WSIB Faster fills get a highlight in a distinct colour
-  and a small icon after the field. On a form's first visit, the profile
-  replaces what the portal pre-filled, marked, with an undo icon. WSIB
-  Faster remembers which Form IDs it has filled for the browser session
-  only (session storage). On later visits it never overwrites: a field that
-  differs from the profile is highlighted, with a load icon whose tooltip
-  explains it; clicking it fills the stored value and turns it into an undo
-  icon that puts the previous value back.
-- **Open:** the colours (they must work on the portal's backgrounds and for
-  colour-blind users); the icons (the content script has no React or
-  lucide, so small inline SVGs); whether Form IDs are still needed, given
-  the check in change 18; how this
-  meets the profile bar's choices. See also change 20.
-- **First step:** a design document. Read `features/provider-location.ts`,
-  `utils/autoFill.ts` and `shared/active-profiles.ts`. Form IDs are
-  identifiers: keep them in session storage only, and never log, export or
-  commit them.
+any code (use `docs/superpowers/specs/`). Items 1, 3, 4 and 5 are closed: see
+"Decisions that stand" and changes 21 to 24.
 
 ### 2. Tell the user when the portal changed
 

@@ -4,6 +4,7 @@ import { onUseProfile, type ProfileKind } from "@/shared/profile-choice";
 import autoFill from "@/utils/autoFill";
 import { byDataElement, readFormId } from "@/portal/fields";
 import { storageConfig } from "@/shared/storage";
+import { boxFor, trackFilling } from "./filled";
 import { showNotice } from "./notice";
 import type { Location, Provider } from "@/shared/schemas";
 
@@ -161,13 +162,21 @@ export async function fillFieldsFromStorage() {
 }
 
 function fillFields(values: FieldValues, { onlyBlank = false } = {}) {
-  for (const [suffix, value] of values) {
-    const field = findField(suffix);
-    if (!field || field.disabled || !fits(field, value)) continue;
-    if (onlyBlank && field.value) continue;
-    fill(field, fits(field, value));
-  }
+  trackFilling(boxesOf(values), () => {
+    for (const [suffix, value] of values) {
+      const field = findField(suffix);
+      if (!field || field.disabled || !fits(field, value)) continue;
+      if (onlyBlank && field.value) continue;
+      fill(field, fits(field, value));
+    }
+  });
 }
+
+const boxesOf = (values: FieldValues) =>
+  values.flatMap(([suffix]) => {
+    const field = findField(suffix);
+    return field ? [boxFor(field)] : [];
+  });
 
 /**
  * Finds the provider of a form filled before Chrome restarted, by its invoice
@@ -247,17 +256,19 @@ const replaceProvider = (provider: Provider, saved: Provider[]) =>
  * WSIB Faster did not fill and that is in none of the saved profiles.
  */
 function replaceValues(values: FieldValues, saved: FieldValues[]) {
-  values.forEach(([suffix, value], i) => {
-    const field = findField(suffix);
-    if (!field || field.disabled) return;
-    const current = field.value;
-    const wasTyped =
-      current &&
-      current !== filled.get(field) &&
-      !saved.some((profile) => profile[i]?.[1] === current);
-    if (wasTyped && !isAddress(suffix)) return;
-    fill(field, fits(field, value));
-  });
+  trackFilling(boxesOf(values), () =>
+    values.forEach(([suffix, value], i) => {
+      const field = findField(suffix);
+      if (!field || field.disabled) return;
+      const current = field.value;
+      const wasTyped =
+        current &&
+        current !== filled.get(field) &&
+        !saved.some((profile) => profile[i]?.[1] === current);
+      if (wasTyped && !isAddress(suffix)) return;
+      fill(field, fits(field, value));
+    })
+  );
 }
 
 /** Whether this page's fields hold exactly `values`. */
