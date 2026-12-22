@@ -223,6 +223,13 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     panel and the settings page. `shared/backup.ts` keeps the full Zod: it
     only loads on the settings page.
 
+28. **An earlier start** (2026-12-22): the content script runs at
+    `document_end`, not `document_idle`. With images taking 0.4 s, boxes fill
+    after about 60 to 90 ms instead of 250; with fast images there is no
+    difference. Every element ended up the same on seven saved real pages and
+    three fixtures. The disclaimer was checked on a made-up page only, as the
+    outer portal's own code cannot be captured.
+
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to
 `portal/fields.ts`, the side panel took the portal's colours, unused
@@ -281,7 +288,7 @@ changes 17 to 20.
 Each entry says what is decided, what is still open, and the first step.
 Items 1 to 3 need a short design document, approved by the owner, before
 any code (use `docs/superpowers/specs/`). Items 1 to 5 and 8 are closed: see
-"Decisions that stand" and changes 21 to 27.
+"Decisions that stand" and changes 21 to 28.
 
 ### 6. One profile editor (back burner)
 
