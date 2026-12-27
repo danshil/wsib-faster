@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <!-- icon.svg simplified for 16 px: every shape is whole pixels -->
-  <rect width="16" height="16" rx="3" fill="#000"/>
-  <g fill="#e8e8e8">
-    <path d="M1 5h1v5H1ZM5 5h1v5H5ZM3 7h1v3H3ZM2 10h1v1H2ZM4 10h1v1H4Z"/>
-    <path d="M8 5h1v1H8ZM9 6h1v1H9ZM10 7h1v2h-1ZM9 9h1v1H9ZM8 10h1v1H8Z"/>
-    <path d="M12 5h1v1h-1ZM13 6h1v1h-1ZM14 7h1v2h-1ZM13 9h1v1h-1ZM12 10h1v1h-1Z"/>
-  </g>
-</svg>
