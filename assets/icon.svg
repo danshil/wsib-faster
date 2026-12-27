@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- "W>>" drawn from Fira Code Bold's glyph outlines (SIL OFL 1.1) -->
+  <rect width="512" height="512" rx="96" fill="#000"/>
+  <g fill="#e8e8e8" transform="translate(256 256) scale(0.111 -0.111) translate(-1727.5 -693)">
+    <path d="M1206 1386 1044 0H703L602 991L491 0H144L-6 1386H301L348 280L463 1226H745L852 280L921 1386Z"/>
+    <path transform="translate(1200 0)" d="M279 1225 1061 741V515L282 31L139 246L789 628L139 998Z"/>
+    <path transform="translate(2400 0)" d="M279 1225 1061 741V515L282 31L139 246L789 628L139 998Z"/>
+  </g>
+</svg>
