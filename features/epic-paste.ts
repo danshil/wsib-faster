@@ -1,27 +1,19 @@
+import { browser } from "wxt/browser";
 import { defineFeature } from "./define";
 import { completeDate, setDate } from "./date-shortcuts";
 import { boxFor, trackFilling, type Box } from "./filled";
 import { withAnd } from "./invalid-characters";
 import { byDataElement, workerFields } from "@/portal/fields";
+import { epicLines, type EpicItem } from "@/shared/epic-block";
 
 const BOX_ID = "wsib-faster-epic-paste";
 const WIDTH = 210;
 const MARGIN = 12;
 
-type Item = Exclude<keyof typeof workerFields, "province">;
-
-/** What each line of the block starts with. */
-const labels: Record<Item, string> = {
-  firstName: "First name",
-  lastName: "Last name",
-  dateOfBirth: "Date of birth",
-  sex: "Sex",
-  phone: "Phone",
-  street: "Street",
-  city: "City",
-  postalCode: "Postal code",
-};
-const items = Object.keys(labels) as Item[];
+const labels = Object.fromEntries(
+  epicLines.map(({ item, label }) => [item, label])
+) as Record<EpicItem, string>;
+const items = epicLines.map(({ item }) => item);
 
 /** What goes in the form, or why nothing does. */
 type Result = { value: string } | { problem: string };
@@ -38,7 +30,7 @@ const normalize = (text: string) =>
 
 /** The text after each known label. Other lines are ignored. */
 function readBlock(text: string) {
-  const found: Partial<Record<Item, string>> = {};
+  const found: Partial<Record<EpicItem, string>> = {};
   for (const line of text.split(/\r\n|\r|\n/)) {
     const [, label = "", value = ""] = /^([^:]*):(.*)$/.exec(line) ?? [];
     const item = items.find((i) => normalize(labels[i]) === normalize(label));
@@ -62,8 +54,16 @@ function birthDate(text: string): Result {
     : { problem: "not a past date written DD/MM/YYYY" };
 }
 
-function convert(item: Item, text: string, field: HTMLInputElement): Result {
+/** A SmartLink Epic has not replaced, e.g. "@FNAME@". */
+const isSmartLink = (text: string) => /^@.*@$/.test(text);
+
+function convert(
+  item: EpicItem,
+  text: string,
+  field: HTMLInputElement
+): Result {
   if (!text) return { problem: "blank in Epic" };
+  if (isSmartLink(text)) return { problem: "not filled in by Epic" };
   if (item === "dateOfBirth") return birthDate(text);
   if (item === "sex") {
     if (/^(f|female)$/i.test(text)) return { value: "sex_F" };
@@ -89,7 +89,7 @@ const radioBox = (field: HTMLInputElement): Box => ({
   },
 });
 
-function boxesFor(item: Item): Box[] {
+function boxesFor(item: EpicItem): Box[] {
   const fields = fieldsFor(item);
   if (item === "sex") return fields.map(radioBox);
   if (item === "dateOfBirth")
@@ -115,6 +115,11 @@ function fillFrom(text: string): string[] {
   if (Object.keys(block).length === 0)
     return [
       "Nothing filled in: the text has no lines such as “First name: Jane”.",
+    ];
+
+  if (Object.values(block).every(isSmartLink))
+    return [
+      "Nothing filled in: this is the SmartPhrase itself. Use it in the patient’s chart, then copy the result.",
     ];
 
   const onPage = items.filter((item) => fieldsFor(item).length > 0);
@@ -201,7 +206,30 @@ export function addEpicPaste() {
   const status = Object.assign(document.createElement("div"), {
     role: "status",
   });
-  box.append(title, area, status);
+  const help = Object.assign(document.createElement("button"), {
+    type: "button",
+    textContent: "How do I set this up?",
+    title: "Opens the instructions in a new tab.",
+    style: [
+      "display: block",
+      "margin-top: 6px",
+      "padding: 0",
+      "background: none",
+      "border: 0",
+      "color: #4b286d",
+      "font: inherit",
+      "text-decoration: underline",
+      "cursor: pointer",
+    ].join(";"),
+  });
+  help.addEventListener("click", () => {
+    try {
+      browser.runtime.sendMessage({ type: "openEpicHelp" }).catch(() => {});
+    } catch {
+      // The extension was reloaded; this page's copy can no longer reach it.
+    }
+  });
+  box.append(title, area, status, help);
 
   /** Level with the form's first box, and open only if the margin has room. */
   const place = () => {

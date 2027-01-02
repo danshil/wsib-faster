@@ -10,7 +10,7 @@ It is not affiliated with Telus or WSIB. (If you work for either organization an
 
 ## 📋 Paste patient details from Epic
 
-On page 1 of Form 8 and the FAF, paste a block like this (made-up patient) into the "Paste from Epic" box beside the form. An Epic SmartPhrase can produce it, with a SmartLink after each label:
+On page 1 of Form 8 and the FAF, paste a block like this (made-up patient) into the "Paste from Epic" box beside the form. An Epic SmartPhrase can produce it: "How do I set this up?" in the box opens the instructions.
 
 ```
 First name: Jane

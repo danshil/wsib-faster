@@ -1,3 +1,4 @@
+import EpicHelpLink from "./EpicHelpLink";
 import FeedbackLink from "./FeedbackLink";
 
 const link =
@@ -6,6 +7,7 @@ const link =
 export default function About() {
   return (
     <footer className="text-muted-foreground grid gap-2 border-t pt-6 text-sm">
+      <EpicHelpLink />
       <FeedbackLink />
       <p>
         WSIB Faster is made by{" "}

@@ -39,19 +39,25 @@ export async function openSidePanel(tabId: number) {
   }
 }
 
-/** Messages from the content script (see features/profile-picker.ts). */
+/** Messages from the content script (profile-picker.ts, epic-paste.ts). */
 export function handleMessage(
   message: unknown,
   sender: Browser.runtime.MessageSender
 ) {
-  const tabId = sender.tab?.id;
+  const tab = sender.tab;
   if (
-    typeof message === "object" &&
-    message !== null &&
-    "type" in message &&
-    message.type === "openSidePanel" &&
-    tabId !== undefined
-  ) {
-    void openSidePanel(tabId);
-  }
+    typeof message !== "object" ||
+    message === null ||
+    !("type" in message) ||
+    tab?.id === undefined
+  )
+    return;
+  if (message.type === "openSidePanel") void openSidePanel(tab.id);
+  if (message.type === "openEpicHelp")
+    // A new tab beside the form, so nothing typed there is lost.
+    void browser.tabs.create({
+      url: browser.runtime.getURL("/epic-help.html"),
+      index: tab.index + 1,
+      openerTabId: tab.id,
+    });
 }

@@ -234,7 +234,11 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     FAF fills in the patient's details from a pasted SmartPhrase. Design and
     format: `docs/superpowers/specs/2027-01-02-epic-paste-design.md`; code:
     `features/epic-paste.ts`. Nothing is stored, and the pasted text is never
-    put in the box.
+    put in the box. "How do I set this up?" opens a help page
+    (`components/EpicHelp.tsx`) with the SmartPhrase to copy.
+    - The background must not import code the side panel or settings page also
+      uses: the build bundles that with React, which crashes the background as
+      it starts. `test/background.test.ts` checks this.
     - Checked in Chromium with the built extension, a real clipboard and the
       fixtures. Not yet tried on the live portal, or with text copied from Epic.
 

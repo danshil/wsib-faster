@@ -5,6 +5,7 @@ import { runFeatures } from "@/features";
 import defaultValues from "@/features/default-values";
 import epicPaste from "@/features/epic-paste";
 import { FILLED_CLASS } from "@/features/filled";
+import { epicExample, epicSmartPhrase } from "@/shared/epic-block";
 import { addPortalProvinceScript, loadPage, makeReadOnly } from "./portal";
 
 // A made-up patient, as the owner's SmartPhrase prints it.
@@ -220,6 +221,45 @@ describe("what does not fit is left empty and named", () => {
     expect(value("workerStreet")).toBe(
       "1234 A Very Long Example Street, Unit 1"
     );
+  });
+});
+
+describe("the help page's text", () => {
+  it("has an example that the box reads in full", async () => {
+    loadPage("form8WorkerDetails");
+    await epicPaste.run({});
+    paste(epicExample);
+    expect(message()).toBe("8 of 8 items filled in.");
+  });
+
+  it("pasted itself, before Epic filled it in, changes nothing", async () => {
+    loadPage("form8WorkerDetails");
+    await epicPaste.run({});
+    paste(block);
+    paste(epicSmartPhrase);
+    expect(value("PatientFirstName")).toBe("Jane");
+    expect(message()).toContain("Nothing filled in");
+    expect(message()).toContain("SmartPhrase itself");
+  });
+
+  it("is never filled in, even if only one SmartLink is left", async () => {
+    loadPage("form8WorkerDetails");
+    await epicPaste.run({});
+    paste(withLine("Phone", "Phone: @PHONE@"));
+    expect(value("phoneNumber")).toBe("");
+    expect(message()).toContain("Phone: not filled in by Epic");
+  });
+
+  it("opens from a link in the box", async () => {
+    loadPage("form8WorkerDetails");
+    await epicPaste.run({});
+    const send = vi
+      .spyOn(fakeBrowser.runtime, "sendMessage")
+      .mockResolvedValue(undefined);
+    const link = box()!.querySelector("button")!;
+    expect(link.type).toBe("button");
+    link.click();
+    expect(send).toHaveBeenCalledWith({ type: "openEpicHelp" });
   });
 });
 

@@ -48,6 +48,20 @@ lines (such as a `WSIB1` heading) do not matter.
   another province, the box says so.
 - Filled boxes are green, and "Undo all" covers them (`features/filled.ts`).
 
+## Help page
+
+The owner found the Epic part not intuitive, so it has its own page
+(`epic-help.html`), opened in a new tab from "How do I set this up?" in the
+box, and from the side panel and the settings page. It has the SmartPhrase text
+with a Copy button, the steps in Epic (**My Tools**, **My SmartPhrases**, **New
+User SmartPhrase**, from the owner), the steps for each patient, and what the
+box's messages mean. `shared/epic-block.ts` holds the text, so the page and the
+box cannot disagree. Pasting the SmartPhrase itself (`@FNAME@`…) fills in
+nothing and says why. A note inside the box would be cramped and cover the
+form; a section of the settings page would be hard to find.
+
+`@SEX@`, not `@GENDERID@`: the form asks for the sex.
+
 ## Nothing is stored
 
 No cookie, web storage, extension storage, request or log. The values are on

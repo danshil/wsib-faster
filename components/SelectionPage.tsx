@@ -20,6 +20,7 @@ import {
   FieldDescription,
 } from "./ui/field";
 import ProfileManager from "./ProfileManager";
+import EpicHelpLink from "./EpicHelpLink";
 import FeedbackLink from "./FeedbackLink";
 import { Toaster } from "./ui/sonner";
 import { emptyLocation, emptyProvider } from "@/shared/profiles";
@@ -132,7 +133,8 @@ export default function SelectionPage() {
             <LocationFields />
           </ProfileManager>
         </FieldSet>
-        <footer className="mx-auto max-w-lg px-2 pt-3 pb-4">
+        <footer className="mx-auto grid max-w-lg gap-2 px-2 pt-3 pb-4">
+          <EpicHelpLink />
           <FeedbackLink />
         </footer>
         {/* One container for both profile managers' messages. */}

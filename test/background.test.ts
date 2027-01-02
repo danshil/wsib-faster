@@ -1,6 +1,8 @@
 /**
  * The background worker's message handling (entrypoints/background/scripts.ts).
  */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { browser, type Browser } from "wxt/browser";
@@ -13,6 +15,35 @@ import config from "@/wxt.config";
 beforeEach(() => {
   fakeBrowser.reset();
   vi.restoreAllMocks();
+});
+
+/**
+ * Code the background shares with the side panel or the settings page is
+ * bundled with React, which crashes the background as it starts: nothing it
+ * does would work, and only the built extension shows it.
+ */
+describe("the background's own code", () => {
+  const root = join(import.meta.dirname, "..");
+  const importsIn = (folder: string) =>
+    readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file))
+      .flatMap((file) =>
+        [
+          ...readFileSync(join(root, folder, file), "utf8").matchAll(
+            /\bfrom\s+"([^"]+)"/g
+          ),
+        ].map(([, from]) => from!)
+      );
+
+  it("uses only WXT and its own files", () => {
+    for (const from of importsIn("entrypoints/background"))
+      expect(from).toMatch(/^(wxt\/|\.\/)/);
+  });
+
+  it("is not used by the pages", () => {
+    for (const from of [...importsIn("components"), ...importsIn("shared")])
+      expect(from).not.toContain("entrypoints/background");
+  });
 });
 
 describe("openSidePanel", () => {
@@ -47,6 +78,20 @@ describe("handleMessage", () => {
     handleMessage({ type: "openSidePanel" }, fromTab);
     // Called synchronously: Chrome only opens the panel during the click.
     expect(open).toHaveBeenCalledWith({ tabId: 7 });
+  });
+
+  it("opens the Epic help page in a tab beside the form", () => {
+    const create = vi
+      .spyOn(browser.tabs, "create")
+      .mockResolvedValue(undefined);
+    handleMessage({ type: "openEpicHelp" }, {
+      tab: { id: 7, index: 2 },
+    } as Browser.runtime.MessageSender);
+    expect(create).toHaveBeenCalledWith({
+      url: browser.runtime.getURL("/epic-help.html"),
+      index: 3,
+      openerTabId: 7,
+    });
   });
 
   it("ignores other messages", () => {
