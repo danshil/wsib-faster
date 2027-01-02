@@ -2,7 +2,7 @@ import { defineFeature } from "./define";
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
-const withAnd = (text: string) =>
+export const withAnd = (text: string) =>
   text.replace(/ ?& ?/g, " and ").replace(/^ and /, "and ");
 
 /**

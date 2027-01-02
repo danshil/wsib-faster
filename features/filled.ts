@@ -122,12 +122,12 @@ function addBar(form: HTMLFormElement | null) {
         id: STYLE_ID,
         // Lighter shades of the portal's green bar (#66cc00).
         textContent: `
-          .${FILLED_CLASS} {
+          .${FILLED_CLASS}:not([type="radio"]) {
             background-color: #e8f7d9 !important;
             box-shadow: inset 3px 0 0 #66cc00 !important;
             padding-left: 6px !important;
           }
-          .${FILLED_CLASS}[type="radio"] {
+          .${FILLED_CLASS}[type="radio"]:checked {
             box-shadow: 0 0 0 3px #b9e394 !important;
             border-radius: 50%;
           }`,

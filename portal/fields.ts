@@ -117,3 +117,19 @@ export const textareaLimits: Record<
   diagnosis: { maxLength: 55, rows: 1, cols: 64 },
   treatmentPlanDetails: { maxLength: 90, rows: 1 },
 };
+
+/**
+ * The worker's details on page 1, as named on each form: [Form 8, FAF].
+ * The FAF does not ask for the sex.
+ */
+export const workerFields = {
+  firstName: ["PatientFirstName"],
+  lastName: ["PatientLastName"],
+  dateOfBirth: ["dateOfBirth"],
+  sex: ["sex"],
+  phone: ["phoneNumber", "workerPhoneNumber"],
+  street: ["street", "workerStreet"],
+  city: ["city", "workerCity"],
+  postalCode: ["postalCode", "workerPostalCode"],
+  province: ["province", "workerProvince"],
+};

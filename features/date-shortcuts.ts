@@ -21,7 +21,7 @@ function fromToday(days: number) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
 }
 
-function setDate(field: HTMLInputElement, date: string) {
+export function setDate(field: HTMLInputElement, date: string) {
   field.value = date;
   // The portal reacts to typing (keyup) in some places and to change in
   // others; send both so it treats the value as if the user typed it.

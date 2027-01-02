@@ -8,6 +8,23 @@ This extension was created by [danshil](https://github.com/danshil/) as a UX pro
 
 It is not affiliated with Telus or WSIB. (If you work for either organization and want to learn more, please reach out.)
 
+## 📋 Paste patient details from Epic
+
+On page 1 of Form 8 and the FAF, paste a block like this (made-up patient) into the "Paste from Epic" box beside the form. An Epic SmartPhrase can produce it, with a SmartLink after each label:
+
+```
+First name: Jane
+Last name: Sample
+Date of birth: 21/12/1955
+Sex: female
+Phone: 416-555-0100
+Street: 100 Example St, Unit 1
+City: Toronto
+Postal code: A1A 1A1
+```
+
+The date is DD/MM/YYYY. Other lines are ignored. Check the form before you send it: items that were blank or did not fit are left empty and named in the box.
+
 ## 🛠️ Tools
 
 The following tools were used in the development of this extension:
@@ -28,6 +45,7 @@ Agentic AI was used extensively in professionalizing and improving this technolo
 
 - This extension does not store, log, or transmit any patient personal health information (PHI).
 - The extension does not use localStorage, sessionStorage, IndexedDB, or chrome.storage for PHI.
+- Patient details pasted from Epic go straight into the form. The extension holds them only in the page's memory, for "Undo all", until the page reloads.
 - The extension does not make any external network requests and no data in the extension leaves the browser.
 - Provider defaults (i.e., physician information and location) may be stored, but these are not considered PHI under PHIPA.
 - Saved medications hold only the medication, dose, frequency and duration that you choose to save, never anything about the patient.

@@ -10,7 +10,18 @@ import { byDataElement, functionalAbilities } from "./fields";
 const formVersions: Record<string, number> = { Form8: 3, FAF: 1 };
 
 const fieldsOnPage: Record<string, string[]> = {
-  "Form8 WORKER DETAILS": ["countryCode", "province", "dateOfBirth"],
+  "Form8 WORKER DETAILS": [
+    "PatientFirstName",
+    "PatientLastName",
+    "street",
+    "city",
+    "countryCode",
+    "province",
+    "postalCode",
+    "phoneNumber",
+    "sex",
+    "dateOfBirth",
+  ],
   "Form8 HEALTH PROFESSIONAL": [
     "invoiceNum",
     "HSTRegistrationNumber",
@@ -44,6 +55,12 @@ const fieldsOnPage: Record<string, string[]> = {
     "providerSignature",
   ],
   "FAF WORKER DETAILS": [
+    "PatientFirstName",
+    "PatientLastName",
+    "workerPhoneNumber",
+    "workerStreet",
+    "workerCity",
+    "workerPostalCode",
     "workerCountryCode",
     "workerProvince",
     "employerCountryCode",

@@ -1,6 +1,6 @@
 # WSIB Faster: state of the project and to-do list
 
-Last updated 2026-12-22. This page is for whoever works on the project next,
+Last updated 2027-01-02. This page is for whoever works on the project next,
 person or AI. Read it with `AGENTS.md` (rules and layout) and
 `docs/portal-scripts.md` (the portal code the extension works around).
 
@@ -229,6 +229,14 @@ How it was checked on 2026-12-22, except where a line says otherwise:
     difference. Every element ended up the same on seven saved real pages and
     three fixtures. The disclaimer was checked on a made-up page only, as the
     outer portal's own code cannot be captured.
+
+29. **"Paste from Epic"** (2027-01-02): a box beside page 1 of Form 8 and the
+    FAF fills in the patient's details from a pasted SmartPhrase. Design and
+    format: `docs/superpowers/specs/2027-01-02-epic-paste-design.md`; code:
+    `features/epic-paste.ts`. Nothing is stored, and the pasted text is never
+    put in the box.
+    - Checked in Chromium with the built extension, a real clipboard and the
+      fixtures. Not yet tried on the live portal, or with text copied from Epic.
 
 Earlier in December: WXT auto-imports were turned off, the content scripts
 became one script with a feature per file, field names moved to

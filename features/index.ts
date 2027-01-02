@@ -8,6 +8,7 @@ import defaultValues from "./default-values";
 import savedMedications from "./saved-medications";
 import dateShortcuts from "./date-shortcuts";
 import countryOrder from "./country-order";
+import epicPaste from "./epic-paste";
 import functionalAbilities from "./functional-abilities";
 import discussedRtw from "./discussed-rtw";
 import doubleNavigation from "./double-navigation";
@@ -38,6 +39,7 @@ export const features = [
   selectAction,
   providerLocation,
   profilePicker,
+  epicPaste,
   disclaimer,
   workerSignature,
   portalChange,
@@ -49,6 +51,7 @@ export const featuresForDisplay = [
   selectAction,
   providerLocation,
   profilePicker,
+  epicPaste,
   defaultValues,
   dateShortcuts,
   savedMedications,
